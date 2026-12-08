@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Inventory and Attendance</title>
-<meta name="description" content="Inventory and staff attendance app: stock in and out, low-stock alerts, analytics and GPS-checked staff check-ins.">
+<meta name="description" content="Inventory and staff attendance app: stock in and out with serial numbers, file import, analytics and location-stamped staff check-ins.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e4581a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,25 +44,36 @@ details.card[open]>summary::after{content:"–"}
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .kpi b{display:block;font-size:26px;font-weight:800;line-height:1.2}.kpi span{color:var(--mut);font-size:13px}
-.kpi.low b{color:var(--bad)}
 label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px;font-weight:600}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;min-height:44px;width:100%}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;min-height:44px;width:100%}
+textarea{resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45}
 input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--acc);flex:none}
+input[type=file]{padding:8px;background:var(--card)}
 label.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .row>label{flex:1 1 150px}
+.full-w{flex-basis:100%!important}
+.hint{font-size:12px;color:var(--mut);font-weight:600;min-height:1em}
 button.b{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
 button.b:disabled{opacity:.6;cursor:wait}
 button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 button.b.del{background:none;color:var(--bad);border:1px solid var(--line);padding:4px 10px;font-size:13px;min-height:36px}
+button.b.lnk{background:none;color:var(--acc);border:1px solid var(--line);padding:4px 10px;font-size:13px;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow:auto;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:34px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+span.chip{cursor:text;user-select:all}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+td.wrap{white-space:normal;min-width:180px;max-width:320px}
 th{color:var(--mut);font-weight:600;font-size:13px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accb);color:var(--acc)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accb);color:var(--acc);white-space:nowrap}
 .tag.bad{background:none;border:1px solid var(--bad);color:var(--bad)}.tag.warn{background:none;border:1px solid var(--warn);color:var(--warn)}.tag.ok{background:none;border:1px solid var(--ok);color:var(--ok)}
+.sm{font-size:12px;color:var(--mut);font-weight:600}
+a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-decoration:underline}
 .bar{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
 .bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -79,6 +90,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #login .card{padding:24px}
 #login label{margin-top:14px}
 #login .b{width:100%;margin-top:18px;padding:12px}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--card);color:var(--ink);width:min(680px,100%);max-height:86vh;overflow:auto;border-radius:16px;padding:18px}
 @media (max-width:720px){
   header{padding:10px 14px;gap:8px}
   .mark{width:34px;height:34px}h1{font-size:16px}.sub{font-size:12px}
@@ -101,16 +114,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   .bar{grid-template-columns:84px minmax(0,1fr) 78px}
   th,td{padding:8px 6px}
   td:first-child{white-space:normal;min-width:120px}
+  .ov{align-items:flex-end;padding:0}
+  .sheet{border-radius:16px 16px 0 0;max-height:88vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
   table.stack thead{display:none}
   table.stack,table.stack tbody{display:block}
   table.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   table.stack.s3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
-  table.stack td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere;font-size:14px}
+  table.stack td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;white-space:normal;text-align:left;min-width:0;max-width:none;overflow-wrap:anywhere;font-size:14px}
   table.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:600}
   table.stack td:first-child{grid-column:1/-1;font-size:16px;font-weight:800;min-width:0}
   table.stack td:first-child::before,table.stack td[data-l=""]::before{display:none}
   table.stack td.full{grid-column:1/-1}
-  table.stack td.full>input,table.stack td.full>button{width:100%}
+  table.stack td.full>input,table.stack td.full>button.b:not(.lnk){width:100%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
@@ -152,33 +167,57 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="card">
     <h2>Record stock in or out</h2>
     <div class="row">
-      <label style="flex-basis:100%">Item<select id="mv_item"></select></label>
+      <label class="full-w">Item<select id="mv_item"></select></label>
       <label>Type<select id="mv_type"><option value="in">Stock in (received)</option><option value="out">Stock out (issued)</option></select></label>
       <label>Quantity<input id="mv_qty" type="number" inputmode="numeric" min="1" value="1"></label>
+      <label class="full-w">Serial numbers (optional)<textarea id="mv_ser" rows="3" placeholder="Scan or type serial numbers, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="mv_hint"></span></label>
+      <div class="full-w" id="mv_pick" hidden>
+        <div class="hint" id="mv_ph"></div>
+        <input id="mv_pf" type="search" placeholder="Filter serial numbers" style="margin-top:6px">
+        <div class="chips" id="mv_chips"></div>
+      </div>
       <label style="flex-basis:220px">Note<input id="mv_note" placeholder="PO number, project, vendor"></label>
       <button class="b" id="addMove" type="button">Save movement</button>
     </div>
     <p class="msg" id="m_mv"></p>
   </div>
+
   <details class="card" id="addCard">
     <summary>Add an item</summary>
     <div class="row">
       <label style="flex-basis:220px">Name<input id="n_name" placeholder="e.g. 4MP dome camera"></label>
-      <label>Model no.<input id="n_sku" placeholder="Model or SKU" autocapitalize="characters"></label>
+      <label>Model no.<input id="n_sku" placeholder="Model or SKU" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
       <label>Category<select id="n_cat"></select></label>
-      <label>Opening qty<input id="n_qty" type="number" inputmode="numeric" min="0" value="0"></label>
-      <label>Reorder at<input id="n_min" type="number" inputmode="numeric" min="0" value="5"></label>
       <label>Unit cost (₹)<input id="n_cost" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label>Location<input id="n_loc" placeholder="Rack A2"></label>
+      <label class="full-w">Serial numbers<textarea id="n_ser" rows="5" placeholder="Paste or scan all the serial numbers at once, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="n_hint"></span></label>
+      <label id="n_qtyw">Quantity (items without serial numbers)<input id="n_qty" type="number" inputmode="numeric" min="0" value="0"></label>
       <button class="b" id="addItem" type="button">Add item</button>
     </div>
     <p class="msg" id="m_add"></p>
   </details>
+
+  <details class="card" id="impCard">
+    <summary>Import from a file</summary>
+    <p class="note" style="margin-top:0">Upload the stock list as Excel (.xlsx, .xls), CSV, PDF, Word (.docx) or JSON. Each row needs a product name or model number. Serial number, quantity, category and unit cost columns are used when the file has them.</p>
+    <label>File<input type="file" id="imp_file"></label>
+    <p class="msg" id="m_imp"></p>
+    <div id="imp_body" hidden>
+      <h2 style="margin-top:16px">Columns found</h2>
+      <p class="note" style="margin-top:0">Check each box points at the right column in your file.</p>
+      <div class="row" id="imp_map"></div>
+      <h2 style="margin-top:16px">Preview</h2>
+      <p class="note" id="imp_sum" style="margin-top:0"></p>
+      <div class="tw" id="imp_prev"></div>
+      <div class="row" style="margin-top:12px"><button class="b" id="imp_go" type="button">Import</button><button class="b alt" id="imp_clear" type="button">Clear</button></div>
+    </div>
+  </details>
+
   <div class="card">
     <h2>Items</h2>
     <div class="row" style="margin-bottom:10px">
-      <label style="flex-basis:200px">Search<input id="q" type="search" placeholder="Name or model no."></label>
+      <label style="flex-basis:200px">Search<input id="q" type="search" placeholder="Name, model or serial no."></label>
       <label>Category<select id="f_cat"></select></label>
+      <label>Show<select id="f_stk"><option value="">All items</option><option value="in">In stock</option><option value="out">Out of stock</option></select></label>
       <button class="b alt" id="sample" type="button">Load product catalog</button>
       <button class="b alt" id="expStock" type="button">Export CSV</button>
     </div>
@@ -189,27 +228,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <section id="att" hidden>
   <div class="card" id="boardCard" hidden><h2>Today</h2><div class="tw" id="board"></div></div>
-  <div class="grid">
-    <div class="card">
-      <h2>Mark attendance</h2>
-      <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
-      <div class="row" style="margin-top:12px">
-        <button class="b big" id="cin" type="button">Check in</button>
-        <button class="b big alt" id="cout" type="button">Check out</button>
-      </div>
-      <p class="msg" id="m_att"></p>
-      <p class="note">Your phone's live location is read when you tap a button and compared with the site location. Allow location access when your browser asks.</p>
+  <div class="card" id="markCard" hidden>
+    <h2>Mark attendance</h2>
+    <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
+    <div class="row" style="margin-top:12px">
+      <button class="b big" id="cin" type="button">Check in</button>
+      <button class="b big alt" id="cout" type="button">Check out</button>
     </div>
-    <div class="card">
-      <h2>Site location</h2>
-      <p id="siteInfo" class="note"></p>
-      <div class="row">
-        <label>Allowed radius (m)<input id="rad" type="number" inputmode="numeric" min="20" value="150"></label>
-        <label class="chk"><input type="checkbox" id="strict"> Block check-in outside the radius</label>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="b alt" id="setSite" type="button">Set site to my current location</button></div>
-      <p class="msg" id="m_site"></p>
-    </div>
+    <p class="msg" id="m_att"></p>
+    <p class="note">Your current location is saved with each check-in and check-out. Allow location access when your browser asks.</p>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Attendance log</h2><label id="pfw" hidden style="flex:0 1 200px"><select id="pf" aria-label="Filter by person"></select></label><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
@@ -232,13 +259,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="card" id="adminCard" hidden>
       <h2>Staff names</h2>
-      <p class="note" style="margin-top:0">These names show on the attendance board and in exports.</p>
+      <p class="note" style="margin-top:0">These names show on the attendance board, in the stock history and in exports.</p>
       <div class="tw" id="roster"></div><p class="msg" id="m_team"></p>
       <p class="note" id="teamNote"></p>
     </div>
   </div>
 </section>
 </main>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ov_t">
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:nowrap"><h2 id="ov_t" style="margin:0;flex:1 1 auto;min-width:0"></h2><button class="b alt" id="ov_x" type="button">Close</button></div>
+  <div id="ov_b"></div>
+</div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -247,11 +279,15 @@ const CATS=['Camera','NVR','Server','Client station','Software / licence','Netwo
 const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
 const num=new Intl.NumberFormat('en-IN');
 const tm=ms=>ms?new Date(ms).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'–';
-let items=[],moves=[],att=[],office=null,db=null;
+const when=ms=>ms?new Date(ms).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
+const norm=s=>String(s??'').trim().toLowerCase();
+const plural=(n,w)=>`${num.format(n)} ${w}${n===1?'':'s'}`;
+const listOf=a=>a.slice(0,5).join(', ')+(a.length>5?` and ${a.length-5} more`:'');
+let items=[],moves=[],att=[],db=null;
 const L={},subs={};
 
 /* ---------- connection ----------
-   Paste your Firebase web config between the braces below (Firebase console > Project settings > Your apps).
+   Firebase web config (Firebase console > Project settings > Your apps).
    With it empty, the app runs in demo mode and keeps records in this browser only. */
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyDfJGpQjixjhJ0Ap4A42npyBUFFpAHIbC0",
@@ -288,6 +324,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
 const fail=(id,e)=>msg(id,(e&&/permission[-_]denied/.test(e.code||''))?'You do not have permission to change this.':'Could not save: '+(e&&e.message||e),'err');
 const stackify=el=>el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
 
 /* ---------- tabs ---------- */
 function selectTab(t){
@@ -297,48 +334,127 @@ function selectTab(t){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
 
-/* ---------- stock ---------- */
+/* ---------- stock: items carry a qty and the serial numbers currently in stock ---------- */
 const opts=(a,sel)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]===sel?' selected':''}>${esc(x[1])}</option>`).join('');
 $('#n_cat').innerHTML=opts(CATS.map(c=>[c,c]));
 $('#f_cat').innerHTML=opts([['','All categories'],...CATS.map(c=>[c,c])]);
-const status=i=>i.qty<=0?['Out','bad']:i.qty<=i.min?['Low','warn']:['OK','ok'];
+const serOf=i=>Array.isArray(i&&i.serials)?i.serials:[];
+const parseSerials=t=>String(t??'').split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);
+const uniq=a=>[...new Set(a)];
+const findItem=(name,sku)=>sku?items.find(i=>norm(i.sku)===norm(sku)):(items.find(i=>!i.sku&&norm(i.name)===norm(name))||items.find(i=>norm(i.name)===norm(name)));
+function serialHint(ta,el,empty){
+  const raw=parseSerials(ta.value),u=uniq(raw);
+  el.textContent=raw.length?plural(u.length,'serial number')+(raw.length>u.length?` (${raw.length-u.length} repeated, counted once)`:''):empty;
+  return u;
+}
+/* One stock movement: changes qty and the in-stock serial list, then logs it. */
+async function adjust(it,type,q,serials,note){
+  const sign=type==='in'?1:-1;
+  if(db){
+    const F=firebase.firestore.FieldValue,upd={qty:F.increment(sign*q)};
+    if(serials.length) upd.serials=type==='in'?F.arrayUnion(...serials):F.arrayRemove(...serials);
+    await db.collection('items').doc(it.id).update(upd);
+  }else{
+    const cur=items.find(x=>x.id===it.id)||it;let s=serOf(cur).slice();
+    s=type==='in'?s.concat(serials.filter(x=>!s.includes(x))):s.filter(x=>!serials.includes(x));
+    await put('items',{...cur,qty:(cur.qty||0)+sign*q,serials:s});
+  }
+  await put('moves',{id:uid(),item:it.id,name:it.name,sku:it.sku||'',type,qty:q,serials,note:note||'',by:myId||'',at:Date.now()});
+}
 
-$('#addItem').onclick=async()=>{
-  const name=$('#n_name').value.trim();
-  if(!name) return msg('#m_add','Enter an item name.','err');
-  const it={id:uid(),name,sku:$('#n_sku').value.trim(),cat:$('#n_cat').value,qty:Math.max(0,+$('#n_qty').value||0),min:Math.max(0,+$('#n_min').value||0),cost:Math.max(0,+$('#n_cost').value||0),loc:$('#n_loc').value.trim()};
-  try{
-    await put('items',it);
-    if(it.qty) await put('moves',{id:uid(),item:it.id,name:it.name,type:'in',qty:it.qty,note:'Opening stock',at:Date.now()});
-    msg('#m_add','Added '+name+'.','good');['#n_name','#n_sku','#n_loc'].forEach(s=>$(s).value='');
-  }catch(e){fail('#m_add',e)}
-};
+function mvSync(){
+  const it=items.find(x=>x.id===$('#mv_item').value),type=$('#mv_type').value;
+  const u=serialHint($('#mv_ser'),$('#mv_hint'),type==='out'?'Pick or enter the serial numbers being issued, if the item has them.':'Quantity is counted from the serial numbers when you enter them.');
+  $('#mv_qty').disabled=u.length>0;if(u.length)$('#mv_qty').value=u.length;
+  const have=it?serOf(it):[];
+  $('#mv_pick').hidden=!(type==='out'&&have.length);
+  if($('#mv_pick').hidden) return;
+  const sel=new Set(u),f=norm($('#mv_pf').value),list=have.filter(s=>!f||norm(s).includes(f)),shown=list.slice(0,300);
+  $('#mv_ph').textContent=`${plural(have.length,'serial number')} in stock. Tap to add or remove.`;
+  $('#mv_chips').innerHTML=shown.map(s=>`<button type="button" class="chip${sel.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')+(list.length>shown.length?`<span class="hint">Showing 300 of ${num.format(list.length)}. Type in the filter to find others.</span>`:'')+(f&&!list.length?'<span class="hint">No match.</span>':'');
+}
+$('#mv_chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s,cur=uniq(parseSerials($('#mv_ser').value)),i=cur.indexOf(s);i<0?cur.push(s):cur.splice(i,1);$('#mv_ser').value=cur.join('\n');mvSync()};
+['#mv_item','#mv_type'].forEach(s=>$(s).addEventListener('change',()=>{$('#mv_pf').value='';mvSync()}));
+$('#mv_ser').addEventListener('input',mvSync);$('#mv_pf').addEventListener('input',mvSync);
+
 $('#addMove').onclick=async()=>{
-  const it=items.find(x=>x.id===$('#mv_item').value),q=Math.floor(+$('#mv_qty').value),type=$('#mv_type').value;
+  const it=items.find(x=>x.id===$('#mv_item').value),type=$('#mv_type').value,ser=uniq(parseSerials($('#mv_ser').value));
   if(!it) return msg('#m_mv','Pick an item first.','err');
-  if(!(q>0)) return msg('#m_mv','Quantity must be at least 1.','err');
-  if(type==='out'&&q>it.qty) return msg('#m_mv',`Only ${it.qty} in stock for ${it.name}.`,'err');
+  const have=serOf(it);let q;
+  if(ser.length){
+    q=ser.length;
+    if(type==='in'){const dup=ser.filter(s=>have.includes(s));if(dup.length)return msg('#m_mv',`Already in stock for ${it.name}: ${listOf(dup)}.`,'err')}
+    else{const miss=ser.filter(s=>!have.includes(s));if(miss.length)return msg('#m_mv',`Not in stock for ${it.name}: ${listOf(miss)}.`,'err')}
+  }else{
+    q=Math.floor(+$('#mv_qty').value);
+    if(!(q>0)) return msg('#m_mv','Enter a quantity or serial numbers.','err');
+    if(type==='out'){const loose=(it.qty||0)-have.length;if(q>loose)return msg('#m_mv',have.length?`${it.name} has ${plural(Math.max(0,loose),'unit')} without a serial number. Pick the serial numbers you are issuing.`:`Only ${it.qty||0} in stock for ${it.name}.`,'err')}
+  }
+  $('#addMove').disabled=true;
   try{
-    await put('items',{...it,qty:it.qty+(type==='in'?q:-q)});
-    await put('moves',{id:uid(),item:it.id,name:it.name,type,qty:q,note:$('#mv_note').value.trim(),at:Date.now()});
-    msg('#m_mv',`${type==='in'?'Added':'Issued'} ${q} × ${it.name}.`,'good');$('#mv_note').value='';
-  }catch(e){fail('#m_mv',e)}
+    await adjust(it,type,q,ser,$('#mv_note').value.trim());
+    msg('#m_mv',`${type==='in'?'Received':'Issued'} ${q} × ${it.name}${ser.length?` (${plural(ser.length,'serial number')})`:''}.`,'good');
+    $('#mv_note').value='';$('#mv_ser').value='';$('#mv_pf').value='';mvSync();
+  }catch(e){fail('#m_mv',e)}finally{$('#addMove').disabled=false}
 };
+
+function addSync(){const u=serialHint($('#n_ser'),$('#n_hint'),'Quantity is counted from the serial numbers. Leave empty for items without serial numbers.');$('#n_qtyw').hidden=u.length>0}
+$('#n_ser').addEventListener('input',addSync);
+$('#addItem').onclick=async()=>{
+  const name=$('#n_name').value.trim(),sku=$('#n_sku').value.trim(),cat=$('#n_cat').value,cost=Math.max(0,+$('#n_cost').value||0),ser=uniq(parseSerials($('#n_ser').value));
+  if(!name&&!sku) return msg('#m_add','Enter an item name or model number.','err');
+  const ex=findItem(name,sku);
+  if(!name&&!ex) return msg('#m_add','Enter a name for this new item.','err');
+  const q=ser.length||Math.max(0,Math.floor(+$('#n_qty').value||0));
+  if(ex){
+    const dup=ser.filter(s=>serOf(ex).includes(s));
+    if(dup.length) return msg('#m_add',`Already in stock for ${ex.name}: ${listOf(dup)}.`,'err');
+    if(!q) return msg('#m_add',`${ex.name}${ex.sku?' ('+ex.sku+')':''} is already in the list. Enter serial numbers or a quantity to add stock to it.`,'err');
+  }
+  $('#addItem').disabled=true;
+  try{
+    let it=ex;
+    if(!it){it={id:uid(),name,sku,cat,qty:0,cost,serials:[]};await put('items',it)}
+    if(q) await adjust(it,'in',q,ser,ex?'Added stock':'Opening stock');
+    msg('#m_add',ex?`${it.name}${it.sku?' ('+it.sku+')':''} was already in the list, so ${q} ${q===1?'unit was':'units were'} added to it.`:`Added ${it.name}${q?` with ${q} in stock`:''}.`,'good');
+    ['#n_name','#n_sku','#n_ser'].forEach(s=>$(s).value='');$('#n_qty').value=0;$('#n_cost').value=0;addSync();
+  }catch(e){fail('#m_add',e)}finally{$('#addItem').disabled=false}
+};
+
 function tableStock(){
-  const q=$('#q').value.toLowerCase(),c=$('#f_cat').value;
-  const r=items.filter(i=>(!c||i.cat===c)&&(!q||(i.name+' '+i.sku).toLowerCase().includes(q))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
-  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th class="n">Reorder at</th><th class="n">Value</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody>${r.map(i=>{const s=status(i);return `<tr><td>${esc(i.name)}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${num.format(i.qty)}</td><td class="n">${num.format(i.min)}</td><td class="n">${inr.format(i.qty*i.cost)}</td><td>${esc(i.loc)||'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>`:(items.length?'<p class="empty">No items match your search.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, or open Add an item.</p>');
+  const q=norm($('#q').value),c=$('#f_cat').value,st=$('#f_stk').value;
+  const hitOf=i=>q?serOf(i).find(s=>norm(s).includes(q)):null;
+  const withHist=new Set(moves.filter(m=>m.serials&&m.serials.length).map(m=>m.item));
+  const r=items.filter(i=>(!c||i.cat===c)&&(!st||(st==='in'?i.qty>0:!(i.qty>0)))&&(!q||norm(i.name+' '+(i.sku||'')).includes(q)||hitOf(i))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${num.format(i.qty||0)}</td><td>${n||withHist.has(i.id)?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td><button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
   stackify($('#tbl'));
   $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
+  $('#tbl').querySelectorAll('[data-ser]').forEach(b=>b.onclick=()=>showSerials(b.dataset.ser));
   const cur=$('#mv_item').value;
-  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${i.qty})`]),cur):'<option value="">No items yet</option>';
+  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${i.qty||0})`]),cur):'<option value="">No items yet</option>';
+  mvSync();
 }
-$('#q').oninput=tableStock;$('#f_cat').onchange=tableStock;
+['#q','#f_cat','#f_stk'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',tableStock));
+
+function showSerials(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  const have=serOf(it).slice().sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),hist=moves.filter(m=>m.item===id&&m.serials&&m.serials.length).sort((a,b)=>b.at-a.at),loose=(it.qty||0)-have.length;
+  $('#ov_t').textContent=it.name+(it.sku?' · '+it.sku:'');
+  $('#ov_b').innerHTML=`<p class="note" style="margin-top:0">${plural(have.length,'serial number')} in stock${loose>0?`, plus ${plural(loose,'unit')} without a serial number`:''}.</p>
+    ${have.length?`<div class="row" style="margin-bottom:6px"><button class="b alt" id="ov_copy" type="button">Copy all</button></div><div class="chips" style="max-height:none">${have.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
+    ${hist.length?`<h2 style="margin-top:18px">History</h2><div class="tw"><table class="stack"><thead><tr><th>Serial numbers</th><th>In / out</th><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>${hist.slice(0,100).map(m=>`<tr><td class="wrap">${esc(m.serials.join(', '))}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'In':'Out'} ${m.serials.length}</span></td><td>${when(m.at)}</td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td class="wrap">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  stackify($('#ov_b'));
+  const cp=$('#ov_copy');if(cp)cp.onclick=()=>{navigator.clipboard.writeText(have.join('\n')).then(()=>cp.textContent='Copied',()=>cp.textContent='Could not copy')};
+  $('#ov').hidden=false;$('#ov_x').focus();
+}
+const closeOv=()=>{$('#ov').hidden=true};
+$('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
 
 /* ---------- analytics ---------- */
 function dash(){
-  const units=items.reduce((a,i)=>a+i.qty,0),val=items.reduce((a,i)=>a+i.qty*i.cost,0),low=items.filter(i=>i.min>0&&i.qty<=i.min);
-  const byCat=CATS.map(c=>[c,items.filter(i=>i.cat===c).reduce((a,i)=>a+i.qty*i.cost,0)]);
+  const inStock=items.filter(i=>i.qty>0),units=items.reduce((a,i)=>a+(i.qty||0),0),val=items.reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0),serN=items.reduce((a,i)=>a+serOf(i).length,0);
+  const byCat=CATS.map(c=>[c,items.filter(i=>i.cat===c).reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0)]);
   const maxV=Math.max(1,...byCat.map(x=>x[1]));
   const now=Date.now(),day=864e5,start=new Date().setHours(0,0,0,0);
   const days=[...Array(14)].map((_,k)=>{const s=start-(13-k)*day;return{s,in:0,out:0}});
@@ -346,67 +462,62 @@ function dash(){
   moves.forEach(m=>{const k=Math.floor((m.at-days[0].s)/day);if(k>=0&&k<14)days[k][m.type]+=m.qty;if(m.type==='out'&&now-m.at<=30*day)out30[m.item]=(out30[m.item]||0)+m.qty});
   const maxD=Math.max(1,...days.flatMap(d=>[d.in,d.out]));
   const top=Object.entries(out30).map(([id,q])=>[items.find(i=>i.id===id),q]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const cover=i=>{const r=(out30[i.id]||0)/30;return r?Math.floor(i.qty/r)+' days':'–'};
-  const today=new Date().toLocaleDateString('sv'),present=visibleAtt().filter(a=>a.day===today);
+  const cover=i=>{const r=(out30[i.id]||0)/30;return r?Math.floor((i.qty||0)/r)+' days':'–'};
+  const recent=moves.slice().sort((a,b)=>b.at-a.at).slice(0,8);
+  const today=new Date().toLocaleDateString('sv'),mine=att.find(a=>a.uid===myId&&a.day===today),inToday=staff.filter(s=>att.some(a=>a.uid===s.id&&a.day===today)).length;
   $('#dash').innerHTML=`<div class="kpis">
-    <div class="kpi"><b>${num.format(items.length)}</b><span>Item types</span></div>
+    <div class="kpi"><b>${num.format(inStock.length)}</b><span>Products in stock</span></div>
     <div class="kpi"><b>${num.format(units)}</b><span>Units in stock</span></div>
     <div class="kpi"><b>${inr.format(val)}</b><span>Stock value</span></div>
-    <div class="kpi ${low.length?'low':''}"><b>${low.length}</b><span>At or below reorder level</span></div>
-    <div class="kpi"><b>${present.length}</b><span>${isAdmin?'Staff in today':'You checked in today'}</span></div></div>
+    <div class="kpi"><b>${num.format(serN)}</b><span>Serial numbers in stock</span></div>
+    <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span></div></div>
   <div class="grid">
    <div class="card"><h2>Stock value by category</h2>${items.length?byCat.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(1,v/maxV*100)}%"></i><span>${inr.format(v)}</span></div>`).join(''):'<p class="empty">Add items to see value by category.</p>'}</div>
    <div class="card"><h2>Movement, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
   </div>
   <div class="grid">
-   <div class="card"><h2>Reorder list</h2>${low.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Reorder at</th><th class="n">Cover</th></tr></thead><tbody>${low.sort((a,b)=>(a.qty-a.min)-(b.qty-b.min)).map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${i.min}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing needs reordering.</p>'}</div>
+   <div class="card"><h2>Recent stock movements</h2>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'+':'−'}${num.format(m.qty)}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
    <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Record stock-out movements to see usage.</p>'}</div>
   </div>`;
 }
 
-/* ---------- attendance ---------- */
+/* ---------- attendance: each check-in and check-out stores where the person was ---------- */
 const getPos=()=>new Promise((ok,no)=>{
   if(!navigator.geolocation) return no(new Error('This browser cannot read your location.'));
-  navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code===1?'Location access is blocked. Allow location for this site in your browser settings, then try again.':'Could not get a location fix. Move near a window or outdoors and try again.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code===1?'Location access is blocked. Allow location for this site in your browser settings, then try again.':'Could not get a location fix. Move near a window or outdoors and try again.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 });
-const meters=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371000,p=r(c-a),q=r(d-b),h=Math.sin(p/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function placeName(lat,lng){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=0&accept-language=en&lat=${lat}&lon=${lng}`,{signal:ctl.signal});if(!r.ok)return'';const j=await r.json();return String(j.display_name||'').slice(0,240)}
+  catch(e){return''}finally{clearTimeout(t)}
+}
+const shortAddr=a=>String(a||'').split(', ').slice(0,4).join(', ');
+const locText=l=>l&&l.lat!=null?(l.addr?shortAddr(l.addr):`${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}`):'';
+const locCell=l=>l&&l.lat!=null?`<a class="loc" href="https://www.google.com/maps?q=${+l.lat},${+l.lng}" target="_blank" rel="noopener">${esc(locText(l))}</a>${l.acc?` <span class="sm">±${num.format(l.acc)} m</span>`:''}`:'–';
 async function mark(kind){
-  if(!myId) return msg('#m_att','Sign in first.','err');
-  msg('#m_att','Getting your location…');
-  let p;try{p=await getPos()}catch(e){return msg('#m_att',e.message,'err')}
-  const {latitude:lat,longitude:lng,accuracy}=p.coords;
-  let d=null,inside=null;
-  if(office){d=Math.round(meters(lat,lng,office.lat,office.lng));inside=d<=office.radius}
-  if(office&&office.strict&&!inside) return msg('#m_att',`You are ${num.format(d)} m from the site (limit ${office.radius} m). Move closer and try again.`,'err');
+  if(!myId||isAdmin) return;
   const day=new Date().toLocaleDateString('sv'),id=String(myId).replace(/[^A-Za-z0-9]+/g,'-')+'_'+day,ex=att.find(a=>a.id===id);
-  const loc={lat,lng,acc:Math.round(accuracy),d,inside},at=Date.now();
+  if(kind==='in'&&ex) return msg('#m_att','You already checked in today at '+tm(ex.inAt)+'.','err');
+  if(kind==='out'&&!ex) return msg('#m_att','No check-in found for today. Check in first.','err');
+  if(kind==='out'&&ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
+  $('#cin').disabled=$('#cout').disabled=true;
   try{
-    if(kind==='in'){
-      if(ex) return msg('#m_att','You already checked in today at '+tm(ex.inAt)+'.','err');
-      await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
-    }else{
-      if(!ex) return msg('#m_att','No check-in found for today. Check in first.','err');
-      if(ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
-      await put('attendance',{...ex,outAt:at,outLoc:loc});
-    }
-    msg('#m_att',`${kind==='in'?'Checked in':'Checked out'} at ${tm(at)}. `+(inside===null?'No site is set yet, so location is not verified.':inside?'You are on site.':`You are ${num.format(d)} m outside the site radius.`),inside===false?'err':'good');
+    msg('#m_att','Getting your location…');
+    let p;try{p=await getPos()}catch(e){return msg('#m_att',e.message,'err')}
+    const {latitude:lat,longitude:lng,accuracy}=p.coords;
+    msg('#m_att','Saving…');
+    const loc={lat,lng,acc:Math.round(accuracy),addr:await placeName(lat,lng)},at=Date.now();
+    if(kind==='in') await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
+    else await put('attendance',{...ex,outAt:at,outLoc:loc});
+    msg('#m_att',`${kind==='in'?'Checked in':'Checked out'} at ${tm(at)}. Location: ${locText(loc)}.`,'good');
   }catch(e){fail('#m_att',e)}
+  finally{$('#cin').disabled=$('#cout').disabled=false}
 }
 $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
-$('#setSite').onclick=async()=>{
-  msg('#m_site','Getting your location…');
-  try{const p=await getPos();
-    await put('settings',{id:'office',lat:p.coords.latitude,lng:p.coords.longitude,radius:Math.max(20,+$('#rad').value||150),strict:$('#strict').checked});
-    msg('#m_site','Site saved at your current location.','good');
-  }catch(e){fail('#m_site',e)}
-};
-const saveRules=async()=>{if(!office)return;try{await put('settings',{...office,radius:Math.max(20,+$('#rad').value||150),strict:$('#strict').checked})}catch(e){fail('#m_site',e)}};
-$('#rad').onchange=saveRules;$('#strict').onchange=saveRules;
+const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
-  $('#siteInfo').textContent=office?`Site set at ${office.lat.toFixed(5)}, ${office.lng.toFixed(5)}. Staff within ${office.radius} m count as on site.`:'No site set yet.'+(isAdmin?' Stand at the office or warehouse and tap the button below.':' Ask your admin to set it.');
-  if(office){$('#rad').value=office.radius;$('#strict').checked=!!office.strict}
-  const r=visibleAtt().filter(a=>!isAdmin||!$('#pf').value||a.uid===$('#pf').value).sort((a,b)=>b.inAt-a.inAt).slice(0,100);
-  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Location check</th><th class="n">Distance</th></tr></thead><tbody>${r.map(a=>{const s=a.inLoc.inside===null?['Not verified','']:a.inLoc.inside?['On site','ok']:['Off site','bad'];return `<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td>${tm(a.inAt)}</td><td>${tm(a.outAt)}</td><td class="n">${a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td class="n">${a.inLoc.d==null?'–':num.format(a.inLoc.d)+' m'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
+  const r=visibleAtt().filter(a=>!isAdmin||!$('#pf').value||a.uid===$('#pf').value).sort((a,b)=>b.inAt-a.inAt).slice(0,200);
+  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th>Check-out location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td>${tm(a.inAt)}</td><td>${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td><td class="wrap full">${locCell(a.outLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
   stackify($('#attTbl'));
 }
 $('#pf').onchange=attView;
@@ -414,8 +525,8 @@ $('#pf').onchange=attView;
 /* ---------- CSV export ---------- */
 const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
 function exportCsv(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-$('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','SKU','Category','Qty','Reorder at','Unit cost','Value','Location'],...items.map(i=>[i.name,i.sku,i.cat,i.qty,i.min,i.cost,i.qty*i.cost,i.loc])]));
-$('#expAtt').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Status','Distance m','Lat','Lng'],...visibleAtt().map(a=>[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',a.inLoc.inside===null?'Not verified':a.inLoc.inside?'On site':'Off site',a.inLoc.d,a.inLoc.lat,a.inLoc.lng])]));
+$('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','Model no.','Category','Qty','Unit cost','Value','Serial numbers in stock'],...items.map(i=>[i.name,i.sku,i.cat,i.qty||0,i.cost||0,(i.qty||0)*(i.cost||0),serOf(i).join(' ')])]));
+$('#expAtt').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m','Check-out location','Check-out lat','Check-out lng','Check-out accuracy m'],...visibleAtt().map(a=>{const i=a.inLoc||{},o=a.outLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.addr||'',i.lat??'',i.lng??'',i.acc??'',o.addr||'',o.lat??'',o.lng??'',o.acc??'']})]));
 
 /* ---------- product catalog (model no. | name) ---------- */
 const CATALOG=[
@@ -426,13 +537,168 @@ const CATALOG=[
 ['Software / licence',['G-Core Software|Geutebruck G-Core VMS (SKU 3.06750)','G-Core Software (Smart Licensing)|G-Core smart licence (SKU 3.06780)','G-Core S (Softdongle)|G-Core softdongle (SKU 3.07710)','G-Core/CamConnect|Camera connection licence, per camera (SKU 8.34022)','G-SIM Software|Geutebruck G-SIM (SKU 3.06135)','G-SIM Software (Smart Licensing)|G-SIM smart licence (SKU 3.06145)','G-SIM S (Softdongle)|G-SIM softdongle (SKU 3.07135)','G-Tect/VMD|Video motion detection, per channel','G-Tect/VMX|Video analysis, per channel','G-Tect/ANPR|Number plate recognition, per lane','G-Tect/LPR|Licence plate recognition','G-Tect/AI-Connect|AI video content analysis, per channel','G-Tect/ProtectiveEquipment|PPE detection (vests, helmets)','G-Tect/FaceMask|Face mask detection, per channel','VCApro Server 1|VCA analytics licence, 1 channel','VCApro Server 2|VCA analytics licence, 2 channels','VCApro Server 4|VCA analytics licence, 4 channels','VCApro Server 8|VCA analytics licence, 8 channels','VCApro Server 16|VCA analytics licence, 16 channels','G-Tect/Perimeter+|Perimeter analysis, 1 channel','G-Tect/Perimeter+ ALR|Perimeter+ advanced long range','G-Tect/Perimeter+ PTZ|Perimeter+ PTZ follow module','G-Health|System health monitoring','G-Health (Smart Licensing)|G-Health smart licence','G-Health S (Softdongle)|G-Health softdongle','People Counting Bundle|Occupancy counting hardware + software']],
 ['Network switch',['AMG-ENPS0802G|8-port gigabit PoE switch, unmanaged','AMG-ENPS1602G|16-port gigabit PoE switch, unmanaged','AMG-ENPS2402G|24-port gigabit PoE switch, unmanaged','AMG-ENPSM0802G|8-port gigabit managed PoE switch','AMG-ENPSM1604G+|16-port managed PoE switch, 4x10G SFP+','AMG-ENPSM1644G|16-port gigabit managed PoE switch, 4 combo','AMG-ENPSM2404G+|24-port managed PoE switch, 4x10G SFP+','AMG-ENSM1604G+|16-port managed switch, 4x10G SFP+','AMG-ENSM2404G+|24-port managed switch, 4x10G SFP+','AMG-UK-POE-802SFP|L2 managed industrial PoE switch, 8 port + 2 SFP','AMG-UK-POE-1602SFP|L2 managed PoE switch, 16 port + 2 SFP, rack','AMG-UK-POE-2402SFP|L2 managed PoE switch, 24 port + 2 SFP, rack','AMG-UK-POE-2404SFP|L2 managed PoE switch, 24 port + 4 combo, rack','AMG-UK-POE-2604SFP|L3 managed PoE switch, 24 port + 4x10G SFP+','AMG-UK-FO-81604SFP+|L2 managed fibre switch, 8 RJ45 + 16 SFP + 4x10G','AMG-UK-FO-48402SFP++|L3 core switch, 48x2.5G + 4x10G SFP','AMG-UK-FO-2402SFP++|L3 core switch, 24x10G SFP+ + 2x100G','AMG-UK-IS-POEUM-0101SFP|Industrial unmanaged PoE switch, 1 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0201SFP|Industrial unmanaged PoE switch, 2 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0401SFP|Industrial unmanaged PoE switch, 4 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0402SFP|Industrial unmanaged PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0802SFP|Industrial unmanaged PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0604SFP|Industrial unmanaged PoE switch, 6 RJ45 + 4 SFP','AMG-UK-IS-POEUM-0804SFP|Industrial unmanaged PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POEUM-804SFP|Industrial unmanaged switch, 8x100M + 4 gigabit SFP','AMG-UK-IS-UM-0208SFP|Industrial unmanaged switch, 2 RJ45 + 8 SFP','AMG-UK-IS-POEUM-1602SFP|Industrial web-managed switch, 16x100M + 2 SFP','AMG-UK-IS-POEUM-2402SFP|Industrial unmanaged switch, 24 RJ45 + 2 SFP, rack','AMG-UK-IS-POE-240804SFP+|Industrial L3 managed switch, 24 SFP + 8 combo + 4x10G','AMG-UK-IS-POE-082404SFP+|Industrial L3 managed switch, 24 RJ45 + 8 combo + 4x10G','AMG-UK-IS-POE-0402SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POE-0802SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POE-0404SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP+|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP (+ variant)','AMG-UK-IS-POE-0812SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 12 SFP','AMG-UK-IS-POE-1202SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 2 SFP','AMG-UK-IS-POE-1204SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 4 SFP','AMG-UK-IS-POE-1604SFP|Industrial L2+ managed PoE switch, 16 RJ45 + 4 SFP','AMG-UK-IS-POE-2004SFP|Industrial L2+ managed PoE switch, 20 RJ45 + 4 SFP','AMG-UK-IS-POE-1212SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 12 SFP']]
 ];
+const CAT_BY_SKU={};CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[norm(sku)]={cat,name}}));
 $('#sample').onclick=async()=>{
-  const have=new Set(items.map(i=>i.sku)),todo=[];
-  CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(sku))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,min:0,cost:0,loc:''})}));
+  const have=new Set(items.map(i=>norm(i.sku))),todo=[];
+  CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(norm(sku)))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,cost:0,serials:[]})}));
   if(!todo.length) return msg('#m_list','The product catalog is already loaded.','good');
   msg('#m_list','Adding '+todo.length+' items…');$('#sample').disabled=true;
-  try{for(let i=0;i<todo.length;i+=10)await Promise.all(todo.slice(i,i+10).map(o=>put('items',o)));msg('#m_list','Added '+todo.length+' catalog items with zero stock. Use Record stock in to set quantities.','good')}catch(e){fail('#m_list',e)}
+  try{for(let i=0;i<todo.length;i+=10)await Promise.all(todo.slice(i,i+10).map(o=>put('items',o)));msg('#m_list','Added '+todo.length+' catalog items with zero stock. Use Record stock in, or import a file, to add quantities.','good')}catch(e){fail('#m_list',e)}
   finally{$('#sample').disabled=false}
+};
+
+/* ---------- import products from a file ---------- */
+const LIB={
+  xlsx:{ok:()=>window.XLSX,src:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'},
+  pdf:{ok:()=>window.pdfjsLib,src:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'},
+  docx:{ok:()=>window.mammoth,src:'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'}
+};
+const PDF_WORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+async function need(k){const l=LIB[k];if(l.ok())return;try{await loadScript(l.src)}catch(e){}if(!l.ok())throw new Error('Could not load the file reader. Check your internet connection and try again.')}
+const cellStr=v=>v==null?'':String(v).replace(/\s+/g,' ').trim();
+async function readFile(f){
+  const e=(f.name.split('.').pop()||'').toLowerCase(),buf=await f.arrayBuffer();
+  if(['xlsx','xlsm','xlsb','xls','ods','fods','csv','tsv','txt','prn'].includes(e)||/spreadsheet|excel|csv/.test(f.type)){
+    await need('xlsx');
+    const wb=XLSX.read(new Uint8Array(buf),{type:'array',raw:true}),rows=[];
+    wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:'',blankrows:false}).forEach(r=>rows.push(r.map(cellStr))));
+    return{grid:rows};
+  }
+  if(e==='pdf'||f.type==='application/pdf') return{lines:await pdfLines(buf)};
+  if(e==='docx'){
+    await need('docx');
+    const {value}=await mammoth.convertToHtml({arrayBuffer:buf}),d=new DOMParser().parseFromString(value,'text/html'),rows=[];
+    d.querySelectorAll('table tr').forEach(tr=>rows.push([...tr.cells].map(c=>cellStr(c.textContent))));
+    if(!rows.length)d.querySelectorAll('p').forEach(p=>{const t=cellStr(p.textContent);if(t)rows.push(t.split(/\s*[\t|;,]\s*|\s{2,}/))});
+    return{grid:rows};
+  }
+  if(e==='json'){
+    const j=JSON.parse(new TextDecoder().decode(buf)),arr=Array.isArray(j)?j:(Object.values(j||{}).find(Array.isArray)||[]);
+    const keys=uniq(arr.flatMap(o=>o&&typeof o==='object'?Object.keys(o):[]));
+    return{grid:[keys,...arr.map(o=>keys.map(k=>cellStr(o&&o[k])))]};
+  }
+  if(/^(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/.test(e)) throw new Error('Photos and scanned pages can’t be read. Use the Excel, CSV or PDF version of the list.');
+  if(e==='doc') throw new Error('Old Word (.doc) files can’t be read. Open it in Word and save it as .docx or PDF, then upload that.');
+  throw new Error(`.${e||'?'} files can’t be read. Save the list as Excel, CSV or PDF and upload that.`);
+}
+async function pdfLines(buf){
+  await need('pdf');pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WORKER;
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,lines=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const tc=await (await doc.getPage(p)).getTextContent();
+    const its=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({s:t.str.trim(),x:t.transform[4],y:t.transform[5],w:t.width||0,f:Math.abs(t.transform[0])||10}));
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);
+    let cur=null;
+    for(const t of its){if(!cur||Math.abs(t.y-cur.y)>Math.max(2,t.f*0.35)){cur={y:t.y,c:[]};lines.push(cur)}cur.c.push(t)}
+  }
+  if(!lines.length) throw new Error('No text found in this PDF. It may be a scanned image; use the Excel or CSV version instead.');
+  return lines.map(l=>{l.c.sort((a,b)=>a.x-b.x);const m=[];for(const t of l.c){const last=m[m.length-1],gap=last?t.x-(last.x+last.w):1e9;if(last&&gap<t.f*0.6){last.s+=(gap>t.f*0.1?' ':'')+t.s;last.w=t.x+t.w-last.x}else m.push({...t})}return m});
+}
+function fieldOf(h){
+  const t=norm(h).replace(/[_:]+/g,' ').replace(/\s+/g,' ').trim();
+  if(!t) return null;
+  if(/^(s|sl|sr|si)\.? ?no\.?$|^#$|^no\.?$|^sno\.?$|^sr\.?$|^s\.n\.?$|^index$/.test(t)) return 'idx';
+  if(/serial|s\/n|^sn$|imei|^mac\b/.test(t)) return 'serial';
+  if(/model|sku|part ?(no|number|#|code)|item ?code|product ?code|^code$|article/.test(t)) return 'sku';
+  if(/cost|price|rate|mrp|amount|value/.test(t)) return 'cost';
+  if(/qty|quantity|^units$|^nos\.?$|^pcs\.?$|^pieces$|^count$|^no\.? of|^stock$/.test(t)) return 'qty';
+  if(/categor|^type$|group|^class/.test(t)) return 'cat';
+  if(/item|product|description|desc|name|particular|material|goods|equipment/.test(t)) return 'name';
+  return null;
+}
+const headerScore=r=>r.filter(c=>{const f=fieldOf(c);return f&&f!=='idx'}).length;
+function linesToGrid(lines){
+  let hi=-1,best=1;
+  lines.slice(0,80).forEach((l,i)=>{const s=headerScore(l.map(c=>c.s));if(s>best){best=s;hi=i}});
+  if(hi<0) return lines.map(l=>l.map(c=>c.s));
+  const H=lines[hi],cut=H.map((c,i)=>i?(H[i-1].x+H[i-1].w+c.x)/2:-1e9),grid=[H.map(c=>c.s)];
+  for(const l of lines.slice(hi+1)){
+    const row=new Array(H.length).fill('');
+    for(const c of l){let k=0;for(let i=0;i<cut.length;i++)if(c.x+1>=cut[i])k=i;row[k]=row[k]?row[k]+' '+c.s:c.s}
+    grid.push(row);
+  }
+  return grid;
+}
+const money=s=>{const n=parseFloat(String(s??'').replace(/rs\.?|inr|₹|,|\s/gi,''));return isFinite(n)?n:0};
+const matchCat=v=>{const t=norm(v);if(!t)return'';return CATS.find(c=>norm(c)===t)||CATS.find(c=>t.includes(norm(c).split(' ')[0])||norm(c).includes(t))||''};
+const guessCat=t=>{t=norm(t);return /camera|dome|bullet|ptz|fisheye|ukvf|ukfl|uksd/.test(t)?'Camera':/nvr|ehr-2|ehr-4/.test(t)?'NVR':/server|storage|jbod|avmx|g-st/.test(t)?'Server':/switch|enps|ensm|uk-poe|uk-is-|uk-fo-/.test(t)?'Network switch':/licen|software|g-core|g-tect|g-sim|vca|g-health/.test(t)?'Software / licence':/client|station|ai-box|ukcvs/.test(t)?'Client station':/pcb|housing|lens|module|raw/.test(t)?'Raw material':'Accessory'};
+const IMP_F=[['name','Product name'],['sku','Model no.'],['serial','Serial number'],['qty','Quantity'],['cat','Category'],['cost','Unit cost (₹)']];
+let IMP=null;
+$('#imp_file').onchange=async()=>{
+  const f=$('#imp_file').files[0];if(!f)return;
+  $('#imp_body').hidden=true;IMP=null;
+  if(f.size>20*1024*1024) return msg('#m_imp','That file is over 20 MB. Save just the stock list and try again.','err');
+  msg('#m_imp','Reading '+f.name+'…');
+  try{
+    const r=await readFile(f);
+    let grid=(r.lines?linesToGrid(r.lines):r.grid).map(row=>row.map(cellStr)).filter(row=>row.some(Boolean));
+    if(!grid.length) throw new Error('No rows found in this file.');
+    let hi=-1,best=0;grid.slice(0,40).forEach((row,i)=>{const s=headerScore(row);if(s>best){best=s;hi=i}});
+    if(best===1&&!grid[hi].some(c=>['name','sku','serial'].includes(fieldOf(c))))hi=-1;
+    const width=Math.max(...grid.map(x=>x.length));
+    const header=hi>=0?grid[hi].slice():[];while(header.length<width)header.push('');
+    header.forEach((h,i)=>{if(!h)header[i]='Column '+(i+1)});
+    const body=grid.slice(hi+1).map(x=>{const a=x.slice();while(a.length<width)a.push('');return a});
+    const map={};IMP_F.forEach(([k])=>map[k]='');
+    if(hi>=0)header.forEach((h,i)=>{const k=fieldOf(h);if(k&&k!=='idx'&&map[k]==='')map[k]=String(i)});
+    if(map.serial!==''){const v=body.map(x=>x[+map.serial]).filter(Boolean);if(v.length>1&&v.every((x,i)=>x===String(i+1)))map.serial=''}
+    IMP={file:f.name,header,body,map,found:hi>=0};
+    $('#imp_map').innerHTML=IMP_F.map(([k,l])=>`<label>${l}<select data-k="${k}">${opts([['','Not in file'],...header.map((h,i)=>[String(i),h])],map[k])}</select></label>`).join('');
+    $('#imp_map').querySelectorAll('select').forEach(s=>s.onchange=()=>{IMP.map[s.dataset.k]=s.value;impBuild()});
+    impBuild();
+  }catch(e){msg('#m_imp',e.message||String(e),'err')}
+};
+function impBuild(){
+  const {header,body,map}=IMP,g=new Map();let used=0,skipped=0;
+  const get=(r,k)=>map[k]===''?'':cellStr(r[+map[k]]);
+  const hdr=header.map(norm).join('|');
+  for(const r of body){
+    if(r.map(norm).join('|')===hdr) continue;
+    let name=get(r,'name'),sku=get(r,'sku');const ser=uniq(parseSerials(get(r,'serial')));
+    if(!name&&!sku){if(r.some(Boolean))skipped++;continue}
+    if(/^(grand )?total\b/i.test(name)&&!sku&&!ser.length){skipped++;continue}
+    const key=sku?'m:'+norm(sku):'n:'+norm(name);
+    let e=g.get(key);
+    if(!e){
+      const ex=findItem(name,sku),cat=CAT_BY_SKU[norm(sku)];
+      e={name:(ex&&ex.name)||name||(cat&&cat.name)||sku,sku:(ex&&ex.sku)||sku,cat:(ex&&ex.cat)||matchCat(get(r,'cat'))||(cat&&cat.cat)||guessCat(name+' '+sku),cost:money(get(r,'cost'))||(ex&&ex.cost)||0,loose:0,ser:[],dup:[],ex};
+      g.set(key,e);
+    }
+    if(ser.length){for(const s of ser){if(e.ser.includes(s))continue;(serOf(e.ex).includes(s)?e.dup:e.ser).push(s)}}
+    else e.loose+=map.qty!==''?Math.max(0,Math.floor(money(get(r,'qty')))):1;
+    used++;
+  }
+  IMP.groups=[...g.values()];
+  const gs=IMP.groups,units=gs.reduce((a,e)=>a+e.loose+e.ser.length,0),sers=gs.reduce((a,e)=>a+e.ser.length,0),dups=gs.reduce((a,e)=>a+e.dup.length,0);
+  $('#imp_body').hidden=false;
+  if(map.name===''&&map.sku===''){$('#imp_sum').textContent='Pick which column holds the product name or model number.';$('#imp_prev').innerHTML='';$('#imp_go').disabled=true;msg('#m_imp',`Read ${plural(body.length,'row')} from ${IMP.file}.`);return}
+  msg('#m_imp',`Read ${plural(used,'row')} from ${IMP.file}${IMP.found?'':' (no header row found, so check the columns)'}.`,IMP.found?'good':'');
+  $('#imp_sum').textContent=`${plural(gs.length,'product')}, ${plural(units,'unit')}${sers?`, ${plural(sers,'serial number')}`:''}.`+(skipped?` ${plural(skipped,'row')} skipped (no name or model).`:'')+(dups?` ${plural(dups,'serial number')} already in stock will be skipped.`:'');
+  $('#imp_prev').innerHTML=gs.length?`<table class="stack s3"><thead><tr><th>Product</th><th>Model no.</th><th>Category</th><th class="n">Units</th><th>Serial numbers</th><th>Action</th></tr></thead><tbody>${gs.slice(0,150).map(e=>`<tr><td>${esc(e.name)}</td><td class="full">${esc(e.sku)||'–'}</td><td>${esc(e.cat)}</td><td class="n">${num.format(e.loose+e.ser.length)}</td><td class="wrap full">${e.ser.length?esc(e.ser.slice(0,4).join(', '))+(e.ser.length>4?` <span class="sm">+${e.ser.length-4} more</span>`:''):'–'}${e.dup.length?` <span class="tag warn">${e.dup.length} already in stock</span>`:''}</td><td>${e.ex?'<span class="tag ok">Add to existing</span>':'<span class="tag">New item</span>'}</td></tr>`).join('')}</tbody></table>${gs.length>150?`<p class="note">Showing 150 of ${num.format(gs.length)} products.</p>`:''}`:'<p class="empty">No products found with these columns.</p>';
+  stackify($('#imp_prev'));
+  $('#imp_go').disabled=!gs.length;$('#imp_go').textContent=`Import ${plural(gs.length,'product')} (${plural(units,'unit')})`;
+}
+function impClear(){IMP=null;$('#imp_file').value='';$('#imp_body').hidden=true;$('#imp_map').innerHTML='';$('#imp_prev').innerHTML=''}
+$('#imp_clear').onclick=()=>{impClear();msg('#m_imp','')};
+$('#imp_go').onclick=async()=>{
+  if(!IMP||!IMP.groups) return;
+  const gs=IMP.groups,file=IMP.file;let done=0;
+  $('#imp_go').disabled=true;$('#imp_clear').disabled=true;
+  try{
+    for(let i=0;i<gs.length;i+=5){
+      await Promise.all(gs.slice(i,i+5).map(async e=>{
+        let it=e.ex&&items.find(x=>x.id===e.ex.id);
+        if(!it){it={id:uid(),name:e.name,sku:e.sku,cat:e.cat,qty:0,cost:e.cost,serials:[]};await put('items',it)}
+        else if(!it.cost&&e.cost){if(db)await db.collection('items').doc(it.id).update({cost:e.cost});else await put('items',{...it,cost:e.cost})}
+        const n=e.loose+e.ser.length;
+        if(n) await adjust(it,'in',n,e.ser,'Imported from '+file);
+        done++;
+      }));
+      msg('#m_imp',`Importing… ${done} of ${gs.length}`);
+    }
+    impClear();msg('#m_imp',`Imported ${plural(done,'product')} from ${file}.`,'good');
+  }catch(e){fail('#m_imp',e);msg('#m_imp',`Stopped after ${done} of ${gs.length} products: `+$('#m_imp').textContent,'err')}
+  finally{$('#imp_go').disabled=false;$('#imp_clear').disabled=false}
 };
 
 /* ---------- accounts: 1 admin + 4 users ---------- */
@@ -477,11 +743,11 @@ const nameOf=u=>{const a=acct(u);return a?a.name:'Former account'};
 const visibleAtt=()=>isAdmin?att:att.filter(a=>a.uid===myId);
 
 function boardView(){
-  $('#boardCard').hidden=!isAdmin;$('#pfw').hidden=!isAdmin;
+  $('#boardCard').hidden=!isAdmin;$('#pfw').hidden=!isAdmin;$('#markCard').hidden=isAdmin;
   if(!isAdmin) return;
   $('#pf').innerHTML=opts([['','All staff'],...staff.map(s=>[s.id,nameOf(s.id)])],$('#pf').value);
   const today=new Date().toLocaleDateString('sv');
-  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th>Location check</th></tr></thead><tbody>${staff.map(s=>{const a=att.find(x=>x.uid===s.id&&x.day===today),st=!a?['Not in','warn']:a.outAt?['Left','']:['In','ok'],l=a?(a.inLoc.inside===null?'Not verified':a.inLoc.inside?'On site':'Off site'):'–';return `<tr><td>${esc(nameOf(s.id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td>${l}</td></tr>`}).join('')}</tbody></table>`;
+  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th>Check-in location</th></tr></thead><tbody>${staff.map(s=>{const a=att.find(x=>x.uid===s.id&&x.day===today),st=!a?['Not in','warn']:a.outAt?['Left','']:['In','ok'];return `<tr><td>${esc(nameOf(s.id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td></tr>`}).join('')}</tbody></table>`;
   stackify($('#board'));
 }
 function teamView(){
@@ -526,7 +792,7 @@ const storeSess=()=>{try{sess?localStorage.setItem(SKEY,JSON.stringify(sess)):lo
 function applyUser(){
   myName=acct(myId).name;
   $('#who').value=myName;
-  $('#meName').textContent=myName+(isAdmin?' (admin)':'');
+  $('#meName').textContent=myName;
   $('#hdrName').textContent=myName+(isAdmin?' (admin)':'');
 }
 function startData(){
@@ -534,27 +800,25 @@ function startData(){
   watch('items',a=>{items=a;draw()});
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
-  watch('settings',a=>{office=a.find(x=>x.id==='office')||null;draw()});
   watch('accounts',a=>{acctDocs=a;if(myId){applyUser();teamView();draw()}});
 }
 function enter(u){
   const a=acct(u);isAdmin=a.role==='admin';myId=a.id;applyUser();
   $('#tabTeam .tl').textContent=isAdmin?'Accounts':'Account';
   $('#tabAtt .tl').textContent=isAdmin?'Attendance':'My attendance';
-  document.querySelectorAll('#setSite,#rad,#strict').forEach(e=>{const r=e.closest('.row');if(r)r.hidden=!isAdmin});
-  ['#m_add','#m_mv','#m_list','#m_att','#m_site','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
-  startData();selectTab('dash');render();teamView();
+  ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
+  startData();selectTab('dash');render();teamView();addSync();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();
-  if(db){items=[];moves=[];att=[];office=null;acctDocs=[]}
+  stopWatches();closeOv();impClear();
+  if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
   document.body.classList.remove('authed');
   ['#attTbl','#board','#roster','#dash','#tbl'].forEach(s=>$(s).innerHTML='');$('#pf').innerHTML='';
-  ['#pw_cur','#pw_new','#pw_new2','#l_pass'].forEach(s=>$(s).value='');
+  ['#pw_cur','#pw_new','#pw_new2','#l_pass','#mv_ser','#n_ser'].forEach(s=>$(s).value='');
   msg('#m_login',note||'',note?'err':'');
 }
 const authErr=e=>{const c=e&&e.code||'';return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.':/too-many-requests/.test(c)?'Too many wrong tries. Wait a few minutes, then try again.':/network/.test(c)?'No internet connection. Check it and try again.':/user-disabled/.test(c)?'This account is turned off. Ask your admin.':'Could not sign in: '+(e&&e.message||c)};
@@ -586,7 +850,6 @@ $('#l_show').onchange=()=>{$('#l_pass').type=$('#l_show').checked?'text':'passwo
 $('#logout').onclick=()=>{if(auth)auth.signOut().catch(()=>{});leave()};
 
 /* ---------- boot ---------- */
-const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
 async function bootFirebase(){
   msg('#m_login','Connecting…');$('#l_btn').disabled=true;
   try{
@@ -606,7 +869,7 @@ async function bootFirebase(){
 }
 $('#demo').hidden=mode!=='local';
 $('#pwNote').textContent=mode==='firebase'?'You need your current password to set a new one.':'Available once the shared database is connected.';
-$('#teamNote').textContent=mode==='firebase'?`To reset a forgotten password: open Firebase console, Authentication, Users. Delete that user, then add them again with the same email (for example user2@${EMAIL_DOMAIN}) and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
+$('#teamNote').textContent=mode==='firebase'?`To reset a forgotten password: open Firebase console, Authentication, Users. Delete that user, then add them again with the same email and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
 if(mode==='firebase') bootFirebase();
 else{const a=sess&&sess.exp>Date.now()&&acct(sess.u);if(a)enter(a.id);else{sess=null;storeSess()}}
 </script>

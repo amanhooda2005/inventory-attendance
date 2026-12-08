@@ -1,6 +1,10 @@
 # Inventory and Attendance
 
-A mobile-friendly web app for tracking stock (in/out movements, low-stock alerts, analytics) and staff attendance with GPS check-in against a site radius.
+A mobile-friendly web app for tracking stock and staff attendance.
+
+- Stock in and out with serial numbers: paste or scan many serial numbers at once, tap serial numbers to issue them, search by serial number, and see each unit's history.
+- Import stock lists from Excel (.xlsx, .xls), CSV, PDF (with selectable text), Word (.docx) or JSON. Columns are detected automatically and can be adjusted before importing.
+- Staff check in and out from their phones; each check-in and check-out records where they were, with an address and a map link in the attendance log.
 
 - One admin and four user accounts.
 - Data is shared between phones through Firebase (free Spark plan).
@@ -17,10 +21,15 @@ A mobile-friendly web app for tracking stock (in/out movements, low-stock alerts
 
 ## Accounts
 
-- `admin` sees every tab, the staff board, the full attendance log, sets the site location and edits staff names.
-- `user1` to `user4` see analytics and stock, and only their own attendance.
+- `admin` sees every tab, today's staff board with locations, the full attendance log, and edits staff names. The admin does not check in.
+- `user1` to `user4` see analytics and stock, check in and out, and see only their own attendance.
 - Anyone can change their own password under **Account**. To reset a forgotten one, delete that user in Firebase Authentication and add them again with the same email; their records are kept.
 
 ## Add to home screen
 
 Open the site on a phone, then use the browser's **Add to Home screen** (Android Chrome) or **Share → Add to Home Screen** (iPhone Safari). It opens full screen like an app.
+
+## Notes
+
+- Addresses come from OpenStreetMap's free Nominatim service. If it can't be reached, the coordinates and a map link are still saved.
+- File reading uses SheetJS, pdf.js and mammoth, loaded only when a file is imported. Photos and scanned PDFs can't be read.
