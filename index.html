@@ -57,6 +57,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .hint{font-size:12px;color:var(--mut);font-weight:600;min-height:1em}
 button.b{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
 button.b:disabled{opacity:.6;cursor:wait}
+button.b.alt:disabled{opacity:.4;cursor:default}
 button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 button.b.del{background:none;color:var(--bad);border:1px solid var(--line);padding:4px 10px;font-size:13px;min-height:36px}
 button.b.lnk{background:none;color:var(--acc);border:1px solid var(--line);padding:4px 10px;font-size:13px;min-height:36px}
@@ -239,7 +240,20 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 </section>
 
 <section id="att" hidden>
-  <div class="card" id="boardCard" hidden><h2>Today</h2><div class="tw" id="board"></div></div>
+  <div class="card" id="boardCard" hidden>
+    <h2>Attendance log</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label style="flex:1 1 180px">Date<input type="date" id="ad_date"></label>
+      <div style="display:flex;gap:8px;flex:0 0 auto">
+        <button class="b alt" id="ad_prev" type="button" aria-label="Previous day">‹ Prev</button>
+        <button class="b alt" id="ad_next" type="button" aria-label="Next day">Next ›</button>
+        <button class="b alt" id="ad_today" type="button">Today</button>
+      </div>
+    </div>
+    <p class="note" id="ad_sum" style="margin:0 0 10px;font-weight:600"></p>
+    <div class="tw" id="board"></div>
+    <div class="row" style="margin-top:12px"><button class="b alt" id="expAtt2" type="button">Export all dates (CSV)</button></div>
+  </div>
   <div class="card" id="markCard" hidden>
     <h2>Mark attendance</h2>
     <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
@@ -250,8 +264,8 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
     <p class="msg" id="m_att"></p>
     <p class="note">Your current location is saved with each check-in and check-out. Allow location access when your browser asks.</p>
   </div>
-  <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Attendance log</h2><label id="pfw" hidden style="flex:0 1 200px"><select id="pf" aria-label="Filter by person"></select></label><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
+  <div class="card" id="myLogCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">My attendance log</h2><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
     <div class="tw" id="attTbl"></div>
   </div>
 </section>
@@ -543,17 +557,16 @@ async function mark(kind){
 $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
 const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
-  const r=visibleAtt().filter(a=>!isAdmin||!$('#pf').value||a.uid===$('#pf').value).sort((a,b)=>b.inAt-a.inAt).slice(0,200);
+  const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200);
   $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th>Check-out location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td>${tm(a.inAt)}</td><td>${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td><td class="wrap full">${locCell(a.outLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
   stackify($('#attTbl'));
 }
-$('#pf').onchange=attView;
 
 /* ---------- CSV export ---------- */
 const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
 function exportCsv(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','Model no.','Category','Qty','Unit cost','Value','Serial numbers in stock'],...items.map(i=>[i.name,i.sku,i.cat,i.qty||0,i.cost||0,(i.qty||0)*(i.cost||0),serOf(i).join(' ')])]));
-$('#expAtt').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m','Check-out location','Check-out lat','Check-out lng','Check-out accuracy m'],...visibleAtt().map(a=>{const i=a.inLoc||{},o=a.outLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.addr||'',i.lat??'',i.lng??'',i.acc??'',o.addr||'',o.lat??'',o.lng??'',o.acc??'']})]));
+$('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m','Check-out location','Check-out lat','Check-out lng','Check-out accuracy m'],...visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).map(a=>{const i=a.inLoc||{},o=a.outLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.addr||'',i.lat??'',i.lng??'',i.acc??'',o.addr||'',o.lat??'',o.lng??'',o.acc??'']})]));
 
 /* ---------- product catalog (model no. | name) ---------- */
 const CATALOG=[
@@ -769,14 +782,28 @@ let isAdmin=false,myId=null,myName='';
 const nameOf=u=>{const a=acct(u);return a?a.name:'Former account'};
 const visibleAtt=()=>isAdmin?att:att.filter(a=>a.uid===myId);
 
+/* Admin: one date at a time, today by default, never a future date. */
+const todayStr=()=>new Date().toLocaleDateString('sv');
+const dayShift=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd+n).toLocaleDateString('sv')};
+const dayLabel=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'})};
 function boardView(){
-  $('#boardCard').hidden=!isAdmin;$('#pfw').hidden=!isAdmin;$('#markCard').hidden=isAdmin;
+  $('#boardCard').hidden=!isAdmin;$('#markCard').hidden=isAdmin;$('#myLogCard').hidden=isAdmin;
   if(!isAdmin) return;
-  $('#pf').innerHTML=opts([['','All staff'],...staff.map(s=>[s.id,nameOf(s.id)])],$('#pf').value);
-  const today=new Date().toLocaleDateString('sv');
-  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th>Check-in location</th></tr></thead><tbody>${staff.map(s=>{const a=att.find(x=>x.uid===s.id&&x.day===today),st=!a?['Not in','warn']:a.outAt?['Left','']:['In','ok'];return `<tr><td>${esc(nameOf(s.id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td></tr>`}).join('')}</tbody></table>`;
+  const today=todayStr(),inp=$('#ad_date');
+  inp.max=today;if(!/^\d{4}-\d{2}-\d{2}$/.test(inp.value)||inp.value>today)inp.value=today;
+  const D=inp.value,isToday=D===today;
+  $('#ad_next').disabled=isToday;$('#ad_today').disabled=isToday;
+  const recs=att.filter(a=>a.day===D),ids=uniq([...staff.map(s=>s.id),...recs.map(a=>a.uid)]);
+  const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
+  const came=rows.filter(r=>r.a).length;
+  $('#ad_sum').textContent=`${dayLabel(D)}${isToday?' (today)':''}: ${came} of ${staff.length} staff checked in.`;
+  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th>Check-out location</th></tr></thead><tbody>${rows.map(({id,a,st})=>`<tr><td>${esc(nameOf(id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="n">${a?hrs(a):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td><td class="wrap full">${a?locCell(a.outLoc):'–'}</td></tr>`).join('')}</tbody></table>`;
   stackify($('#board'));
 }
+$('#ad_date').addEventListener('change',boardView);
+$('#ad_prev').onclick=()=>{$('#ad_date').value=dayShift($('#ad_date').value||todayStr(),-1);boardView()};
+$('#ad_next').onclick=()=>{const n=dayShift($('#ad_date').value||todayStr(),1);$('#ad_date').value=n>todayStr()?todayStr():n;boardView()};
+$('#ad_today').onclick=()=>{$('#ad_date').value=todayStr();boardView()};
 function teamView(){
   $('#adminCard').hidden=!isAdmin;
   if(!isAdmin) return;
@@ -834,6 +861,7 @@ function enter(u){
   $('#tabTeam .tl').textContent=isAdmin?'Accounts':'Account';
   $('#tabAtt .tl').textContent=isAdmin?'Attendance':'My attendance';
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
+  $('#ad_date').value=todayStr();
   startData();selectTab('dash');render();teamView();addSync();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
@@ -844,7 +872,7 @@ function leave(note){
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
   document.body.classList.remove('authed');
-  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#mv_pf','#q','#n_name','#n_sku'].forEach(s=>$(s).value='');['#mv_type','#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#pf').innerHTML='';
+  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#mv_pf','#q','#n_name','#n_sku'].forEach(s=>$(s).value='');['#mv_type','#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#ad_date').value='';
   ['#pw_cur','#pw_new','#pw_new2','#l_pass','#mv_ser','#n_ser'].forEach(s=>$(s).value='');
   msg('#m_login',note||'',note?'err':'');
 }
