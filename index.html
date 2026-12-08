@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inventory and Attendance</title>
+<meta name="description" content="Inventory and staff attendance app: stock in and out, low-stock alerts, analytics and GPS-checked staff check-ins.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e4581a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventory">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f3;--card:#fff;--ink:#1f1f1f;--mut:#6b6762;--line:#e3dfda;--acc:#e4581a;--accb:#fdeadd;--warn:#b26b00;--bad:#c0392b;--ok:#2a7d4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1e1d;--ink:#f2efeb;--mut:#a39d95;--line:#34312e;--acc:#ff8a4c;--accb:#3b2415;--warn:#e0a03a;--bad:#ef7a6c;--ok:#5cc38a}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1e1d;--ink:#f2efeb;--mut:#a39d95;--line:#34312e;--acc:#ff8a4c;--accb:#3b2415;--warn:#e0a03a;--bad:#ef7a6c;--ok:#5cc38a}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:3px solid var(--acc)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:40px;height:40px;flex:none;display:block}
+h1{margin:0;font-size:17px;font-weight:800;line-height:1.2}
+.sub{color:var(--acc);font-weight:700;font-size:13px}
+h2{margin:0 0 10px;font-size:15px;font-weight:800}
+nav{display:flex;gap:4px}
+nav button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;min-height:42px}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{background:var(--accb);color:var(--acc)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);min-width:0}
+.who b{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:inline-block;vertical-align:bottom}
+.banner{background:var(--accb);color:var(--ink);font-size:13px;font-weight:600;padding:8px 20px;text-align:center;margin:0}
+.banner.err{background:none;color:var(--bad);border-bottom:1px solid var(--line)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+details.card>summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";font-size:22px;color:var(--acc);line-height:1}
+details.card[open]>summary{margin-bottom:10px}
+details.card[open]>summary::after{content:"–"}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:26px;font-weight:800;line-height:1.2}.kpi span{color:var(--mut);font-size:13px}
+.kpi.low b{color:var(--bad)}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px;font-weight:600}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;min-height:44px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--acc);flex:none}
+label.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row>label{flex:1 1 150px}
+button.b{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+button.b:disabled{opacity:.6;cursor:wait}
+button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+button.b.del{background:none;color:var(--bad);border:1px solid var(--line);padding:4px 10px;font-size:13px;min-height:36px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accb);color:var(--acc)}
+.tag.bad{background:none;border:1px solid var(--bad);color:var(--bad)}.tag.warn{background:none;border:1px solid var(--warn);color:var(--warn)}.tag.ok{background:none;border:1px solid var(--ok);color:var(--ok)}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:6px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:10px;color:var(--mut)}
+.cols div>span{display:flex;gap:2px;align-items:flex-end;height:100%}
+.cols i{display:block;width:7px;border-radius:3px 3px 0 0;min-height:1px}
+.in{background:var(--ok)}.out{background:var(--warn)}
+.msg{margin:10px 0 0;font-weight:600}.msg:empty{display:none}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+.empty{color:var(--mut);padding:10px 0}
+.note{color:var(--mut);font-size:13px}
+.big{padding:14px 22px;font-size:16px}
+#login{max-width:420px;margin:48px auto;padding:0 20px}
+#login .card{padding:24px}
+#login label{margin-top:14px}
+#login .b{width:100%;margin-top:18px;padding:12px}
+@media (max-width:720px){
+  header{padding:10px 14px;gap:8px}
+  .mark{width:34px;height:34px}h1{font-size:16px}.sub{font-size:12px}
+  .who .sia{display:none}.who b{max-width:40vw}.who .b{min-height:36px;padding:4px 12px;font-size:13px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:2px;background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 14px rgba(0,0,0,.07)}
+  nav button{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:12px;border-radius:10px;min-height:56px}
+  nav svg{width:22px;height:22px}
+  body.authed{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .banner{padding:8px 14px}
+  main{padding:12px}
+  #login{margin:24px auto;padding:0 14px}
+  .card{padding:14px;border-radius:14px;margin-bottom:12px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi{padding:12px}.kpi b{font-size:22px}
+  .row>label{flex:1 1 140px}
+  .row>button.b{flex:1 1 140px}
+  .row>.big{flex:1 1 0;min-height:64px;font-size:17px;border-radius:12px}
+  .bar{grid-template-columns:84px minmax(0,1fr) 78px}
+  th,td{padding:8px 6px}
+  td:first-child{white-space:normal;min-width:120px}
+  table.stack thead{display:none}
+  table.stack,table.stack tbody{display:block}
+  table.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  table.stack.s3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  table.stack td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere;font-size:14px}
+  table.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:600}
+  table.stack td:first-child{grid-column:1/-1;font-size:16px;font-weight:800;min-width:0}
+  table.stack td:first-child::before,table.stack td[data-l=""]::before{display:none}
+  table.stack td.full{grid-column:1/-1}
+  table.stack td.full>input,table.stack td.full>button{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e4581a"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="23.6" cy="16.4" r="1.7" fill="#e4581a"/></svg>
+    <div><h1>Inventory &amp; Attendance</h1><div class="sub">Stock and staff check-ins</div></div>
+  </div>
+  <nav role="tablist" hidden>
+    <button role="tab" data-t="dash" aria-selected="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span class="tl">Analytics</span></button>
+    <button role="tab" data-t="stock" aria-selected="false" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></svg><span class="tl">Stock</span></button>
+    <button role="tab" data-t="att" aria-selected="false" type="button" id="tabAtt"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="tl">Attendance</span></button>
+    <button role="tab" data-t="team" aria-selected="false" type="button" id="tabTeam"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg><span class="tl">Account</span></button>
+  </nav>
+  <div class="who" id="whoBox" hidden><span><span class="sia">Signed in as </span><b id="hdrName"></b></span><button class="b alt" id="logout" type="button">Sign out</button></div>
+</header>
+<p class="banner" id="demo" hidden>Demo mode: records are saved on this device only until the shared database is connected.</p>
+<p class="banner err" id="netMsg" hidden></p>
+
+<section id="login">
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="note" style="margin:0">Use the username and password your admin gave you.</p>
+    <form id="loginForm" autocomplete="on" onsubmit="return false">
+      <label>Username<input id="l_user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"></label>
+      <label>Password<input id="l_pass" name="password" type="password" autocomplete="current-password"></label>
+      <label class="chk"><input type="checkbox" id="l_show"> Show password</label>
+      <button class="b" id="l_btn" type="button">Sign in</button>
+    </form>
+    <p class="msg" id="m_login"></p>
+  </div>
+</section>
+
+<main hidden>
+<section id="dash"></section>
+
+<section id="stock" hidden>
+  <div class="card">
+    <h2>Record stock in or out</h2>
+    <div class="row">
+      <label style="flex-basis:100%">Item<select id="mv_item"></select></label>
+      <label>Type<select id="mv_type"><option value="in">Stock in (received)</option><option value="out">Stock out (issued)</option></select></label>
+      <label>Quantity<input id="mv_qty" type="number" inputmode="numeric" min="1" value="1"></label>
+      <label style="flex-basis:220px">Note<input id="mv_note" placeholder="PO number, project, vendor"></label>
+      <button class="b" id="addMove" type="button">Save movement</button>
+    </div>
+    <p class="msg" id="m_mv"></p>
+  </div>
+  <details class="card" id="addCard">
+    <summary>Add an item</summary>
+    <div class="row">
+      <label style="flex-basis:220px">Name<input id="n_name" placeholder="e.g. 4MP dome camera"></label>
+      <label>Model no.<input id="n_sku" placeholder="Model or SKU" autocapitalize="characters"></label>
+      <label>Category<select id="n_cat"></select></label>
+      <label>Opening qty<input id="n_qty" type="number" inputmode="numeric" min="0" value="0"></label>
+      <label>Reorder at<input id="n_min" type="number" inputmode="numeric" min="0" value="5"></label>
+      <label>Unit cost (₹)<input id="n_cost" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>Location<input id="n_loc" placeholder="Rack A2"></label>
+      <button class="b" id="addItem" type="button">Add item</button>
+    </div>
+    <p class="msg" id="m_add"></p>
+  </details>
+  <div class="card">
+    <h2>Items</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label style="flex-basis:200px">Search<input id="q" type="search" placeholder="Name or model no."></label>
+      <label>Category<select id="f_cat"></select></label>
+      <button class="b alt" id="sample" type="button">Load product catalog</button>
+      <button class="b alt" id="expStock" type="button">Export CSV</button>
+    </div>
+    <p class="msg" id="m_list"></p>
+    <div class="tw" id="tbl"></div>
+  </div>
+</section>
+
+<section id="att" hidden>
+  <div class="card" id="boardCard" hidden><h2>Today</h2><div class="tw" id="board"></div></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Mark attendance</h2>
+      <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
+      <div class="row" style="margin-top:12px">
+        <button class="b big" id="cin" type="button">Check in</button>
+        <button class="b big alt" id="cout" type="button">Check out</button>
+      </div>
+      <p class="msg" id="m_att"></p>
+      <p class="note">Your phone's live location is read when you tap a button and compared with the site location. Allow location access when your browser asks.</p>
+    </div>
+    <div class="card">
+      <h2>Site location</h2>
+      <p id="siteInfo" class="note"></p>
+      <div class="row">
+        <label>Allowed radius (m)<input id="rad" type="number" inputmode="numeric" min="20" value="150"></label>
+        <label class="chk"><input type="checkbox" id="strict"> Block check-in outside the radius</label>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="b alt" id="setSite" type="button">Set site to my current location</button></div>
+      <p class="msg" id="m_site"></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Attendance log</h2><label id="pfw" hidden style="flex:0 1 200px"><select id="pf" aria-label="Filter by person"></select></label><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
+    <div class="tw" id="attTbl"></div>
+  </div>
+</section>
+
+<section id="team" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Change my password</h2>
+      <p class="note" id="pwNote" style="margin-top:0"></p>
+      <div class="row">
+        <label>Current password<input id="pw_cur" type="password" autocomplete="current-password"></label>
+        <label>New password<input id="pw_new" type="password" autocomplete="new-password"></label>
+        <label>Repeat new password<input id="pw_new2" type="password" autocomplete="new-password"></label>
+        <button class="b" id="pw_save" type="button">Change password</button>
+      </div>
+      <p class="msg" id="m_pw"></p>
+    </div>
+    <div class="card" id="adminCard" hidden>
+      <h2>Staff names</h2>
+      <p class="note" style="margin-top:0">These names show on the attendance board and in exports.</p>
+      <div class="tw" id="roster"></div><p class="msg" id="m_team"></p>
+      <p class="note" id="teamNote"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Camera','NVR','Server','Client station','Software / licence','Network switch','Raw material','Accessory'];
+const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+const num=new Intl.NumberFormat('en-IN');
+const tm=ms=>ms?new Date(ms).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'–';
+let items=[],moves=[],att=[],office=null,db=null;
+const L={},subs={};
+
+/* ---------- connection ----------
+   Paste your Firebase web config between the braces below (Firebase console > Project settings > Your apps).
+   With it empty, the app runs in demo mode and keeps records in this browser only. */
+const FIREBASE_CONFIG={};
+const EMAIL_DOMAIN='example.com';           // accounts are username@example.com in Firebase Authentication
+const FB='https://www.gstatic.com/firebasejs/10.14.1/';
+const mode=FIREBASE_CONFIG.apiKey?'firebase':'local';
+let auth=null,unsubs=[];
+
+/* ---------- storage: Firestore when connected, otherwise this browser only ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem('ls_'+k))||[]}catch(e){return[]}};
+const lsSet=(k,v)=>{try{localStorage.setItem('ls_'+k,JSON.stringify(v))}catch(e){}};
+const net=t=>{$('#netMsg').textContent=t||'';$('#netMsg').hidden=!t};
+function watch(name,cb,q){
+  if(db){let ref=db.collection(name);if(q)ref=q(ref);
+    unsubs.push(ref.onSnapshot(s=>{cb(s.docs.map(d=>d.data()))},e=>{console.warn(name,e);net('Could not load '+name+': '+(e&&e.code==='permission-denied'?'the database rules are blocking it. Check the Firestore rules.':(e&&e.message||e)))}));return}
+  L[name]=lsGet(name);subs[name]=cb;cb(L[name]);
+}
+const stopWatches=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
+async function put(name,o){
+  if(db) return db.collection(name).doc(o.id).set(o);
+  const a=L[name]||(L[name]=lsGet(name)),i=a.findIndex(x=>x.id===o.id);i<0?a.push(o):a[i]=o;lsSet(name,a);if(subs[name])subs[name](a);
+}
+async function del(name,id){
+  if(db) return db.collection(name).doc(id).delete();
+  L[name]=(L[name]||[]).filter(x=>x.id!==id);lsSet(name,L[name]);if(subs[name])subs[name](L[name]);
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
+const fail=(id,e)=>msg(id,(e&&/permission[-_]denied/.test(e.code||''))?'You do not have permission to change this.':'Could not save: '+(e&&e.message||e),'err');
+const stackify=el=>el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+/* ---------- tabs ---------- */
+function selectTab(t){
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
+  ['dash','stock','att','team'].forEach(s=>$('#'+s).hidden=s!==t);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
+
+/* ---------- stock ---------- */
+const opts=(a,sel)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]===sel?' selected':''}>${esc(x[1])}</option>`).join('');
+$('#n_cat').innerHTML=opts(CATS.map(c=>[c,c]));
+$('#f_cat').innerHTML=opts([['','All categories'],...CATS.map(c=>[c,c])]);
+const status=i=>i.qty<=0?['Out','bad']:i.qty<=i.min?['Low','warn']:['OK','ok'];
+
+$('#addItem').onclick=async()=>{
+  const name=$('#n_name').value.trim();
+  if(!name) return msg('#m_add','Enter an item name.','err');
+  const it={id:uid(),name,sku:$('#n_sku').value.trim(),cat:$('#n_cat').value,qty:Math.max(0,+$('#n_qty').value||0),min:Math.max(0,+$('#n_min').value||0),cost:Math.max(0,+$('#n_cost').value||0),loc:$('#n_loc').value.trim()};
+  try{
+    await put('items',it);
+    if(it.qty) await put('moves',{id:uid(),item:it.id,name:it.name,type:'in',qty:it.qty,note:'Opening stock',at:Date.now()});
+    msg('#m_add','Added '+name+'.','good');['#n_name','#n_sku','#n_loc'].forEach(s=>$(s).value='');
+  }catch(e){fail('#m_add',e)}
+};
+$('#addMove').onclick=async()=>{
+  const it=items.find(x=>x.id===$('#mv_item').value),q=Math.floor(+$('#mv_qty').value),type=$('#mv_type').value;
+  if(!it) return msg('#m_mv','Pick an item first.','err');
+  if(!(q>0)) return msg('#m_mv','Quantity must be at least 1.','err');
+  if(type==='out'&&q>it.qty) return msg('#m_mv',`Only ${it.qty} in stock for ${it.name}.`,'err');
+  try{
+    await put('items',{...it,qty:it.qty+(type==='in'?q:-q)});
+    await put('moves',{id:uid(),item:it.id,name:it.name,type,qty:q,note:$('#mv_note').value.trim(),at:Date.now()});
+    msg('#m_mv',`${type==='in'?'Added':'Issued'} ${q} × ${it.name}.`,'good');$('#mv_note').value='';
+  }catch(e){fail('#m_mv',e)}
+};
+function tableStock(){
+  const q=$('#q').value.toLowerCase(),c=$('#f_cat').value;
+  const r=items.filter(i=>(!c||i.cat===c)&&(!q||(i.name+' '+i.sku).toLowerCase().includes(q))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th class="n">Reorder at</th><th class="n">Value</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody>${r.map(i=>{const s=status(i);return `<tr><td>${esc(i.name)}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${num.format(i.qty)}</td><td class="n">${num.format(i.min)}</td><td class="n">${inr.format(i.qty*i.cost)}</td><td>${esc(i.loc)||'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>`:(items.length?'<p class="empty">No items match your search.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, or open Add an item.</p>');
+  stackify($('#tbl'));
+  $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
+  const cur=$('#mv_item').value;
+  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${i.qty})`]),cur):'<option value="">No items yet</option>';
+}
+$('#q').oninput=tableStock;$('#f_cat').onchange=tableStock;
+
+/* ---------- analytics ---------- */
+function dash(){
+  const units=items.reduce((a,i)=>a+i.qty,0),val=items.reduce((a,i)=>a+i.qty*i.cost,0),low=items.filter(i=>i.min>0&&i.qty<=i.min);
+  const byCat=CATS.map(c=>[c,items.filter(i=>i.cat===c).reduce((a,i)=>a+i.qty*i.cost,0)]);
+  const maxV=Math.max(1,...byCat.map(x=>x[1]));
+  const now=Date.now(),day=864e5,start=new Date().setHours(0,0,0,0);
+  const days=[...Array(14)].map((_,k)=>{const s=start-(13-k)*day;return{s,in:0,out:0}});
+  const out30={};
+  moves.forEach(m=>{const k=Math.floor((m.at-days[0].s)/day);if(k>=0&&k<14)days[k][m.type]+=m.qty;if(m.type==='out'&&now-m.at<=30*day)out30[m.item]=(out30[m.item]||0)+m.qty});
+  const maxD=Math.max(1,...days.flatMap(d=>[d.in,d.out]));
+  const top=Object.entries(out30).map(([id,q])=>[items.find(i=>i.id===id),q]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const cover=i=>{const r=(out30[i.id]||0)/30;return r?Math.floor(i.qty/r)+' days':'–'};
+  const today=new Date().toLocaleDateString('sv'),present=visibleAtt().filter(a=>a.day===today);
+  $('#dash').innerHTML=`<div class="kpis">
+    <div class="kpi"><b>${num.format(items.length)}</b><span>Item types</span></div>
+    <div class="kpi"><b>${num.format(units)}</b><span>Units in stock</span></div>
+    <div class="kpi"><b>${inr.format(val)}</b><span>Stock value</span></div>
+    <div class="kpi ${low.length?'low':''}"><b>${low.length}</b><span>At or below reorder level</span></div>
+    <div class="kpi"><b>${present.length}</b><span>${isAdmin?'Staff in today':'You checked in today'}</span></div></div>
+  <div class="grid">
+   <div class="card"><h2>Stock value by category</h2>${items.length?byCat.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(1,v/maxV*100)}%"></i><span>${inr.format(v)}</span></div>`).join(''):'<p class="empty">Add items to see value by category.</p>'}</div>
+   <div class="card"><h2>Movement, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
+  </div>
+  <div class="grid">
+   <div class="card"><h2>Reorder list</h2>${low.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Reorder at</th><th class="n">Cover</th></tr></thead><tbody>${low.sort((a,b)=>(a.qty-a.min)-(b.qty-b.min)).map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${i.min}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing needs reordering.</p>'}</div>
+   <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Record stock-out movements to see usage.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- attendance ---------- */
+const getPos=()=>new Promise((ok,no)=>{
+  if(!navigator.geolocation) return no(new Error('This browser cannot read your location.'));
+  navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code===1?'Location access is blocked. Allow location for this site in your browser settings, then try again.':'Could not get a location fix. Move near a window or outdoors and try again.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+const meters=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371000,p=r(c-a),q=r(d-b),h=Math.sin(p/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function mark(kind){
+  if(!myId) return msg('#m_att','Sign in first.','err');
+  msg('#m_att','Getting your location…');
+  let p;try{p=await getPos()}catch(e){return msg('#m_att',e.message,'err')}
+  const {latitude:lat,longitude:lng,accuracy}=p.coords;
+  let d=null,inside=null;
+  if(office){d=Math.round(meters(lat,lng,office.lat,office.lng));inside=d<=office.radius}
+  if(office&&office.strict&&!inside) return msg('#m_att',`You are ${num.format(d)} m from the site (limit ${office.radius} m). Move closer and try again.`,'err');
+  const day=new Date().toLocaleDateString('sv'),id=String(myId).replace(/[^A-Za-z0-9]+/g,'-')+'_'+day,ex=att.find(a=>a.id===id);
+  const loc={lat,lng,acc:Math.round(accuracy),d,inside},at=Date.now();
+  try{
+    if(kind==='in'){
+      if(ex) return msg('#m_att','You already checked in today at '+tm(ex.inAt)+'.','err');
+      await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
+    }else{
+      if(!ex) return msg('#m_att','No check-in found for today. Check in first.','err');
+      if(ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
+      await put('attendance',{...ex,outAt:at,outLoc:loc});
+    }
+    msg('#m_att',`${kind==='in'?'Checked in':'Checked out'} at ${tm(at)}. `+(inside===null?'No site is set yet, so location is not verified.':inside?'You are on site.':`You are ${num.format(d)} m outside the site radius.`),inside===false?'err':'good');
+  }catch(e){fail('#m_att',e)}
+}
+$('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
+$('#setSite').onclick=async()=>{
+  msg('#m_site','Getting your location…');
+  try{const p=await getPos();
+    await put('settings',{id:'office',lat:p.coords.latitude,lng:p.coords.longitude,radius:Math.max(20,+$('#rad').value||150),strict:$('#strict').checked});
+    msg('#m_site','Site saved at your current location.','good');
+  }catch(e){fail('#m_site',e)}
+};
+const saveRules=async()=>{if(!office)return;try{await put('settings',{...office,radius:Math.max(20,+$('#rad').value||150),strict:$('#strict').checked})}catch(e){fail('#m_site',e)}};
+$('#rad').onchange=saveRules;$('#strict').onchange=saveRules;
+function attView(){
+  $('#siteInfo').textContent=office?`Site set at ${office.lat.toFixed(5)}, ${office.lng.toFixed(5)}. Staff within ${office.radius} m count as on site.`:'No site set yet.'+(isAdmin?' Stand at the office or warehouse and tap the button below.':' Ask your admin to set it.');
+  if(office){$('#rad').value=office.radius;$('#strict').checked=!!office.strict}
+  const r=visibleAtt().filter(a=>!isAdmin||!$('#pf').value||a.uid===$('#pf').value).sort((a,b)=>b.inAt-a.inAt).slice(0,100);
+  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Location check</th><th class="n">Distance</th></tr></thead><tbody>${r.map(a=>{const s=a.inLoc.inside===null?['Not verified','']:a.inLoc.inside?['On site','ok']:['Off site','bad'];return `<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td>${tm(a.inAt)}</td><td>${tm(a.outAt)}</td><td class="n">${a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td class="n">${a.inLoc.d==null?'–':num.format(a.inLoc.d)+' m'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
+  stackify($('#attTbl'));
+}
+$('#pf').onchange=attView;
+
+/* ---------- CSV export ---------- */
+const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+function exportCsv(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','SKU','Category','Qty','Reorder at','Unit cost','Value','Location'],...items.map(i=>[i.name,i.sku,i.cat,i.qty,i.min,i.cost,i.qty*i.cost,i.loc])]));
+$('#expAtt').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Status','Distance m','Lat','Lng'],...visibleAtt().map(a=>[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',a.inLoc.inside===null?'Not verified':a.inLoc.inside?'On site':'Off site',a.inLoc.d,a.inLoc.lat,a.inLoc.lng])]));
+
+/* ---------- product catalog (model no. | name) ---------- */
+const CATALOG=[
+['Camera',['AMG-UKVFBC-660IP|6MP motorized bullet camera, 60 m IR','AMG-UKFLBC-630IP|6MP fixed bullet camera, 30 m IR','AMG-UKVFDC-650IP|6MP motorized dome camera, 50 m IR','AMG-UKFLDC-630IP|6MP indoor fixed dome camera, 30 m IR','AMG-UKFLBC-600IP|6MP indoor fixed dome camera','AMG-UKSDC-680IP|6MP speed dome, 15x zoom, 80 m IR','AMG-UKSDC-6230IP|6MP speed dome, 36x zoom, 200 m IR','AMG-UKSDC-6345IP|6MP speed dome, 45x zoom, 500 m IR','AMG-UKHBC-6000IP|6MP box camera (lens not included)','AMG-UKEXBC-630IP|6MP explosion-proof bullet camera','AMG-UKFLBC-530IP|5MP fixed bullet camera','AMG-UKFLBC-830IP|8MP fixed bullet camera','AMG-UKVFBC-560IP|5MP motorized bullet camera','AMG-UKVFBC-850IP|8MP motorized bullet camera','AMG-UKFLDC-530IP|5MP indoor fixed dome camera','AMG-UKFLDC-830IP|8MP indoor fixed dome camera','AMG-UKVFDC-550IP|5MP motorized dome camera','AMG-UKVFDC-850IP|8MP motorized dome camera','AMG-UKFLPC-1210IP|12MP indoor fisheye camera','AMG-UKMLC-1630IP|16MP multi-sensor camera (4x4MP)','AMG-UKSDC-5233IP|5MP speed dome, 33x zoom, 200 m IR','AMG-UKDLC-830IP|8MP indoor dual-lens camera (2x4MP)','AMG-UKMLC-3230IP|32MP multi-sensor camera (4x8MP)','AMG-UKSDC-8237IP|8MP speed dome, 33x zoom, 300 m IR']],
+['NVR',['AMG-EHR-2061|6-channel NVR, 1 SATA','AMG-EHR-2091|9-channel NVR, 1 SATA','AMG-EHR-2161|16-channel NVR, 1 SATA','AMG-EHR-2162|16-channel NVR, 2 SATA','AMG-EHR-2322|32-channel NVR, 2 SATA','AMG-EHR-4324|32-channel NVR, 4 SATA, RAID','AMG-EHR-4328|32-channel NVR, 8 SATA, RAID','AMG-EHR-4648|64-channel NVR, 8 SATA, RAID']],
+['Server',['AMG-AVMX-2000-2B|AVMX VMS server 1U, 2 bay, 25 channels','AMG-AVMX-6000-8B|AVMX VMS server 2U, 8 bay, 128 channels','AMG-AVMX-6000-16B|AVMX VMS server 3U, 16 bay, 128 channels','AMG-AVMX-6000-24B|AVMX VMS server 4U, 24 bay, 128 channels','AMG-AVMX-7000-8B|AVMX VMS server 2U, 8 bay, 1024 channels','AMG-Storage|24-bay storage expansion for AVMX','AMG-EHR-6000-8B|Open VMS server, 8 bay, single socket','AMG-EHR-6000-12B|Open VMS server, 12 bay, single socket','AMG-EHR-6000-16B|Open VMS server, 16 bay, single socket','AMG-EHR-8000-8B|Open VMS server, 8 bay, dual socket','AMG-EHR-8000-12B|Open VMS server, 12 bay, dual socket','AMG-EHR-8000-16B|Open VMS server, 16 bay, dual socket','G-ST 8000+ G3|Geutebruck VMS server, up to 16 disks (SKU 0.60801)','G-ST 8000+G3/2U|Geutebruck VMS server 2U, up to 8 disks (SKU 0.60803)','G-ST 6000+ G3|Geutebruck VMS server, rack, up to 8 disks (SKU 0.60620)','G-ST 3000+ G3|Geutebruck VMS server / client station (SKU 0.60320)','G-Storage JBOD 16 Bay|Geutebruck storage expansion (SKU 5.34753)']],
+['Client station',['AMG-AI-BOX -I3/I5/I7|Compact client viewing station, i3/i5/i7','AMG-AI-BOX Extreme-I7/I9|Client viewing station, i7/i9, external GPU','AMG-UKCVS-I5/I7/I9|Client viewing station, i5/i7/i9, 4 display ports']],
+['Software / licence',['G-Core Software|Geutebruck G-Core VMS (SKU 3.06750)','G-Core Software (Smart Licensing)|G-Core smart licence (SKU 3.06780)','G-Core S (Softdongle)|G-Core softdongle (SKU 3.07710)','G-Core/CamConnect|Camera connection licence, per camera (SKU 8.34022)','G-SIM Software|Geutebruck G-SIM (SKU 3.06135)','G-SIM Software (Smart Licensing)|G-SIM smart licence (SKU 3.06145)','G-SIM S (Softdongle)|G-SIM softdongle (SKU 3.07135)','G-Tect/VMD|Video motion detection, per channel','G-Tect/VMX|Video analysis, per channel','G-Tect/ANPR|Number plate recognition, per lane','G-Tect/LPR|Licence plate recognition','G-Tect/AI-Connect|AI video content analysis, per channel','G-Tect/ProtectiveEquipment|PPE detection (vests, helmets)','G-Tect/FaceMask|Face mask detection, per channel','VCApro Server 1|VCA analytics licence, 1 channel','VCApro Server 2|VCA analytics licence, 2 channels','VCApro Server 4|VCA analytics licence, 4 channels','VCApro Server 8|VCA analytics licence, 8 channels','VCApro Server 16|VCA analytics licence, 16 channels','G-Tect/Perimeter+|Perimeter analysis, 1 channel','G-Tect/Perimeter+ ALR|Perimeter+ advanced long range','G-Tect/Perimeter+ PTZ|Perimeter+ PTZ follow module','G-Health|System health monitoring','G-Health (Smart Licensing)|G-Health smart licence','G-Health S (Softdongle)|G-Health softdongle','People Counting Bundle|Occupancy counting hardware + software']],
+['Network switch',['AMG-ENPS0802G|8-port gigabit PoE switch, unmanaged','AMG-ENPS1602G|16-port gigabit PoE switch, unmanaged','AMG-ENPS2402G|24-port gigabit PoE switch, unmanaged','AMG-ENPSM0802G|8-port gigabit managed PoE switch','AMG-ENPSM1604G+|16-port managed PoE switch, 4x10G SFP+','AMG-ENPSM1644G|16-port gigabit managed PoE switch, 4 combo','AMG-ENPSM2404G+|24-port managed PoE switch, 4x10G SFP+','AMG-ENSM1604G+|16-port managed switch, 4x10G SFP+','AMG-ENSM2404G+|24-port managed switch, 4x10G SFP+','AMG-UK-POE-802SFP|L2 managed industrial PoE switch, 8 port + 2 SFP','AMG-UK-POE-1602SFP|L2 managed PoE switch, 16 port + 2 SFP, rack','AMG-UK-POE-2402SFP|L2 managed PoE switch, 24 port + 2 SFP, rack','AMG-UK-POE-2404SFP|L2 managed PoE switch, 24 port + 4 combo, rack','AMG-UK-POE-2604SFP|L3 managed PoE switch, 24 port + 4x10G SFP+','AMG-UK-FO-81604SFP+|L2 managed fibre switch, 8 RJ45 + 16 SFP + 4x10G','AMG-UK-FO-48402SFP++|L3 core switch, 48x2.5G + 4x10G SFP','AMG-UK-FO-2402SFP++|L3 core switch, 24x10G SFP+ + 2x100G','AMG-UK-IS-POEUM-0101SFP|Industrial unmanaged PoE switch, 1 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0201SFP|Industrial unmanaged PoE switch, 2 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0401SFP|Industrial unmanaged PoE switch, 4 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0402SFP|Industrial unmanaged PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0802SFP|Industrial unmanaged PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0604SFP|Industrial unmanaged PoE switch, 6 RJ45 + 4 SFP','AMG-UK-IS-POEUM-0804SFP|Industrial unmanaged PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POEUM-804SFP|Industrial unmanaged switch, 8x100M + 4 gigabit SFP','AMG-UK-IS-UM-0208SFP|Industrial unmanaged switch, 2 RJ45 + 8 SFP','AMG-UK-IS-POEUM-1602SFP|Industrial web-managed switch, 16x100M + 2 SFP','AMG-UK-IS-POEUM-2402SFP|Industrial unmanaged switch, 24 RJ45 + 2 SFP, rack','AMG-UK-IS-POE-240804SFP+|Industrial L3 managed switch, 24 SFP + 8 combo + 4x10G','AMG-UK-IS-POE-082404SFP+|Industrial L3 managed switch, 24 RJ45 + 8 combo + 4x10G','AMG-UK-IS-POE-0402SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POE-0802SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POE-0404SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP+|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP (+ variant)','AMG-UK-IS-POE-0812SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 12 SFP','AMG-UK-IS-POE-1202SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 2 SFP','AMG-UK-IS-POE-1204SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 4 SFP','AMG-UK-IS-POE-1604SFP|Industrial L2+ managed PoE switch, 16 RJ45 + 4 SFP','AMG-UK-IS-POE-2004SFP|Industrial L2+ managed PoE switch, 20 RJ45 + 4 SFP','AMG-UK-IS-POE-1212SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 12 SFP']]
+];
+$('#sample').onclick=async()=>{
+  const have=new Set(items.map(i=>i.sku)),todo=[];
+  CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(sku))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,min:0,cost:0,loc:''})}));
+  if(!todo.length) return msg('#m_list','The product catalog is already loaded.','good');
+  msg('#m_list','Adding '+todo.length+' items…');$('#sample').disabled=true;
+  try{for(let i=0;i<todo.length;i+=10)await Promise.all(todo.slice(i,i+10).map(o=>put('items',o)));msg('#m_list','Added '+todo.length+' catalog items with zero stock. Use Record stock in to set quantities.','good')}catch(e){fail('#m_list',e)}
+  finally{$('#sample').disabled=false}
+};
+
+/* ---------- accounts: 1 admin + 4 users ---------- */
+/* SHA-256 in plain JS, used only by demo mode's sign-in. */
+const sha256=(()=>{
+  const K=[],H0=[];
+  for(let n=2,c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}
+    if(p){if(c<8)H0[c]=(Math.pow(n,1/2)%1)*4294967296|0;K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}}
+  const r=(x,n)=>(x>>>n)|(x<<(32-n));
+  return s=>{
+    const b=Array.from(new TextEncoder().encode(s)),bl=b.length*8;
+    b.push(0x80);while(b.length%64!==56)b.push(0);
+    for(let i=7;i>=0;i--)b.push(i>3?0:(bl>>>(i*8))&255);
+    const h=H0.slice(),w=new Array(64);
+    for(let o=0;o<b.length;o+=64){
+      for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+      for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(r(x,7)^r(x,18)^(x>>>3))+w[i-7]+(r(y,17)^r(y,19)^(y>>>10)))|0}
+      let [A,B,C,D,E,F,G,Hh]=h;
+      for(let i=0;i<64;i++){
+        const t1=(Hh+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0;
+        const t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;
+        Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;
+      }
+      [A,B,C,D,E,F,G,Hh].forEach((v,i)=>h[i]=(h[i]+v)|0);
+    }
+    return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+  };
+})();
+const hashPw=(u,p)=>sha256('amg-securities-v1|'+u+'|'+p);
+const ACCOUNTS=[
+  {id:'admin',role:'admin',name:'Admin',h:'03f4cc51254f45377f68991142114dfeeb83f52b4cf511ec6b06c3d21d06c029'},
+  {id:'user1',role:'user',name:'User 1',h:'91880cea3473a98512f2e42c1b2726479bb7c16169a379a8139edf76cc5c5991'},
+  {id:'user2',role:'user',name:'User 2',h:'0a29b968993ef6d9584d85d2f1f241293aec6c8f90c36106ccb9a6ce9b797de6'},
+  {id:'user3',role:'user',name:'User 3',h:'ca44db97fedce6ccdf105e6bcea38e586a19e3ddfab9815b6df007823d4f001e'},
+  {id:'user4',role:'user',name:'User 4',h:'9354f228c54b4bc34acfbcd60203d4bc11baab2b5c5be2c4f1170dc2640e2b5f'}
+];
+let acctDocs=[];
+const acct=u=>{const b=ACCOUNTS.find(a=>a.id===u);if(!b)return null;const o=acctDocs.find(x=>x.id===u)||{};return{...b,name:o.name||b.name}};
+const staff=ACCOUNTS.filter(a=>a.role==='user').map(a=>({id:a.id}));
+let isAdmin=false,myId=null,myName='';
+const nameOf=u=>{const a=acct(u);return a?a.name:'Former account'};
+const visibleAtt=()=>isAdmin?att:att.filter(a=>a.uid===myId);
+
+function boardView(){
+  $('#boardCard').hidden=!isAdmin;$('#pfw').hidden=!isAdmin;
+  if(!isAdmin) return;
+  $('#pf').innerHTML=opts([['','All staff'],...staff.map(s=>[s.id,nameOf(s.id)])],$('#pf').value);
+  const today=new Date().toLocaleDateString('sv');
+  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th>Location check</th></tr></thead><tbody>${staff.map(s=>{const a=att.find(x=>x.uid===s.id&&x.day===today),st=!a?['Not in','warn']:a.outAt?['Left','']:['In','ok'],l=a?(a.inLoc.inside===null?'Not verified':a.inLoc.inside?'On site':'Off site'):'–';return `<tr><td>${esc(nameOf(s.id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td>${l}</td></tr>`}).join('')}</tbody></table>`;
+  stackify($('#board'));
+}
+function teamView(){
+  $('#adminCard').hidden=!isAdmin;
+  if(!isAdmin) return;
+  const keep={};$('#roster').querySelectorAll('input').forEach(i=>keep[i.id]=i.value);
+  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${ACCOUNTS.map(b=>{const a=acct(b.id);return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full"><input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}"></td><td class="full"><button class="b alt" type="button" data-save="${a.id}">Save</button></td></tr>`}).join('')}</tbody></table>`;
+  Object.entries(keep).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
+  stackify($('#roster'));
+  $('#roster').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{
+    const u=b.dataset.save,name=$('#an_'+u).value.trim();
+    if(!name) return msg('#m_team','Display name cannot be empty.','err');
+    try{await put('accounts',{id:u,name});msg('#m_team',`Saved the name for ${u}.`,'good')}catch(e){fail('#m_team',e)}
+  });
+}
+$('#pw_save').onclick=async()=>{
+  if(mode!=='firebase') return msg('#m_pw','Passwords can be changed once the shared database is connected.','err');
+  const cur=$('#pw_cur').value,nw=$('#pw_new').value,nw2=$('#pw_new2').value,user=auth&&auth.currentUser;
+  if(!cur||!nw||!nw2) return msg('#m_pw','Fill in all three boxes.','err');
+  if(nw.length<8) return msg('#m_pw','Use at least 8 characters for the new password.','err');
+  if(nw!==nw2) return msg('#m_pw','The two new passwords do not match.','err');
+  if(!user) return msg('#m_pw','Sign in again first.','err');
+  msg('#m_pw','Saving…');$('#pw_save').disabled=true;
+  try{
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,cur));
+    await user.updatePassword(nw);
+    ['#pw_cur','#pw_new','#pw_new2'].forEach(s=>$(s).value='');
+    msg('#m_pw','Password changed. Use the new one next time you sign in.','good');
+  }catch(e){const c=e&&e.code||'';msg('#m_pw',/wrong-password|invalid-credential|invalid-login/.test(c)?'Your current password is wrong.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/weak-password/.test(c)?'That password is too weak.':'Could not change the password: '+(e&&e.message||c),'err')}
+  finally{$('#pw_save').disabled=false}
+};
+
+/* ---------- drawing ---------- */
+let raf=0;
+const render=()=>{tableStock();dash();attView();boardView()};
+const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
+
+/* ---------- sign in and out ---------- */
+const SKEY='amg_session';let sess=null;   // demo mode only; Firebase keeps its own sign-in
+try{sess=JSON.parse(localStorage.getItem(SKEY))}catch(e){sess=null}
+const storeSess=()=>{try{sess?localStorage.setItem(SKEY,JSON.stringify(sess)):localStorage.removeItem(SKEY)}catch(e){}};
+function applyUser(){
+  myName=acct(myId).name;
+  $('#who').value=myName;
+  $('#meName').textContent=myName+(isAdmin?' (admin)':'');
+  $('#hdrName').textContent=myName+(isAdmin?' (admin)':'');
+}
+function startData(){
+  stopWatches();
+  watch('items',a=>{items=a;draw()});
+  watch('moves',a=>{moves=a;draw()});
+  watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
+  watch('settings',a=>{office=a.find(x=>x.id==='office')||null;draw()});
+  watch('accounts',a=>{acctDocs=a;if(myId){applyUser();teamView();draw()}});
+}
+function enter(u){
+  const a=acct(u);isAdmin=a.role==='admin';myId=a.id;applyUser();
+  $('#tabTeam .tl').textContent=isAdmin?'Accounts':'Account';
+  $('#tabAtt .tl').textContent=isAdmin?'Attendance':'My attendance';
+  document.querySelectorAll('#setSite,#rad,#strict').forEach(e=>{const r=e.closest('.row');if(r)r.hidden=!isAdmin});
+  ['#m_add','#m_mv','#m_list','#m_att','#m_site','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
+  startData();selectTab('dash');render();teamView();
+  $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
+  document.body.classList.add('authed');
+}
+function leave(note){
+  stopWatches();
+  if(db){items=[];moves=[];att=[];office=null;acctDocs=[]}
+  sess=null;storeSess();isAdmin=false;myId=null;myName='';
+  $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
+  document.body.classList.remove('authed');
+  ['#attTbl','#board','#roster','#dash','#tbl'].forEach(s=>$(s).innerHTML='');$('#pf').innerHTML='';
+  ['#pw_cur','#pw_new','#pw_new2','#l_pass'].forEach(s=>$(s).value='');
+  msg('#m_login',note||'',note?'err':'');
+}
+const authErr=e=>{const c=e&&e.code||'';return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.':/too-many-requests/.test(c)?'Too many wrong tries. Wait a few minutes, then try again.':/network/.test(c)?'No internet connection. Check it and try again.':/user-disabled/.test(c)?'This account is turned off. Ask your admin.':'Could not sign in: '+(e&&e.message||c)};
+let fails=0,lockUntil=0;
+async function doLogin(){
+  const u=$('#l_user').value.trim().toLowerCase(),p=$('#l_pass').value;
+  if(!u||!p) return msg('#m_login','Enter your username and password.','err');
+  if(mode==='firebase'){
+    if(!auth) return msg('#m_login','Still connecting. Try again in a moment.','err');
+    $('#l_btn').disabled=true;msg('#m_login','Signing in…');
+    try{await auth.signInWithEmailAndPassword(u.includes('@')?u:u+'@'+EMAIL_DOMAIN,p);$('#l_pass').value=''}
+    catch(e){$('#l_pass').value='';msg('#m_login',authErr(e),'err')}
+    finally{$('#l_btn').disabled=false}
+    return;
+  }
+  if(Date.now()<lockUntil) return msg('#m_login',`Too many wrong tries. Wait ${Math.ceil((lockUntil-Date.now())/1000)} seconds.`,'err');
+  const a=acct(u);
+  if(!a||hashPw(u,p)!==a.h){
+    $('#l_pass').value='';
+    if(++fails>=5){fails=0;lockUntil=Date.now()+30000}
+    return msg('#m_login','Wrong username or password.','err');
+  }
+  fails=0;sess={u,exp:Date.now()+7*864e5};storeSess();$('#l_pass').value='';
+  enter(u);
+}
+$('#l_btn').onclick=doLogin;
+['#l_user','#l_pass'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}}));
+$('#l_show').onchange=()=>{$('#l_pass').type=$('#l_show').checked?'text':'password'};
+$('#logout').onclick=()=>{if(auth)auth.signOut().catch(()=>{});leave()};
+
+/* ---------- boot ---------- */
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
+async function bootFirebase(){
+  msg('#m_login','Connecting…');$('#l_btn').disabled=true;
+  try{
+    if(!window.firebase){await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js')}
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth=firebase.auth();db=firebase.firestore();
+  }catch(e){$('#l_btn').disabled=false;return msg('#m_login','Could not reach the database. Check your internet connection and reload the page.','err')}
+  let first=true;
+  auth.onAuthStateChanged(user=>{
+    if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
+    if(user){
+      const u=(user.email||'').split('@')[0].toLowerCase();
+      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the app. Use admin or user1 to user4.','err')}
+      net('');if(myId!==u)enter(u);
+    }else if(myId) leave();
+  });
+}
+$('#demo').hidden=mode!=='local';
+$('#pwNote').textContent=mode==='firebase'?'You need your current password to set a new one.':'Available once the shared database is connected.';
+$('#teamNote').textContent=mode==='firebase'?`To reset a forgotten password: open Firebase console, Authentication, Users. Delete that user, then add them again with the same email (for example user2@${EMAIL_DOMAIN}) and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
+if(mode==='firebase') bootFirebase();
+else{const a=sess&&sess.exp>Date.now()&&acct(sess.u);if(a)enter(a.id);else{sess=null;storeSess()}}
+</script>
+</body></html>

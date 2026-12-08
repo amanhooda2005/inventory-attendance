@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.token.email.split('@')[0]; }
+    function isAdmin() { return signedIn() && me() == 'admin'; }
+
+    // Stock: everyone signed in can view, add, record movements and remove items.
+    match /items/{id} { allow read, write: if signedIn(); }
+    match /moves/{id} {
+      allow read, create: if signedIn();
+      allow update, delete: if isAdmin();
+    }
+    // Attendance: staff see and write only their own records; the admin sees all.
+    match /attendance/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow create: if signedIn() && request.resource.data.uid == me();
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow delete: if isAdmin();
+    }
+    // Site location and staff names: everyone reads, only the admin changes them.
+    match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /accounts/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+  }
+}
