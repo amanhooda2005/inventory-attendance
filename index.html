@@ -224,6 +224,18 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
     <p class="msg" id="m_list"></p>
     <div class="tw" id="tbl"></div>
   </div>
+
+  <div class="card" id="logCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Stock log</h2><button class="b alt" id="expLog" type="button">Export CSV</button></div>
+    <p class="note" style="margin-top:0">Every stock in and stock out, with who recorded it.</p>
+    <div class="row" style="margin-bottom:10px">
+      <label>Done by<select id="lg_by"></select></label>
+      <label>Type<select id="lg_type"><option value="">In and out</option><option value="in">Stock in</option><option value="out">Stock out</option></select></label>
+      <label style="flex-basis:200px">Search<input id="lg_q" type="search" placeholder="Item, model, serial no. or note"></label>
+    </div>
+    <div class="tw" id="logTbl"></div>
+    <div class="row" id="lg_more_w" style="margin-top:10px" hidden><button class="b alt" id="lg_more" type="button">Show more</button></div>
+  </div>
 </section>
 
 <section id="att" hidden>
@@ -451,6 +463,21 @@ const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
 
+/* ---------- stock log: every movement with who recorded it ---------- */
+let logLimit=100;
+const logRows=()=>{const by=$('#lg_by').value,t=$('#lg_type').value,q=norm($('#lg_q').value);return moves.filter(m=>(!by||(m.by||'')===by)&&(!t||m.type===t)&&(!q||norm([m.name,m.sku,m.note,(m.serials||[]).join(' ')].join(' ')).includes(q))).sort((a,b)=>b.at-a.at)};
+function logView(){
+  $('#lg_by').innerHTML=opts([['','Everyone'],...ACCOUNTS.map(a=>[a.id,nameOf(a.id)])],$('#lg_by').value);
+  const all=logRows(),r=all.slice(0,logLimit);
+  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td>${when(m.at)}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'Stock in':'Stock out'}</span></td><td class="n">${num.format(m.qty)}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
+  stackify($('#logTbl'));
+  $('#lg_more_w').hidden=all.length<=r.length;$('#lg_more').textContent=`Show ${num.format(Math.min(100,all.length-r.length))} more (${num.format(all.length-r.length)} older)`;
+}
+['#lg_by','#lg_type'].forEach(s=>$(s).addEventListener('change',()=>{logLimit=100;logView()}));
+$('#lg_q').addEventListener('input',()=>{logLimit=100;logView()});
+$('#lg_more').onclick=()=>{logLimit+=100;logView()};
+$('#expLog').onclick=()=>exportCsv('stock-log.csv',csv([['Date','Time','Item','Model no.','Type','Qty','Done by','Serial numbers','Note'],...logRows().map(m=>[new Date(m.at).toLocaleDateString('sv'),tm(m.at),m.name,m.sku||'',m.type==='in'?'Stock in':'Stock out',m.qty,m.by?nameOf(m.by):'',(m.serials||[]).join(' '),m.note||''])]));
+
 /* ---------- analytics ---------- */
 function dash(){
   const inStock=items.filter(i=>i.qty>0),units=items.reduce((a,i)=>a+(i.qty||0),0),val=items.reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0),serN=items.reduce((a,i)=>a+serOf(i).length,0);
@@ -476,7 +503,7 @@ function dash(){
    <div class="card"><h2>Movement, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
   </div>
   <div class="grid">
-   <div class="card"><h2>Recent stock movements</h2>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'+':'−'}${num.format(m.qty)}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
+   <div class="card"><h2>Recent stock movements</h2><p class="note" style="margin:-6px 0 8px">Full history with names is in Stock › Stock log.</p>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'+':'−'}${num.format(m.qty)}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
    <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Record stock-out movements to see usage.</p>'}</div>
   </div>`;
 }
@@ -782,7 +809,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();dash();attView();boardView()};
+const render=()=>{tableStock();logView();dash();attView();boardView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
@@ -817,7 +844,7 @@ function leave(note){
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
   document.body.classList.remove('authed');
-  ['#attTbl','#board','#roster','#dash','#tbl'].forEach(s=>$(s).innerHTML='');$('#pf').innerHTML='';
+  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#mv_pf','#q','#n_name','#n_sku'].forEach(s=>$(s).value='');['#mv_type','#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#pf').innerHTML='';
   ['#pw_cur','#pw_new','#pw_new2','#l_pass','#mv_ser','#n_ser'].forEach(s=>$(s).value='');
   msg('#m_login',note||'',note?'err':'');
 }
