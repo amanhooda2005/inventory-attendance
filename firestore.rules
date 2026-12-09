@@ -21,5 +21,9 @@ service cloud.firestore {
     // Site location and staff names: everyone reads, only the admin changes them.
     match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
     match /accounts/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    // Invoices: everyone signed in can make and view them; only the admin can change or delete one.
+    match /invoices/{id} { allow read, create: if signedIn(); allow update, delete: if isAdmin(); }
+    // Running invoice number.
+    match /counters/{id} { allow read, write: if signedIn(); }
   }
 }

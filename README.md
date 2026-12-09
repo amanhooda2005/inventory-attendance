@@ -4,6 +4,8 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 - Stock in and out with serial numbers: paste or scan many serial numbers at once, tap serial numbers to issue them, search by serial number, and see each unit's history.
 - Import stock lists from Excel (.xlsx, .xls), CSV, PDF (with selectable text), Word (.docx) or JSON. Columns are detected automatically and can be adjusted before importing.
+- Invoices: make a GST invoice for a customer from items in stock; generating it takes those items (and serial numbers) out of stock in one step, logged under the person who made it. Print or save as PDF.
+- Wire is a separate category counted in metres, kept out of unit counts.
 - Staff check in and out from their phones; each check-in and check-out records where they were, with an address and a map link in the attendance log.
 
 - One admin and four user accounts.

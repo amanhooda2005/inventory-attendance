@@ -104,6 +104,27 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 .segb[aria-selected="true"]{background:var(--accb);color:var(--acc)}
 .impbar{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:12px;border-top:1px solid var(--line)}
 tr.skip td{opacity:.55}
+textarea.plain{font-family:inherit;font-size:16px}
+.line{background:var(--bg);padding:12px 14px;margin:10px 0}
+.invdoc{background:#fff;color:#111;font:13px/1.45 Manrope,system-ui,sans-serif;padding:28px;border-radius:6px;max-width:840px;margin:0 auto}
+.invdoc table{width:100%;border-collapse:collapse;font-size:12.5px}
+.invdoc th,.invdoc td{border:1px solid #d9d4cc;padding:6px 8px;white-space:normal;color:#111;vertical-align:top;min-width:0}
+.invdoc th{background:#f3efe9;color:#333;font-weight:700;font-size:12px}
+.invdoc td.n,.invdoc th.n{text-align:right;white-space:nowrap}
+.invdoc .ih{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:12px}
+.invdoc .iname{font-size:20px;font-weight:800}
+.invdoc .ititle{text-align:right}.invdoc .ititle .t{font-size:18px;font-weight:800;letter-spacing:1px}
+.invdoc .ilab{font-size:11px;font-weight:700;color:#555;letter-spacing:.4px;margin-bottom:2px}
+.invdoc .iparties{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:12px}
+.invdoc .itot{display:flex;justify-content:flex-end;margin-top:10px}.invdoc .itot table{width:auto;min-width:300px}
+.invdoc .iwords{margin-top:10px;font-weight:700}
+.invdoc .ifoot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;white-space:pre-line}
+.invdoc .isign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;gap:16px}
+.invdoc .sm2{font-size:11px;color:#555}
+.invdoc .pre{white-space:pre-line}
+#printRoot{display:none}
+@media (max-width:600px){.invdoc{padding:16px}.invdoc .iparties,.invdoc .ifoot{grid-template-columns:1fr}.invdoc .itot table{min-width:0;width:100%}}
+@media print{body.printing>*:not(#printRoot){display:none!important}body.printing #printRoot{display:block!important}body.printing{background:#fff!important;padding:0!important}#printRoot .invdoc{padding:0;max-width:none;border-radius:0}@page{size:A4;margin:12mm}}
 th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 @media (max-width:720px){
   header{padding:10px 14px;gap:8px}
@@ -152,6 +173,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   <nav role="tablist" hidden>
     <button role="tab" data-t="dash" aria-selected="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span class="tl">Analytics</span></button>
     <button role="tab" data-t="stock" aria-selected="false" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></svg><span class="tl">Stock</span></button>
+    <button role="tab" data-t="inv" aria-selected="false" type="button" id="tabInv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Invoices</span></button>
     <button role="tab" data-t="att" aria-selected="false" type="button" id="tabAtt"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="tl">Attendance</span></button>
     <button role="tab" data-t="team" aria-selected="false" type="button" id="tabTeam"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg><span class="tl">Account</span></button>
   </nav>
@@ -182,19 +204,15 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 
 <section id="stock" hidden>
   <div class="card">
-    <h2>Record stock in or out</h2>
+    <h2>Record stock in</h2>
+    <p class="note" style="margin-top:0">Stock goes out automatically when an invoice is made in the Invoices tab.</p>
     <div class="row">
       <label class="full-w">Item<select id="mv_item"></select></label>
-      <label>Type<select id="mv_type"><option value="in">Stock in (received)</option><option value="out">Stock out (issued)</option></select></label>
-      <label>Quantity<input id="mv_qty" type="number" inputmode="numeric" min="1" value="1"></label>
-      <label class="full-w">Serial numbers (optional)<textarea id="mv_ser" rows="3" placeholder="Scan or type serial numbers, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="mv_hint"></span></label>
-      <div class="full-w" id="mv_pick" hidden>
-        <div class="hint" id="mv_ph"></div>
-        <input id="mv_pf" type="search" placeholder="Filter serial numbers" style="margin-top:6px">
-        <div class="chips" id="mv_chips"></div>
-      </div>
+      <input type="hidden" id="mv_type" value="in">
+      <label><span id="mv_qtyt">Quantity</span><input id="mv_qty" type="number" inputmode="numeric" min="0" value="1"></label>
+      <label class="full-w" id="mv_serw">Serial numbers (optional)<textarea id="mv_ser" rows="3" placeholder="Scan or type serial numbers, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="mv_hint"></span></label>
       <label style="flex-basis:220px">Note<input id="mv_note" placeholder="PO number, project, vendor"></label>
-      <button class="b" id="addMove" type="button">Save movement</button>
+      <button class="b" id="addMove" type="button">Save stock in</button>
     </div>
     <p class="msg" id="m_mv"></p>
   </div>
@@ -206,8 +224,8 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
       <label>Model no.<input id="n_sku" placeholder="Model or SKU" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
       <label>Category<select id="n_cat"></select></label>
       <label>Unit cost (₹)<input id="n_cost" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label class="full-w">Serial numbers<textarea id="n_ser" rows="5" placeholder="Paste or scan all the serial numbers at once, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="n_hint"></span></label>
-      <label id="n_qtyw">Quantity (items without serial numbers)<input id="n_qty" type="number" inputmode="numeric" min="0" value="0"></label>
+      <label class="full-w" id="n_serw">Serial numbers<textarea id="n_ser" rows="5" placeholder="Paste or scan all the serial numbers at once, one per line or separated by commas" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="n_hint"></span></label>
+      <label id="n_qtyw"><span id="n_qtyl">Quantity (items without serial numbers)</span><input id="n_qty" type="number" inputmode="numeric" min="0" value="0"></label>
       <button class="b" id="addItem" type="button">Add item</button>
     </div>
     <p class="msg" id="m_add"></p>
@@ -243,12 +261,38 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
     <p class="note" style="margin-top:0">Every stock in and stock out, with who recorded it.</p>
     <div class="row" style="margin-bottom:10px">
       <label>Done by<select id="lg_by"></select></label>
-      <label>Type<select id="lg_type"><option value="">In and out</option><option value="in">Stock in</option><option value="out">Stock out</option></select></label>
+      <label>Type<select id="lg_type"><option value="">In and out</option><option value="in">Stock in</option><option value="out">Stock out (invoices)</option><option value="adj">Corrections</option></select></label>
       <label style="flex-basis:200px">Search<input id="lg_q" type="search" placeholder="Item, model, serial no. or note"></label>
     </div>
     <div class="tw" id="logTbl"></div>
     <div class="row" id="lg_more_w" style="margin-top:10px" hidden><button class="b alt" id="lg_more" type="button">Show more</button></div>
   </div>
+</section>
+
+<section id="inv" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 160px">Invoices</h2><button class="b" id="invNew" type="button">Make invoice</button></div>
+    <p class="note" style="margin-top:0">Making an invoice takes the selected items out of stock automatically, recorded under your name.</p>
+    <div class="row" style="margin-bottom:10px"><label style="flex-basis:220px">Search<input id="inv_q" type="search" placeholder="Invoice no., customer or item"></label></div>
+    <div class="tw" id="invList"></div>
+  </div>
+  <details class="card" id="sellerCard" hidden>
+    <summary>Your business details on invoices</summary>
+    <p class="note" style="margin-top:0">Printed at the top of every invoice. Only the admin can change these.</p>
+    <div class="row">
+      <label class="full-w">Business name<input id="se_name"></label>
+      <label class="full-w">Address<textarea class="plain" id="se_addr" rows="3"></textarea></label>
+      <label>GSTIN<input id="se_gstin" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+      <label>State<input id="se_state" placeholder="e.g. Haryana"></label>
+      <label>Phone<input id="se_phone" inputmode="tel"></label>
+      <label>Email<input id="se_email" type="email" autocapitalize="none"></label>
+      <label class="full-w">Bank details<textarea class="plain" id="se_bank" rows="3" placeholder="Bank name, account no., IFSC, UPI"></textarea></label>
+      <label class="full-w">Terms and conditions<textarea class="plain" id="se_terms" rows="3" placeholder="Payment due, warranty, returns"></textarea></label>
+      <label>Invoice number prefix<input id="se_prefix" placeholder="INV-" autocapitalize="characters"></label>
+      <button class="b" id="se_save" type="button">Save details</button>
+    </div>
+    <p class="msg" id="m_se"></p>
+  </details>
 </section>
 
 <section id="att" hidden>
@@ -333,16 +377,73 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   <div class="impbar"><button class="b" id="imp_go" type="button">Add to stock</button><button class="b alt" id="imp_clear" type="button">Cancel</button></div>
 </div></div>
 
+<div class="ov" id="invOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="in_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:8px"><h2 id="in_t" style="margin:0;flex:1 1 auto;min-width:0;font-size:17px">Make invoice</h2><button class="b alt" id="in_x" type="button">Close</button></div>
+  <div class="row">
+    <label>Invoice date<input type="date" id="in_date"></label>
+    <label>Invoice no.<input id="in_no" disabled></label>
+    <label style="flex-basis:220px">GST<select id="in_tax"><option value="intra">CGST + SGST (same state)</option><option value="inter">IGST (other state)</option><option value="none">No GST</option></select></label>
+  </div>
+  <h2 style="margin-top:18px">1. Bill to</h2>
+  <div class="row">
+    <label style="flex-basis:220px">Customer name *<input id="in_cname" autocomplete="off"></label>
+    <label style="flex-basis:220px">Company<input id="in_ccomp" autocomplete="off"></label>
+    <label>Phone<input id="in_cphone" inputmode="tel" autocomplete="off"></label>
+    <label>Email<input id="in_cemail" type="email" autocapitalize="none" autocomplete="off"></label>
+    <label class="full-w">Address<textarea class="plain" id="in_caddr" rows="2"></textarea></label>
+    <label>Customer GSTIN<input id="in_cgstin" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+    <label>State<input id="in_cstate"></label>
+  </div>
+  <h2 style="margin-top:18px">2. Select items</h2>
+  <div class="row"><label style="flex-basis:260px">Item from stock<select id="in_pick"></select></label><button class="b alt" id="in_add" type="button">Add item</button></div>
+  <div id="in_lines"></div>
+  <h2 style="margin-top:18px">3. Totals</h2>
+  <div class="row">
+    <label>Discount (₹)<input id="in_disc" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
+    <label class="full-w">Notes on the invoice<textarea class="plain" id="in_notes" rows="2" placeholder="Delivery, warranty or payment notes"></textarea></label>
+  </div>
+  <div class="tw" id="in_tot" style="margin-top:10px"></div>
+  <p class="msg" id="m_in"></p>
+  <div class="impbar"><button class="b" id="in_go" type="button">Generate invoice</button><button class="b alt" id="in_cancel" type="button">Cancel</button></div>
+</div></div>
+
+<div class="ov" id="ivOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="iv_t">
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 id="iv_t" style="margin:0;flex:1 1 auto;min-width:0;font-size:17px"></h2><div style="display:flex;gap:8px;flex:none"><button class="b" id="iv_print" type="button">Print / Save PDF</button><button class="b alt" id="iv_x" type="button">Close</button></div></div>
+  <p class="msg" id="m_iv"></p>
+  <div class="tw" id="iv_b"></div>
+</div></div>
+
+<div class="ov" id="editOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:10px"><h2 id="ed_t" style="margin:0;flex:1 1 auto;min-width:0">Edit item</h2><button class="b alt" id="ed_x" type="button">Close</button></div>
+  <div class="row">
+    <label class="full-w">Name<input id="ed_name"></label>
+    <label>Model no.<input id="ed_sku" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+    <label>Category<select id="ed_cat"></select></label>
+    <label>Unit cost (₹)<input id="ed_cost" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <label>HSN / SAC code<input id="ed_hsn" inputmode="numeric"></label>
+    <label class="full-w" id="ed_serw">Serial numbers in stock<textarea id="ed_ser" rows="5" autocapitalize="characters" autocorrect="off" spellcheck="false"></textarea><span class="hint" id="ed_hint"></span></label>
+    <label id="ed_qtyw"><span id="ed_qtyl">Units without serial numbers</span><input id="ed_qty" type="number" min="0"></label>
+  </div>
+  <p class="note" id="ed_note"></p>
+  <p class="msg" id="m_ed"></p>
+  <div class="row" style="margin-top:12px"><button class="b" id="ed_save" type="button">Save changes</button><button class="b alt" id="ed_cancel" type="button">Cancel</button></div>
+</div></div>
+
+<div id="printRoot"></div>
+
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS=['Camera','NVR','Server','Client station','Software / licence','Network switch','Raw material','Accessory'];
+const CATS=['Camera','NVR','Server','Client station','Software / licence','Network switch','Wire','Raw material','Accessory'];
+const isWire=i=>!!i&&i.cat==='Wire';                       // wire is stocked and sold in metres
+const r2=n=>Math.round((+n||0)*100)/100;
 const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
 const num=new Intl.NumberFormat('en-IN');
 const tm=ms=>ms?new Date(ms).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'–';
 const when=ms=>ms?new Date(ms).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 const norm=s=>String(s??'').trim().toLowerCase();
 const plural=(n,w)=>`${num.format(n)} ${w}${n===1?'':'s'}`;
+const fmtQ=(q,wire)=>wire?`${num.format(r2(q))} m`:num.format(q||0);
 const listOf=a=>a.slice(0,5).join(', ')+(a.length>5?` and ${a.length-5} more`:'');
 let items=[],moves=[],att=[],db=null;
 const L={},subs={};
@@ -390,7 +491,7 @@ const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('scri
 /* ---------- tabs ---------- */
 function selectTab(t){
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
-  ['dash','stock','att','team'].forEach(s=>$('#'+s).hidden=s!==t);
+  ['dash','stock','inv','att','team'].forEach(s=>$('#'+s).hidden=s!==t);
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
@@ -420,7 +521,7 @@ function serialHint(ta,el,empty){
   return u;
 }
 /* One stock movement: changes qty and the in-stock serial list, then logs it. */
-async function adjust(it,type,q,serials,note){
+async function adjust(it,type,q,serials,note,extra){
   const sign=type==='in'?1:-1;
   if(db){
     const F=firebase.firestore.FieldValue,upd={qty:F.increment(sign*q)};
@@ -431,53 +532,44 @@ async function adjust(it,type,q,serials,note){
     s=type==='in'?s.concat(serials.filter(x=>!s.includes(x))):s.filter(x=>!serials.includes(x));
     await put('items',{...cur,qty:(cur.qty||0)+sign*q,serials:s});
   }
-  await put('moves',{id:uid(),item:it.id,name:it.name,sku:it.sku||'',type,qty:q,serials,note:note||'',by:myId||'',at:Date.now()});
+  await put('moves',{id:uid(),item:it.id,name:it.name,sku:it.sku||'',type,qty:q,unit:isWire(it)?'m':'',serials,note:note||'',by:myId||'',at:Date.now(),...(extra||{})});
 }
 
 function mvSync(){
-  const it=items.find(x=>x.id===$('#mv_item').value),type=$('#mv_type').value;
-  const u=serialHint($('#mv_ser'),$('#mv_hint'),type==='out'?'Pick or enter the serial numbers being issued, if the item has them.':'Quantity is counted from the serial numbers when you enter them.');
+  const it=items.find(x=>x.id===$('#mv_item').value),w=isWire(it);
+  $('#mv_serw').hidden=w;$('#mv_qtyt').textContent=w?'Length (m)':'Quantity';
+  $('#mv_qty').step=w?'0.01':'1';$('#mv_qty').inputMode=w?'decimal':'numeric';
+  const u=w?[]:serialHint($('#mv_ser'),$('#mv_hint'),'Quantity is counted from the serial numbers when you enter them.');
   $('#mv_qty').disabled=u.length>0;if(u.length)$('#mv_qty').value=u.length;
-  const have=it?serOf(it):[];
-  $('#mv_pick').hidden=!(type==='out'&&have.length);
-  if($('#mv_pick').hidden) return;
-  const sel=new Set(u),f=norm($('#mv_pf').value),list=have.filter(s=>!f||norm(s).includes(f)),shown=list.slice(0,300);
-  $('#mv_ph').textContent=`${plural(have.length,'serial number')} in stock. Tap to add or remove.`;
-  $('#mv_chips').innerHTML=shown.map(s=>`<button type="button" class="chip${sel.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')+(list.length>shown.length?`<span class="hint">Showing 300 of ${num.format(list.length)}. Type in the filter to find others.</span>`:'')+(f&&!list.length?'<span class="hint">No match.</span>':'');
 }
-$('#mv_chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s,cur=uniq(parseSerials($('#mv_ser').value)),i=cur.indexOf(s);i<0?cur.push(s):cur.splice(i,1);$('#mv_ser').value=cur.join('\n');mvSync()};
-['#mv_item','#mv_type'].forEach(s=>$(s).addEventListener('change',()=>{$('#mv_pf').value='';mvSync()}));
-$('#mv_ser').addEventListener('input',mvSync);$('#mv_pf').addEventListener('input',mvSync);
+$('#mv_item').addEventListener('change',mvSync);$('#mv_ser').addEventListener('input',mvSync);
 
 $('#addMove').onclick=async()=>{
-  const it=items.find(x=>x.id===$('#mv_item').value),type=$('#mv_type').value,ser=uniq(parseSerials($('#mv_ser').value));
+  const it=items.find(x=>x.id===$('#mv_item').value),w=isWire(it),ser=w?[]:uniq(parseSerials($('#mv_ser').value));
   if(!it) return msg('#m_mv','Pick an item first.','err');
-  const have=serOf(it);let q;
-  if(ser.length){
-    q=ser.length;
-    if(type==='in'){const dup=ser.filter(s=>have.includes(s));if(dup.length)return msg('#m_mv',`Already in stock for ${it.name}: ${listOf(dup)}.`,'err')}
-    else{const miss=ser.filter(s=>!have.includes(s));if(miss.length)return msg('#m_mv',`Not in stock for ${it.name}: ${listOf(miss)}.`,'err')}
-  }else{
-    q=Math.floor(+$('#mv_qty').value);
-    if(!(q>0)) return msg('#m_mv','Enter a quantity or serial numbers.','err');
-    if(type==='out'){const loose=(it.qty||0)-have.length;if(q>loose)return msg('#m_mv',have.length?`${it.name} has ${plural(Math.max(0,loose),'unit')} without a serial number. Pick the serial numbers you are issuing.`:`Only ${it.qty||0} in stock for ${it.name}.`,'err')}
-  }
+  let q;
+  if(ser.length){q=ser.length;const dup=ser.filter(s=>serOf(it).includes(s));if(dup.length)return msg('#m_mv',`Already in stock for ${it.name}: ${listOf(dup)}.`,'err')}
+  else{q=w?r2($('#mv_qty').value):Math.floor(+$('#mv_qty').value);if(!(q>0))return msg('#m_mv',w?'Enter the length in metres.':'Enter a quantity or serial numbers.','err')}
   $('#addMove').disabled=true;
   try{
-    await adjust(it,type,q,ser,$('#mv_note').value.trim());
-    msg('#m_mv',`${type==='in'?'Received':'Issued'} ${q} × ${it.name}${ser.length?` (${plural(ser.length,'serial number')})`:''}.`,'good');
-    $('#mv_note').value='';$('#mv_ser').value='';$('#mv_pf').value='';mvSync();
+    await adjust(it,'in',q,ser,$('#mv_note').value.trim());
+    msg('#m_mv',`Received ${fmtQ(q,w)}${w?' of':' ×'} ${it.name}${ser.length?` (${plural(ser.length,'serial number')})`:''}.`,'good');
+    $('#mv_note').value='';$('#mv_ser').value='';mvSync();
   }catch(e){fail('#m_mv',e)}finally{$('#addMove').disabled=false}
 };
 
-function addSync(){const u=serialHint($('#n_ser'),$('#n_hint'),'Quantity is counted from the serial numbers. Leave empty for items without serial numbers.');$('#n_qtyw').hidden=u.length>0}
-$('#n_ser').addEventListener('input',addSync);
+function addSync(){
+  const w=$('#n_cat').value==='Wire';
+  $('#n_serw').hidden=w;$('#n_qtyl').textContent=w?'Length in stock (m)':'Quantity (items without serial numbers)';$('#n_qty').step=w?'0.01':'1';$('#n_qty').inputMode=w?'decimal':'numeric';
+  const u=w?[]:serialHint($('#n_ser'),$('#n_hint'),'Quantity is counted from the serial numbers. Leave empty for items without serial numbers.');$('#n_qtyw').hidden=u.length>0;
+}
+$('#n_ser').addEventListener('input',addSync);$('#n_cat').addEventListener('change',addSync);
 $('#addItem').onclick=async()=>{
-  const name=$('#n_name').value.trim(),sku=$('#n_sku').value.trim(),cat=$('#n_cat').value,cost=Math.max(0,+$('#n_cost').value||0),ser=uniq(parseSerials($('#n_ser').value));
+  const name=$('#n_name').value.trim(),sku=$('#n_sku').value.trim(),cat=$('#n_cat').value,cost=Math.max(0,+$('#n_cost').value||0),ser=cat==='Wire'?[]:uniq(parseSerials($('#n_ser').value));
   if(!name&&!sku) return msg('#m_add','Enter an item name or model number.','err');
   const ex=findItem(name,sku);
   if(!name&&!ex) return msg('#m_add','Enter a name for this new item.','err');
-  const q=ser.length||Math.max(0,Math.floor(+$('#n_qty').value||0));
+  const q=ser.length||Math.max(0,(ex?isWire(ex):cat==='Wire')?r2($('#n_qty').value):Math.floor(+$('#n_qty').value||0));
   if(ex){
     const dup=ser.filter(s=>serOf(ex).includes(s));
     if(dup.length) return msg('#m_add',`Already in stock for ${ex.name}: ${listOf(dup)}.`,'err');
@@ -488,7 +580,7 @@ $('#addItem').onclick=async()=>{
     let it=ex;
     if(!it){it={id:newItemId(name,sku),name,sku,cat,qty:0,cost,serials:[]};await createItem(it)}
     if(q) await adjust(it,'in',q,ser,ex?'Added stock':'Opening stock');
-    msg('#m_add',ex?`${it.name}${it.sku?' ('+it.sku+')':''} was already in the list, so ${q} ${q===1?'unit was':'units were'} added to it.`:`Added ${it.name}${q?` with ${q} in stock`:''}.`,'good');
+    msg('#m_add',ex?`${it.name}${it.sku?' ('+it.sku+')':''} was already in the list, so ${fmtQ(q,isWire(it))} ${isWire(it)?'was':q===1?'unit was':'units were'} added to it.`:`Added ${it.name}${q?` with ${fmtQ(q,isWire(it))} in stock`:''}.`,'good');
     ['#n_name','#n_sku','#n_ser'].forEach(s=>$(s).value='');$('#n_qty').value=0;$('#n_cost').value=0;addSync();
   }catch(e){fail('#m_add',e)}finally{$('#addItem').disabled=false}
 };
@@ -498,12 +590,13 @@ function tableStock(){
   const hitOf=i=>q?serOf(i).find(s=>norm(s).includes(q)):null;
   const withHist=new Set(moves.filter(m=>m.serials&&m.serials.length).map(m=>m.item));
   const r=items.filter(i=>(!c||i.cat===c)&&(!st||(st==='in'?i.qty>0:!(i.qty>0)))&&(!q||norm(i.name+' '+(i.sku||'')).includes(q)||hitOf(i))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
-  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${num.format(i.qty||0)}</td><td>${n||withHist.has(i.id)?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td><button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
+  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${fmtQ(i.qty,isWire(i))}</td><td>${!isWire(i)&&(n||withHist.has(i.id))?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td>${isAdmin?`<button class="b lnk" type="button" data-edit="${esc(i.id)}">Edit</button> `:''}<button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
   stackify($('#tbl'));
   $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
   $('#tbl').querySelectorAll('[data-ser]').forEach(b=>b.onclick=()=>showSerials(b.dataset.ser));
+  $('#tbl').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
   const cur=$('#mv_item').value;
-  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${i.qty||0})`]),cur):'<option value="">No items yet</option>';
+  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${fmtQ(i.qty,isWire(i))})`]),cur):'<option value="">No items yet</option>';
   mvSync();
 }
 ['#q','#f_cat','#f_stk'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',tableStock));
@@ -521,7 +614,7 @@ function showSerials(id){
 }
 const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ivOv').hidden)closeIv();else if(!$('#invOv').hidden)closeInv();else if(!$('#editOv').hidden)closeEdit();else if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
 
 /* ---------- duplicates: the same model (or same name, without a model) listed more than once ---------- */
 const dupGroups=()=>{const g={};items.forEach(i=>{const k=itemKey(i);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)};
@@ -550,28 +643,32 @@ $('#dupGo').onclick=async()=>{
 
 /* ---------- stock log: every movement with who recorded it ---------- */
 let logLimit=100;
+const mvLabel=m=>m.type==='in'?'Stock in':m.type==='adj'?'Correction':m.inv?'Invoice':'Stock out';
+const mvTag=m=>m.type==='in'?'ok':m.type==='adj'?'':'warn';
 const logRows=()=>{const by=$('#lg_by').value,t=$('#lg_type').value,q=norm($('#lg_q').value);return moves.filter(m=>(!by||(m.by||'')===by)&&(!t||m.type===t)&&(!q||norm([m.name,m.sku,m.note,(m.serials||[]).join(' ')].join(' ')).includes(q))).sort((a,b)=>b.at-a.at)};
 function logView(){
   $('#lg_by').innerHTML=opts([['','Everyone'],...ACCOUNTS.map(a=>[a.id,nameOf(a.id)])],$('#lg_by').value);
   const all=logRows(),r=all.slice(0,logLimit);
-  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td>${when(m.at)}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'Stock in':'Stock out'}</span></td><td class="n">${num.format(m.qty)}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
+  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td>${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
   stackify($('#logTbl'));
   $('#lg_more_w').hidden=all.length<=r.length;$('#lg_more').textContent=`Show ${num.format(Math.min(100,all.length-r.length))} more (${num.format(all.length-r.length)} older)`;
 }
 ['#lg_by','#lg_type'].forEach(s=>$(s).addEventListener('change',()=>{logLimit=100;logView()}));
 $('#lg_q').addEventListener('input',()=>{logLimit=100;logView()});
 $('#lg_more').onclick=()=>{logLimit+=100;logView()};
-$('#expLog').onclick=()=>exportCsv('stock-log.csv',csv([['Date','Time','Item','Model no.','Type','Qty','Done by','Serial numbers','Note'],...logRows().map(m=>[new Date(m.at).toLocaleDateString('sv'),tm(m.at),m.name,m.sku||'',m.type==='in'?'Stock in':'Stock out',m.qty,m.by?nameOf(m.by):'',(m.serials||[]).join(' '),m.note||''])]));
+$('#expLog').onclick=()=>exportCsv('stock-log.csv',csv([['Date','Time','Item','Model no.','Type','Qty','Done by','Serial numbers','Note'],...logRows().map(m=>[new Date(m.at).toLocaleDateString('sv'),tm(m.at),m.name,m.sku||'',mvLabel(m),m.unit==='m'?m.qty+' m':m.qty,m.by?nameOf(m.by):'',(m.serials||[]).join(' '),m.note||''])]));
 
 /* ---------- analytics ---------- */
 function dash(){
-  const inStock=items.filter(i=>i.qty>0),units=items.reduce((a,i)=>a+(i.qty||0),0),val=items.reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0),serN=items.reduce((a,i)=>a+serOf(i).length,0);
+  const inStock=items.filter(i=>i.qty>0),units=items.filter(i=>!isWire(i)).reduce((a,i)=>a+(i.qty||0),0),wireM=items.filter(isWire).reduce((a,i)=>a+(i.qty||0),0),val=items.reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0),serN=items.reduce((a,i)=>a+serOf(i).length,0);
   const byCat=CATS.map(c=>[c,items.filter(i=>i.cat===c).reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0)]);
   const maxV=Math.max(1,...byCat.map(x=>x[1]));
   const now=Date.now(),day=864e5,start=new Date().setHours(0,0,0,0);
   const days=[...Array(14)].map((_,k)=>{const s=start-(13-k)*day;return{s,in:0,out:0}});
   const out30={};
-  moves.forEach(m=>{const k=Math.floor((m.at-days[0].s)/day);if(k>=0&&k<14)days[k][m.type]+=m.qty;if(m.type==='out'&&now-m.at<=30*day)out30[m.item]=(out30[m.item]||0)+m.qty});
+  const wire30={};
+  moves.forEach(m=>{if(m.type!=='in'&&m.type!=='out')return;if(m.unit==='m'){if(m.type==='out'&&now-m.at<=30*day)wire30[m.item]=(wire30[m.item]||0)+m.qty;return}const k=Math.floor((m.at-days[0].s)/day);if(k>=0&&k<14)days[k][m.type]+=m.qty;if(m.type==='out'&&now-m.at<=30*day)out30[m.item]=(out30[m.item]||0)+m.qty});
+  const wires=items.filter(isWire).sort((a,b)=>(b.qty||0)-(a.qty||0));
   const maxD=Math.max(1,...days.flatMap(d=>[d.in,d.out]));
   const top=Object.entries(out30).map(([id,q])=>[items.find(i=>i.id===id),q]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const cover=i=>{const r=(out30[i.id]||0)/30;return r?Math.floor((i.qty||0)/r)+' days':'–'};
@@ -582,15 +679,17 @@ function dash(){
     <div class="kpi"><b>${num.format(units)}</b><span>Units in stock</span></div>
     <div class="kpi"><b>${inr.format(val)}</b><span>Stock value</span></div>
     <div class="kpi"><b>${num.format(serN)}</b><span>Serial numbers in stock</span></div>
+    <div class="kpi"><b>${fmtQ(wireM,true)}</b><span>Wire in stock</span></div>
     <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span></div></div>
   <div class="grid">
    <div class="card"><h2>Stock value by category</h2>${items.length?byCat.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(1,v/maxV*100)}%"></i><span>${inr.format(v)}</span></div>`).join(''):'<p class="empty">Add items to see value by category.</p>'}</div>
-   <div class="card"><h2>Movement, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
+   <div class="card"><h2>Units in and out, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
   </div>
   <div class="grid">
-   <div class="card"><h2>Recent stock movements</h2><p class="note" style="margin:-6px 0 8px">Full history with names is in Stock › Stock log.</p>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'+':'−'}${num.format(m.qty)}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
-   <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Record stock-out movements to see usage.</p>'}</div>
-  </div>`;
+   <div class="card"><h2>Recent stock movements</h2><p class="note" style="margin:-6px 0 8px">Full history with names is in Stock › Stock log.</p>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${mvTag(m)}">${m.type==='in'||m.type==='adj'&&m.qty>0?'+':'−'}${fmtQ(Math.abs(m.qty),m.unit==='m')}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
+   <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Items sold on invoices show here.</p>'}</div>
+  </div>
+  <div class="card"><h2>Wire (metres)</h2>${wires.length?`<div class="tw"><table><thead><tr><th>Wire</th><th class="n">In stock</th><th class="n">Sold, last 30 days</th><th class="n">Value</th></tr></thead><tbody>${wires.map(i=>`<tr><td>${esc(i.name)}${i.sku?` <span class="sm">${esc(i.sku)}</span>`:''}</td><td class="n">${fmtQ(i.qty,true)}</td><td class="n">${fmtQ(wire30[i.id]||0,true)}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No wire yet. Add an item with the category Wire; it is counted in metres, separately from units.</p>'}</div>`;
 }
 
 /* ---------- attendance: each check-in and check-out stores where the person was ---------- */
@@ -773,7 +872,7 @@ function linesToGrid(lines){
 }
 const money=s=>{const n=parseFloat(String(s??'').replace(/rs\.?|inr|₹|,|\s/gi,''));return isFinite(n)?n:0};
 const matchCat=v=>{const t=norm(v);if(!t)return'';return CATS.find(c=>norm(c)===t)||CATS.find(c=>t.includes(norm(c).split(' ')[0])||norm(c).includes(t))||''};
-const guessCat=t=>{t=norm(t);return /camera|dome|bullet|ptz|fisheye|ukvf|ukfl|uksd/.test(t)?'Camera':/nvr|ehr-2|ehr-4/.test(t)?'NVR':/server|storage|jbod|avmx|g-st/.test(t)?'Server':/switch|enps|ensm|uk-poe|uk-is-|uk-fo-/.test(t)?'Network switch':/licen|software|g-core|g-tect|g-sim|vca|g-health/.test(t)?'Software / licence':/client|station|ai-box|ukcvs/.test(t)?'Client station':/pcb|housing|lens|module|raw/.test(t)?'Raw material':'Accessory'};
+const guessCat=t=>{t=norm(t);return /\bwire\b|wiring/.test(t)?'Wire':/camera|dome|bullet|ptz|fisheye|ukvf|ukfl|uksd/.test(t)?'Camera':/nvr|ehr-2|ehr-4/.test(t)?'NVR':/server|storage|jbod|avmx|g-st/.test(t)?'Server':/switch|enps|ensm|uk-poe|uk-is-|uk-fo-/.test(t)?'Network switch':/licen|software|g-core|g-tect|g-sim|vca|g-health/.test(t)?'Software / licence':/client|station|ai-box|ukcvs/.test(t)?'Client station':/pcb|housing|lens|module|raw/.test(t)?'Raw material':'Accessory'};
 const IMP_F=[['name','Product name'],['sku','Model no.'],['serial','Serial number'],['qty','Quantity'],['cat','Category'],['cost','Unit cost (₹)']];
 let IMP=null;
 function impOpen(){if(!IMP)return;$('#impOv').hidden=false;$('#imp_again').hidden=true;$('#imp_x').focus()}
@@ -828,14 +927,14 @@ function impBuild(){
       g.set(key,e);
     }
     row.key=key;
-    if(ser.length){
+    if(ser.length&&e.cat!=='Wire'){
       const inStock=[],again=[];
       for(const x of ser){if(e.ser.includes(x)){again.push(x);continue}if(serOf(e.ex).includes(x)){e.dup.push(x);inStock.push(x)}else{e.ser.push(x);row.ser.push(x)}}
       row.units=row.ser.length;
       const notes=[];if(inStock.length)notes.push(`${listOf(inStock)} already in stock, skipped`);if(again.length)notes.push(`${listOf(again)} repeated in the file, counted once`);
       if(notes.length){row.note=notes.join('; ');row.status=row.units?'warn':'skip'}
     }else{
-      const q=map.qty!==''?Math.max(0,Math.floor(money(row.qtyRaw))):1;
+      const wq=e.cat==='Wire',q=map.qty!==''?Math.max(0,wq?r2(money(row.qtyRaw)):Math.floor(money(row.qtyRaw))):(wq?0:1);
       e.loose+=q;row.units=q;
       if(!q){row.status='warn';row.note='Quantity is empty or 0'}
     }
@@ -855,10 +954,10 @@ function impRender(){
   if(noKey){$('#imp_prev').innerHTML='';return}
   const from=k=>map[k]===''?'<span class="from">not in file</span>':`<span class="from">from “${esc(header[+map[k]])}”</span>`;
   if(IMP.view==='prod'){
-    $('#imp_prev').innerHTML=groups.length?`<table class="stack s3"><thead><tr><th>Product</th><th>Model no.</th><th>Category</th><th class="n">Units</th><th>Serial numbers</th><th>Action</th></tr></thead><tbody>${groups.slice(0,200).map(e=>`<tr><td>${esc(e.name)}</td><td class="full">${esc(e.sku)||'–'}</td><td>${esc(e.cat)}</td><td class="n">${num.format(e.loose+e.ser.length)}</td><td class="wrap full">${e.ser.length?esc(e.ser.join(', ')):'–'}${e.dup.length?` <span class="tag warn">${e.dup.length} already in stock, skipped</span>`:''}</td><td>${e.ex?'<span class="tag ok">Add to existing</span>':'<span class="tag">New item</span>'}</td></tr>`).join('')}</tbody></table>${groups.length>200?`<p class="note">Showing 200 of ${num.format(groups.length)} products.</p>`:''}`:'<p class="empty">No products found with these columns.</p>';
+    $('#imp_prev').innerHTML=groups.length?`<table class="stack s3"><thead><tr><th>Product</th><th>Model no.</th><th>Category</th><th class="n">Units</th><th>Serial numbers</th><th>Action</th></tr></thead><tbody>${groups.slice(0,200).map(e=>`<tr><td>${esc(e.name)}</td><td class="full">${esc(e.sku)||'–'}</td><td>${esc(e.cat)}</td><td class="n">${fmtQ(e.loose+e.ser.length,e.cat==='Wire')}</td><td class="wrap full">${e.ser.length?esc(e.ser.join(', ')):'–'}${e.dup.length?` <span class="tag warn">${e.dup.length} already in stock, skipped</span>`:''}</td><td>${e.ex?'<span class="tag ok">Add to existing</span>':'<span class="tag">New item</span>'}</td></tr>`).join('')}</tbody></table>${groups.length>200?`<p class="note">Showing 200 of ${num.format(groups.length)} products.</p>`:''}`:'<p class="empty">No products found with these columns.</p>';
   }else{
     const lim=300;
-    $('#imp_prev').innerHTML=`<table class="stack s3"><thead><tr><th>Row</th><th data-label="Product name">Product name${from('name')}</th><th data-label="Model no.">Model no.${from('sku')}</th><th class="n" data-label="Qty">Qty${from('qty')}</th><th data-label="Category">Category${from('cat')}</th><th class="n" data-label="Unit cost">Unit cost${from('cost')}</th><th data-label="Serial numbers">Serial numbers${from('serial')}</th><th>Result</th></tr></thead><tbody>${rows.slice(0,lim).map(r=>{const skip=r.status==='skip';return `<tr class="${skip?'skip':''}"><td>Row ${r.n}</td><td class="full">${r.name?esc(r.name):(r.pname?`${esc(r.pname)} <span class="sm">(from stock list)</span>`:'–')}</td><td class="full">${esc(r.sku)||'–'}</td><td class="n">${skip?'–':num.format(r.units)}</td><td>${r.cat?esc(r.cat):'–'}</td><td class="n">${!skip&&r.cost?inr.format(r.cost):'–'}</td><td class="wrap full">${r.ser.length?esc(r.ser.join(', ')):(r.serRaw?esc(r.serRaw):'–')}</td><td class="wrap full">${skip?`<span class="tag bad">Skipped</span> <span class="sm">${esc(r.note)}</span>`:r.status==='warn'?`<span class="tag warn">${esc(r.dest)}</span> <span class="sm">${esc(r.note)}</span>`:`<span class="tag ok">${esc(r.dest)}</span>`}</td></tr>`}).join('')}</tbody></table>${rows.length>lim?`<p class="note">Showing the first ${lim} of ${num.format(rows.length)} rows. Everything is added, not only the rows shown; By product lists them all.</p>`:''}`;
+    $('#imp_prev').innerHTML=`<table class="stack s3"><thead><tr><th>Row</th><th data-label="Product name">Product name${from('name')}</th><th data-label="Model no.">Model no.${from('sku')}</th><th class="n" data-label="Qty">Qty${from('qty')}</th><th data-label="Category">Category${from('cat')}</th><th class="n" data-label="Unit cost">Unit cost${from('cost')}</th><th data-label="Serial numbers">Serial numbers${from('serial')}</th><th>Result</th></tr></thead><tbody>${rows.slice(0,lim).map(r=>{const skip=r.status==='skip';return `<tr class="${skip?'skip':''}"><td>Row ${r.n}</td><td class="full">${r.name?esc(r.name):(r.pname?`${esc(r.pname)} <span class="sm">(from stock list)</span>`:'–')}</td><td class="full">${esc(r.sku)||'–'}</td><td class="n">${skip?'–':fmtQ(r.units,r.cat==='Wire')}</td><td>${r.cat?esc(r.cat):'–'}</td><td class="n">${!skip&&r.cost?inr.format(r.cost):'–'}</td><td class="wrap full">${r.ser.length?esc(r.ser.join(', ')):(r.serRaw?esc(r.serRaw):'–')}</td><td class="wrap full">${skip?`<span class="tag bad">Skipped</span> <span class="sm">${esc(r.note)}</span>`:r.status==='warn'?`<span class="tag warn">${esc(r.dest)}</span> <span class="sm">${esc(r.note)}</span>`:`<span class="tag ok">${esc(r.dest)}</span>`}</td></tr>`}).join('')}</tbody></table>${rows.length>lim?`<p class="note">Showing the first ${lim} of ${num.format(rows.length)} rows. Everything is added, not only the rows shown; By product lists them all.</p>`:''}`;
   }
   stackify($('#imp_prev'));
 }
@@ -886,6 +985,210 @@ $('#imp_go').onclick=async()=>{
   }catch(e){impHide();fail('#m_imp',e);msg('#m_imp',`Stopped after ${done} of ${gs.length} products: `+$('#m_imp').textContent,'err')}
   finally{$('#imp_go').disabled=false;$('#imp_clear').disabled=false}
 };
+
+/* ---------- admin: edit an item ---------- */
+let editId=null;
+function openEdit(id){
+  const it=items.find(i=>i.id===id);if(!it||!isAdmin)return;editId=id;
+  $('#ed_cat').innerHTML=opts(CATS.map(c=>[c,c]),it.cat);
+  $('#ed_name').value=it.name||'';$('#ed_sku').value=it.sku||'';$('#ed_cost').value=it.cost||0;$('#ed_hsn').value=it.hsn||'';
+  const s=serOf(it);$('#ed_ser').value=s.join('\n');$('#ed_qty').value=isWire(it)?r2(it.qty):Math.max(0,(it.qty||0)-s.length);
+  edSync();msg('#m_ed','');$('#editOv').hidden=false;$('#ed_name').focus();
+}
+function edVals(){const w=$('#ed_cat').value==='Wire',ser=w?[]:uniq(parseSerials($('#ed_ser').value)),loose=w?Math.max(0,r2($('#ed_qty').value)):Math.max(0,Math.floor(+$('#ed_qty').value||0));return{w,ser,loose,nq:w?loose:ser.length+loose}}
+function edSync(){
+  const it=items.find(i=>i.id===editId),{w,nq}=edVals();
+  $('#ed_serw').hidden=w;$('#ed_qtyl').textContent=w?'Length in stock (m)':'Units without serial numbers';$('#ed_qty').step=w?'0.01':'1';
+  if(!w)serialHint($('#ed_ser'),$('#ed_hint'),'No serial numbers.');
+  $('#ed_note').textContent=`In stock after saving: ${fmtQ(nq,w)}.`+(it&&r2(nq)!==r2(it.qty||0)?` Now ${fmtQ(it.qty||0,isWire(it))}; the difference is logged as a correction under your name.`:'');
+}
+['#ed_cat','#ed_ser','#ed_qty'].forEach(s=>$(s).addEventListener(s==='#ed_cat'?'change':'input',edSync));
+function closeEdit(){$('#editOv').hidden=true;editId=null}
+$('#ed_x').onclick=$('#ed_cancel').onclick=closeEdit;$('#editOv').onclick=e=>{if(e.target.id==='editOv')closeEdit()};
+$('#ed_save').onclick=async()=>{
+  const it=items.find(i=>i.id===editId);if(!it)return closeEdit();
+  const name=$('#ed_name').value.trim(),sku=$('#ed_sku').value.trim(),cat=$('#ed_cat').value,cost=Math.max(0,+$('#ed_cost').value||0),hsn=$('#ed_hsn').value.trim(),{w,ser,nq}=edVals();
+  if(!name) return msg('#m_ed','Enter a name.','err');
+  if(skuKey(sku)){const o=items.find(i=>i.id!==it.id&&skuKey(i.sku)===skuKey(sku));if(o)return msg('#m_ed',`Another item already has model no. ${o.sku} (${o.name}).`,'err')}
+  const old=serOf(it),added=ser.filter(s=>!old.includes(s)),removed=w?old:old.filter(s=>!ser.includes(s)),dq=r2(nq-(it.qty||0));
+  $('#ed_save').disabled=true;
+  try{
+    const upd={name,sku,cat,cost,hsn,qty:nq,serials:ser};
+    if(db) await db.collection('items').doc(it.id).update(upd); else await put('items',{...it,...upd});
+    if(dq||added.length||removed.length){
+      const parts=[];if(added.length)parts.push('added '+listOf(added));if(removed.length)parts.push('removed '+listOf(removed));
+      await put('moves',{id:uid(),item:it.id,name,sku,type:'adj',qty:dq,unit:w?'m':'',serials:added.concat(removed),note:'Edited by admin'+(parts.length?': '+parts.join('; '):''),by:myId||'',at:Date.now()});
+    }
+    closeEdit();msg('#m_list',`Saved ${name}.`,'good');
+  }catch(e){fail('#m_ed',e)}finally{$('#ed_save').disabled=false}
+};
+
+/* ---------- invoices: make one, take its items out of stock, print it ---------- */
+let invoices=[],sellerDoc={},sellerDirty=false,INV=null;
+const SE_F=['name','addr','gstin','state','phone','email','bank','terms','prefix'];
+const seller=()=>({name:'',addr:'',gstin:'',state:'',phone:'',email:'',bank:'',terms:'',prefix:'INV-',...sellerDoc});
+function sellerView(){if(sellerDirty)return;const s=seller();SE_F.forEach(k=>{const e=$('#se_'+k);if(e&&document.activeElement!==e)e.value=s[k]||''})}
+SE_F.forEach(k=>$('#se_'+k).addEventListener('input',()=>{sellerDirty=true}));
+$('#se_save').onclick=async()=>{
+  const o={id:'invoice'};SE_F.forEach(k=>o[k]=$('#se_'+k).value.trim());if(!o.prefix)o.prefix='INV-';
+  try{await put('settings',o);sellerDirty=false;msg('#m_se','Saved. New invoices will use these details.','good')}catch(e){fail('#m_se',e)}
+};
+const nextSeq=()=>Math.max(0,...invoices.map(x=>x.seq||0))+1;
+const invNo=seq=>(seller().prefix||'INV-')+String(seq).padStart(4,'0');
+function inWords(n){
+  const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:''),three=x=>x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' '+two(x%100):''):two(x);
+  let r=Math.floor(n);const p=Math.round((n-r)*100),out=[];
+  const cr=Math.floor(r/1e7);r%=1e7;const lk=Math.floor(r/1e5);r%=1e5;const th=Math.floor(r/1e3);r%=1e3;
+  if(cr)out.push(three(cr)+' Crore');if(lk)out.push(two(lk)+' Lakh');if(th)out.push(two(th)+' Thousand');if(r)out.push(three(r));
+  return 'Rupees '+(out.length?out.join(' '):'Zero')+(p?' and '+two(p)+' Paise':'')+' Only';
+}
+function openInv(){
+  INV={lines:[]};
+  ['#in_cname','#in_ccomp','#in_cphone','#in_cemail','#in_caddr','#in_cgstin','#in_cstate','#in_notes'].forEach(s=>$(s).value='');
+  $('#in_disc').value=0;$('#in_tax').value='intra';
+  const t=todayStr();$('#in_date').max=t;$('#in_date').value=t;
+  $('#in_no').value=invNo(nextSeq())+' (assigned when generated)';
+  msg('#m_in','');invPickView();invLinesView();invTotView();
+  $('#invOv').hidden=false;$('#in_cname').focus();
+}
+function closeInv(){$('#invOv').hidden=true;INV=null}
+$('#invNew').onclick=openInv;$('#in_x').onclick=$('#in_cancel').onclick=closeInv;$('#invOv').onclick=e=>{if(e.target.id==='invOv')closeInv()};
+function invPickView(){
+  const used=new Set((INV?INV.lines:[]).map(l=>l.item)),av=items.filter(i=>i.qty>0&&!used.has(i.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#in_pick').innerHTML=av.length?opts(av.map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${fmtQ(i.qty,isWire(i))} in stock)`])):'<option value="">Nothing else in stock</option>';
+  $('#in_add').disabled=!av.length;
+}
+$('#in_add').onclick=()=>{
+  const it=items.find(i=>i.id===$('#in_pick').value);if(!it||!INV)return;
+  const w=isWire(it),has=!w&&serOf(it).length>0;
+  INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:[],loose:w?'':(has?0:1),rate:it.price||it.cost||0,gst:$('#in_tax').value==='none'?0:18,hsn:it.hsn||'',f:''});
+  invPickView();invLinesView();invTotView();
+};
+function lineQty(l){return l.w?r2(l.loose):l.serials.length+Math.max(0,Math.floor(+l.loose||0))}
+function invLinesView(){
+  if(!INV)return;
+  $('#in_lines').innerHTML=INV.lines.length?INV.lines.map((l,k)=>{
+    const it=items.find(i=>i.id===l.item)||{},have=serOf(it),loose=l.w?(it.qty||0):(it.qty||0)-have.length;
+    return `<div class="card line" data-k="${k}">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="flex:1 1 auto;min-width:0">${esc(l.name)}${l.sku?` <span class="sm">${esc(l.sku)}</span>`:''}</b><button class="b del" type="button" data-rm="${k}" style="flex:none">Remove</button></div>
+      <div class="hint">${l.w?fmtQ(it.qty,true)+' in stock':`${num.format(it.qty||0)} in stock${have.length?` (${plural(have.length,'serial number')}${loose>0?`, ${num.format(loose)} without`:''})`:''}`}</div>
+      ${have.length?`<div class="hint" style="margin-top:8px">Tap the serial numbers being sold</div><input type="search" data-f="${k}" placeholder="Filter serial numbers" value="${esc(l.f)}" style="margin-top:4px"><div class="chips" data-chips="${k}"></div>`:''}
+      <div class="row" style="margin-top:8px">
+        ${l.w||!have.length||loose>0?`<label>${l.w?'Length (m)':have.length?'Units without serial no.':'Quantity'}<input type="number" inputmode="${l.w?'decimal':'numeric'}" min="0" step="${l.w?'0.01':'1'}" data-q="${k}" value="${esc(l.loose)}"></label>`:''}
+        <label>Rate per ${l.w?'metre':'unit'} (₹, before GST)<input type="number" inputmode="decimal" min="0" step="0.01" data-r="${k}" value="${esc(l.rate)}"></label>
+        <label>GST %<select data-g="${k}">${opts([0,5,12,18,28].map(g=>[String(g),g+'%']),String(l.gst))}</select></label>
+        <label>HSN / SAC<input data-h="${k}" inputmode="numeric" value="${esc(l.hsn)}"></label>
+      </div>
+      <div class="hint" data-amt="${k}" style="margin-top:6px"></div>
+    </div>`}).join(''):'<p class="empty">No items yet. Pick an item from stock above and tap Add item.</p>';
+  INV.lines.forEach((l,k)=>{chipsView(k);amtView(k)});
+}
+function chipsView(k){
+  const box=document.querySelector(`[data-chips="${k}"]`);if(!box)return;
+  const l=INV.lines[k],it=items.find(i=>i.id===l.item)||{},have=serOf(it),sel=new Set(l.serials),f=norm(l.f),list=have.filter(s=>sel.has(s)||!f||norm(s).includes(f)),shown=list.slice(0,300);
+  box.innerHTML=shown.map(s=>`<button type="button" class="chip${sel.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')+(list.length>shown.length?`<span class="hint">Showing 300 of ${num.format(list.length)}. Filter to find others.</span>`:'');
+}
+function amtView(k){const l=INV.lines[k],el=document.querySelector(`[data-amt="${k}"]`);if(!el)return;const q=lineQty(l);el.textContent=`${fmtQ(q,l.w)} × ${inr.format(+l.rate||0)} = ${inr.format(r2(q*(+l.rate||0)))} before GST`}
+$('#in_lines').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){INV.lines.splice(+rm.dataset.rm,1);invPickView();invLinesView();invTotView();return}
+  const c=e.target.closest('.chip');if(!c)return;const k=+c.closest('[data-chips]').dataset.chips,l=INV.lines[k],s=c.dataset.s,i=l.serials.indexOf(s);
+  i<0?l.serials.push(s):l.serials.splice(i,1);chipsView(k);amtView(k);invTotView();
+});
+$('#in_lines').addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;let k;
+  if(d.f!=null){k=+d.f;INV.lines[k].f=t.value;chipsView(k);return}
+  if(d.q!=null){k=+d.q;INV.lines[k].loose=t.value}else if(d.r!=null){k=+d.r;INV.lines[k].rate=t.value}else if(d.h!=null){k=+d.h;INV.lines[k].hsn=t.value;return}else return;
+  amtView(k);invTotView();
+});
+$('#in_lines').addEventListener('change',e=>{const d=e.target.dataset;if(d.g!=null){INV.lines[+d.g].gst=+e.target.value;invTotView()}});
+['#in_disc','#in_tax'].forEach(s=>$(s).addEventListener(s==='#in_tax'?'change':'input',()=>{if(s==='#in_tax'&&$('#in_tax').value==='none'&&INV){INV.lines.forEach(l=>l.gst=0);invLinesView()}invTotView()}));
+function invCalc(){
+  const tt=$('#in_tax').value,L=INV.lines.map(l=>{const q=lineQty(l);return{...l,q,rate:r2(l.rate),taxable:r2(q*r2(l.rate))}});
+  const sub=r2(L.reduce((a,l)=>a+l.taxable,0)),disc=Math.min(sub,Math.max(0,r2($('#in_disc').value))),ratio=sub?disc/sub:0;
+  L.forEach(l=>{l.net=r2(l.taxable*(1-ratio));l.g=tt==='none'?0:(+l.gst||0);l.tax=r2(l.net*l.g/100);l.amount=r2(l.net+l.tax)});
+  const tax=r2(L.reduce((a,l)=>a+l.tax,0)),exact=r2(sub-disc+tax),total=Math.round(exact);
+  return{L,tt,sub,disc,tax,cgst:tt==='intra'?r2(tax/2):0,sgst:tt==='intra'?r2(tax-r2(tax/2)):0,igst:tt==='inter'?tax:0,roundOff:r2(total-exact),total};
+}
+function totRows(c){return [['Subtotal',c.sub],c.disc?['Discount',-c.disc]:null,c.disc?['Taxable value',r2(c.sub-c.disc)]:null,c.tt==='intra'?['CGST',c.cgst]:null,c.tt==='intra'?['SGST',c.sgst]:null,c.tt==='inter'?['IGST',c.igst]:null,c.roundOff?['Round off',c.roundOff]:null].filter(Boolean)}
+function invTotView(){
+  if(!INV)return;const c=invCalc();
+  $('#in_tot').innerHTML=`<table style="max-width:420px;margin-left:auto"><tbody>${totRows(c).map(([k,v])=>`<tr><td>${k}</td><td class="n">${inr2(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${inr2(c.total)}</b></td></tr></tbody></table><p class="note" style="text-align:right;margin:6px 0 0">${inWords(c.total)}</p>`;
+  $('#in_go').textContent=c.L.length?`Generate invoice · ${inr.format(c.total)}`:'Generate invoice';
+}
+/* Generating: one step that saves the invoice, takes its items out of stock and logs who did it. */
+$('#in_go').onclick=async()=>{
+  if(!INV)return;
+  const buyer={name:$('#in_cname').value.trim(),company:$('#in_ccomp').value.trim(),phone:$('#in_cphone').value.trim(),email:$('#in_cemail').value.trim(),address:$('#in_caddr').value.trim(),gstin:$('#in_cgstin').value.trim().toUpperCase(),state:$('#in_cstate').value.trim()};
+  if(!buyer.name) return msg('#m_in','Enter the customer name.','err');
+  if(!INV.lines.length) return msg('#m_in','Add at least one item.','err');
+  const c=invCalc(),date=$('#in_date').value&&$('#in_date').value<=todayStr()?$('#in_date').value:todayStr();
+  for(const l of c.L){
+    if(!(l.q>0)) return msg('#m_in',`Enter a ${l.w?'length':'quantity'} or pick serial numbers for ${l.name}.`,'err');
+    const it=items.find(i=>i.id===l.item);if(!it) return msg('#m_in',`${l.name} is no longer in the stock list.`,'err');
+    const have=serOf(it),miss=l.serials.filter(s=>!have.includes(s)),loose=l.w?(it.qty||0):(it.qty||0)-have.length,lq=l.w?l.q:Math.max(0,Math.floor(+l.loose||0));
+    if(miss.length) return msg('#m_in',`Not in stock any more for ${l.name}: ${listOf(miss)}.`,'err');
+    if(lq>loose+1e-9) return msg('#m_in',`Only ${fmtQ(Math.max(0,loose),l.w)} of ${l.name} ${have.length&&!l.w?'without a serial number ':''}in stock.`,'err');
+  }
+  const at=Date.now(),s=seller(),sellerSnap={};SE_F.forEach(k=>sellerSnap[k]=s[k]||'');
+  const lines=c.L.map(l=>({item:l.item,name:l.name,sku:l.sku,hsn:String(l.hsn||'').trim(),unit:l.w?'m':'Nos',qty:l.q,serials:l.serials,rate:l.rate,value:l.taxable,gst:l.g,taxable:l.net,tax:l.tax,amount:l.amount}));
+  const base={id:uid(),date,at,by:myId,byName:myName,seller:sellerSnap,buyer,taxType:c.tt,lines,subtotal:c.sub,discount:c.disc,cgst:c.cgst,sgst:c.sgst,igst:c.igst,roundOff:c.roundOff,total:c.total,notes:$('#in_notes').value.trim()};
+  const move=(l,no,i)=>({id:uid()+i,item:l.item,name:l.name,sku:l.sku,type:'out',qty:l.qty,unit:l.unit==='m'?'m':'',serials:l.serials,note:`Invoice ${no} · ${buyer.name}`,inv:no,by:myId||'',at});
+  $('#in_go').disabled=true;msg('#m_in','Generating…');
+  try{
+    let doc;
+    if(db){
+      const F=firebase.firestore.FieldValue;
+      await db.runTransaction(async t=>{
+        const cRef=db.collection('counters').doc('invoice'),cs=await t.get(cRef),refs=lines.map(l=>db.collection('items').doc(l.item)),snaps=[];
+        for(const r of refs)snaps.push(await t.get(r));
+        snaps.forEach((sn,i)=>{const l=lines[i];if(!sn.exists)throw new Error(`${l.name} is no longer in the stock list.`);const d=sn.data(),have=d.serials||[],miss=l.serials.filter(x=>!have.includes(x)),free=l.unit==='m'?(d.qty||0):(d.qty||0)-have.length,lq=l.qty-l.serials.length;if(miss.length)throw new Error(`Not in stock any more for ${l.name}: ${listOf(miss)}.`);if(lq>free+1e-9)throw new Error(`Only ${fmtQ(Math.max(0,free),l.unit==='m')} of ${l.name} left in stock.`)});
+        const seq=Math.max((cs.exists&&cs.data().next)||1,nextSeq()),no=invNo(seq);
+        doc={...base,no,seq};
+        t.set(cRef,{id:'invoice',next:seq+1});
+        t.set(db.collection('invoices').doc(doc.id),doc);
+        lines.forEach((l,i)=>{const upd={qty:F.increment(-l.qty),price:l.rate};if(l.serials.length)upd.serials=F.arrayRemove(...l.serials);if(l.hsn)upd.hsn=l.hsn;t.update(refs[i],upd);const m=move(l,no,i);t.set(db.collection('moves').doc(m.id),m)});
+      });
+    }else{
+      const seq=nextSeq(),no=invNo(seq);doc={...base,no,seq};
+      await put('invoices',doc);
+      for(const [i,l] of lines.entries()){const it=items.find(x=>x.id===l.item);await adjust(it,'out',l.qty,l.serials,`Invoice ${no} · ${buyer.name}`,{inv:no});const cur=items.find(x=>x.id===l.item);await put('items',{...cur,price:l.rate,...(l.hsn?{hsn:l.hsn}:{})})}
+    }
+    closeInv();msg('#m_in','');openIv(doc);msg('#m_iv',`Invoice ${doc.no} saved. ${plural(lines.length,'item')} taken out of stock under your name.`,'good');
+  }catch(e){msg('#m_in',e&&/permission[-_]denied/.test(e.code||'')?'The database rules don’t allow invoices yet. Ask the admin to publish the updated Firestore rules.':(e&&e.message)||String(e),'err')}
+  finally{$('#in_go').disabled=false}
+};
+function invHtml(d){
+  const s=d.seller||{},b=d.buyer||{},gst=d.taxType!=='none';
+  const line=v=>v?`<div>${esc(v)}</div>`:'';
+  return `<div class="invdoc">
+    <div class="ih"><div><div class="iname">${esc(s.name)||'Your business name'}</div>${s.addr?`<div class="pre">${esc(s.addr)}</div>`:''}${s.gstin?`<div>GSTIN: <b>${esc(s.gstin)}</b></div>`:''}${s.state?`<div>State: ${esc(s.state)}</div>`:''}${s.phone||s.email?`<div>${esc([s.phone,s.email].filter(Boolean).join(' · '))}</div>`:''}</div>
+      <div class="ititle"><div class="t">${gst?'TAX INVOICE':'INVOICE'}</div><div>Invoice no. <b>${esc(d.no)}</b></div><div>Date: <b>${esc(d.date)}</b></div></div></div>
+    <div class="iparties"><div><div class="ilab">BILL TO</div><div><b>${esc(b.name)}</b></div>${line(b.company)}${b.address?`<div class="pre">${esc(b.address)}</div>`:''}${line([b.phone,b.email].filter(Boolean).join(' · '))}${b.gstin?`<div>GSTIN: <b>${esc(b.gstin)}</b></div>`:''}</div>
+      <div><div class="ilab">PLACE OF SUPPLY</div><div>${esc(b.state||s.state)||'–'}</div>${gst?`<div class="ilab" style="margin-top:8px">GST</div><div>${d.taxType==='inter'?'IGST':'CGST + SGST'}</div>`:''}</div></div>
+    <table><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th class="n">Qty</th><th class="n">Rate</th>${gst?'<th class="n">GST</th>':''}<th class="n">Amount</th></tr></thead><tbody>
+    ${(d.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td><b>${esc(l.name)}</b>${l.sku?`<div class="sm2">Model: ${esc(l.sku)}</div>`:''}${l.serials&&l.serials.length?`<div class="sm2">Serial no.: ${esc(l.serials.join(', '))}</div>`:''}</td><td>${esc(l.hsn)||'–'}</td><td class="n">${num.format(l.qty)} ${l.unit==='m'?'m':'Nos'}</td><td class="n">${inr2(l.rate)}</td>${gst?`<td class="n">${l.gst}%</td>`:''}<td class="n">${inr2(l.value!=null?l.value:r2(l.qty*l.rate))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="itot"><table><tbody>${totRows({tt:d.taxType,sub:d.subtotal,disc:d.discount,cgst:d.cgst,sgst:d.sgst,igst:d.igst,roundOff:d.roundOff}).map(([k,v])=>`<tr><td>${k}</td><td class="n">${inr2(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${inr2(d.total)}</b></td></tr></tbody></table></div>
+    <div class="iwords">${esc(inWords(d.total))}</div>
+    ${d.notes?`<div style="margin-top:10px"><div class="ilab">NOTES</div><div class="pre">${esc(d.notes)}</div></div>`:''}
+    <div class="ifoot"><div>${s.bank?`<div class="ilab">BANK DETAILS</div>${esc(s.bank)}`:''}</div><div>${s.terms?`<div class="ilab">TERMS AND CONDITIONS</div>${esc(s.terms)}`:''}</div></div>
+    <div class="isign"><div class="sm2">Prepared by ${esc(d.byName||nameOf(d.by))} on ${esc(when(d.at))}</div><div style="text-align:center">For ${esc(s.name)||'the seller'}<br><br><br>Authorised signatory</div></div>
+  </div>`;
+}
+const inr2v=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}),inr2=v=>inr2v.format(+v||0);
+let ivDoc=null;
+function openIv(d){ivDoc=d;$('#iv_t').textContent=`Invoice ${d.no}`;msg('#m_iv','');$('#iv_b').innerHTML=invHtml(d);$('#ivOv').hidden=false;$('#iv_x').focus()}
+function closeIv(){$('#ivOv').hidden=true;ivDoc=null}
+$('#iv_x').onclick=closeIv;$('#ivOv').onclick=e=>{if(e.target.id==='ivOv')closeIv()};
+$('#iv_print').onclick=()=>{if(!ivDoc)return;$('#printRoot').innerHTML=invHtml(ivDoc);document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(e){done()}setTimeout(done,60000)};
+function invListView(){
+  const q=norm($('#inv_q').value),r=invoices.filter(d=>!q||norm([d.no,d.buyer&&d.buyer.name,d.buyer&&d.buyer.company,(d.lines||[]).map(l=>l.name+' '+l.sku+' '+(l.serials||[]).join(' ')).join(' ')].join(' ')).includes(q)).sort((a,b)=>(b.seq||0)-(a.seq||0)||b.at-a.at);
+  $('#invList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Invoice no.</th><th>Date</th><th>Customer</th><th class="n">Items</th><th class="n">Total</th><th>Made by</th><th></th></tr></thead><tbody>${r.slice(0,200).map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(d.date)}</td><td class="full">${esc(d.buyer&&d.buyer.name)}${d.buyer&&d.buyer.company?` <span class="sm">${esc(d.buyer.company)}</span>`:''}</td><td class="n">${num.format((d.lines||[]).length)}</td><td class="n">${inr.format(d.total||0)}</td><td>${esc(nameOf(d.by))}</td><td><button class="b lnk" type="button" data-iv="${esc(d.id)}">View</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${invoices.length?'No invoices match.':'No invoices yet. Tap Make invoice to bill a customer; the items go out of stock automatically.'}</p>`;
+  stackify($('#invList'));
+  $('#invList').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const d=invoices.find(x=>x.id===b.dataset.iv);if(d)openIv(d)});
+}
+$('#inv_q').addEventListener('input',invListView);
 
 /* ---------- accounts: 1 admin + 4 users ---------- */
 /* SHA-256 in plain JS, used only by demo mode's sign-in. */
@@ -982,7 +1285,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();dupView();logView();dash();attView();boardView()};
+const render=()=>{tableStock();dupView();logView();dash();attView();boardView();invListView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
@@ -1001,24 +1304,26 @@ function startData(){
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
   watch('accounts',a=>{acctDocs=a;if(myId){applyUser();teamView();draw()}});
+  watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
+  watch('invoices',a=>{invoices=a;draw()});
 }
 function enter(u){
   const a=acct(u);isAdmin=a.role==='admin';myId=a.id;applyUser();
   $('#tabTeam .tl').textContent=isAdmin?'Accounts':'Account';
-  $('#tabAtt .tl').textContent=isAdmin?'Attendance':'My attendance';
+  $('#tabAtt .tl').textContent='Attendance';
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
   $('#ad_date').value=todayStr();
-  startData();selectTab('dash');render();teamView();addSync();
+  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;sellerView();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();
+  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
   document.body.classList.remove('authed');
-  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#mv_pf','#q','#n_name','#n_sku'].forEach(s=>$(s).value='');['#mv_type','#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#ad_date').value='';
+  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#q','#n_name','#n_sku','#inv_q'].forEach(s=>$(s).value='');['#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#ad_date').value='';
   ['#pw_cur','#pw_new','#pw_new2','#l_pass','#mv_ser','#n_ser'].forEach(s=>$(s).value='');
   msg('#m_login',note||'',note?'err':'');
 }
