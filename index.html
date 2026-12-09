@@ -23,6 +23,8 @@ header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-cont
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .mark{width:40px;height:40px;flex:none;display:block}
 h1{margin:0;font-size:17px;font-weight:800;line-height:1.2}
+h1.brandline{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-0.2px}
+.lm{width:30px;height:30px;flex:none;display:block}
 .sub{color:var(--acc);font-weight:700;font-size:13px}
 h2{margin:0 0 10px;font-size:15px;font-weight:800}
 nav{display:flex;gap:4px}
@@ -138,7 +140,7 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 <body>
 <header>
   <div class="brand">
-    <div><h1> AMG Securities </h1><div class="sub">Stock and staff check-ins</div></div>
+    <div><h1 class="brandline"><img class="lm" src="logo-mark.png" alt="" width="30" height="30">Securities</h1><div class="sub">Stock and staff check-ins</div></div>
   </div>
   <nav role="tablist" hidden>
     <button role="tab" data-t="dash" aria-selected="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span class="tl">Analytics</span></button>
