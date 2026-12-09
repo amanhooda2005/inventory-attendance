@@ -1,30 +1,70 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function me() { return request.auth.token.email.split('@')[0]; }
-    // admin, admin2, admin3, ... are all admins
-    function isAdmin() { return signedIn() && me().matches('admin[0-9]*'); }
 
-    // Stock: everyone signed in can view, add, record movements and remove items.
-    match /items/{id} { allow read, write: if signedIn(); }
+    // ===== EDIT THESE TWO LISTS =====
+    // Copy each email exactly as it appears in Firebase console > Authentication > Users.
+    // Only list logins that already exist there. Anyone could sign up with an email that
+    // is listed but not yet created, so remove a line rather than keep a login you have not made.
+    function adminEmails() {
+      return ['admin@example.com', 'admin1@example.com'];
+    }
+    function staffEmails() {
+      return ['user1@example.com', 'user2@example.com', 'user3@example.com', 'user4@example.com'];
+    }
+    // ================================
+
+    function signedIn() { return request.auth != null; }
+    function email() { return request.auth.token.email; }
+    function me() { return email().split('@')[0]; }
+    function isAdmin() { return signedIn() && email() in adminEmails(); }
+    function isStaff() { return signedIn() && (email() in staffEmails() || email() in adminEmails()); }
+    // Customers: a login an admin created from the staff app, and not switched off.
+    function custDoc() { return /databases/$(database)/documents/customers/$(request.auth.uid); }
+    function isCustomer() { return signedIn() && exists(custDoc()) && get(custDoc()).data.active == true; }
+
+    // Stock: all staff can view, add, record movements and remove items.
+    match /items/{id} { allow read, write: if isStaff(); }
     match /moves/{id} {
-      allow read, create: if signedIn();
+      allow read, create: if isStaff();
       allow update, delete: if isAdmin();
     }
-    // Attendance: staff see and write only their own records; the admin sees all.
+    // Attendance: staff see and write only their own records; admins see all.
     match /attendance/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
-      allow create: if signedIn() && request.resource.data.uid == me();
-      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow read: if isAdmin() || (isStaff() && resource.data.uid == me());
+      allow create: if isStaff() && request.resource.data.uid == me();
+      allow update: if isStaff() && resource.data.uid == me() && request.resource.data.uid == me();
       allow delete: if isAdmin();
     }
-    // Site location and staff names: everyone reads, only the admin changes them.
-    match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /accounts/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
-    // Invoices: everyone signed in can make and view them; only the admin can change or delete one.
-    match /invoices/{id} { allow read, create: if signedIn(); allow update, delete: if isAdmin(); }
-    // Running invoice number.
-    match /counters/{id} { allow read, write: if signedIn(); }
+    // Seller details and staff names: all staff read, only admins change them.
+    match /settings/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /accounts/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
+    // Invoices: all staff can make and view them; only admins can change or delete one.
+    match /invoices/{id} { allow read, create: if isStaff(); allow update, delete: if isAdmin(); }
+    // Running invoice and customer numbers.
+    match /counters/{id} { allow read, write: if isStaff(); }
+
+    // Customer logins: admins make and switch them; a customer can read only their own.
+    match /customers/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+    // The admins a customer can send a request to (written by the staff app when an admin signs in).
+    match /directory/{id} {
+      allow read: if isStaff() || isCustomer();
+      allow write: if isAdmin();
+    }
+    // Customer requests: only the customer who sent it and the admin it was sent to can see it.
+    match /requests/{id} {
+      allow create: if isCustomer()
+        && request.resource.data.cust == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.admin in get(/databases/$(database)/documents/directory/admins).data.ids;
+      allow read: if (isCustomer() && resource.data.cust == request.auth.uid)
+        || (isAdmin() && resource.data.admin == me());
+      allow update: if isAdmin() && resource.data.admin == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'invoiceNo', 'updatedAt', 'updatedBy']);
+      allow delete: if false;
+    }
   }
 }

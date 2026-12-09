@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Product catalogue</title>
+<meta name="description" content="Browse our products and send a requirement.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1e1d">
+<meta name="robots" content="noindex">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('amg_theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f5f3;--card:#fff;--ink:#1f1f1f;--mut:#6b6762;--line:#e3dfda;--acc:#e4581a;--onacc:#fff;--accb:#fdeadd;--warn:#b26b00;--bad:#c0392b;--ok:#2a7d4f}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141413;--card:#1f1e1d;--ink:#f2efeb;--mut:#a39d95;--line:#34312e;--acc:#ff8a4c;--onacc:#1b1209;--accb:#3b2415;--warn:#e0a03a;--bad:#ef7a6c;--ok:#5cc38a}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:3px solid var(--acc)}
+h1{margin:0;font-size:18px;font-weight:800}
+h2{margin:0 0 10px;font-size:15px;font-weight:800}
+.hdr-r{display:flex;align-items:center;gap:10px;min-width:0}
+.who{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none}
+.iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1100px;margin:0 auto;padding:20px 20px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;min-height:44px;width:100%}
+textarea{resize:vertical}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--acc);flex:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row>label{flex:1 1 160px}
+button.b{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:var(--onacc);cursor:pointer;min-height:44px}
+button.b:disabled{opacity:.6;cursor:wait}
+button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+.msg{margin:10px 0 0;font-weight:600}.msg:empty{display:none}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+.note{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);padding:10px 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accb);color:var(--acc);white-space:nowrap}
+.tag.ok{background:none;border:1px solid var(--ok);color:var(--ok)}.tag.warn{background:none;border:1px solid var(--warn);color:var(--warn)}.tag.bad{background:none;border:1px solid var(--bad);color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:14px}
+.segb{border:0;background:none;color:var(--mut);font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;min-height:40px;cursor:pointer}
+.segb[aria-selected="true"]{background:var(--accb);color:var(--acc)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:38px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.prod.in{border-color:var(--acc)}
+.pn{font-weight:800;font-size:15px;line-height:1.3}
+.pm{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.qty{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.qty button{width:42px;height:42px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+.qty input{width:58px;min-height:42px;border:0;border-radius:0;text-align:center;padding:4px;background:var(--card)}
+.pact{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:6px}
+.pact .b{flex:1 1 auto}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(0,0,0,.12);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cartbar b{font-size:15px}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:16px;padding:18px 18px 0}
+.sheetbar{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:14px;border-top:1px solid var(--line)}
+.cl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .t{flex:1 1 auto;min-width:0}
+.rm{border:0;background:none;color:var(--bad);font:inherit;font-weight:700;cursor:pointer;min-height:40px;padding:0 6px}
+.adm{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;flex-direction:row;font-size:15px;color:var(--ink)}
+.adm:has(input:checked){border-color:var(--acc);background:var(--accb)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+#login{max-width:420px;margin:48px auto;padding:0 20px}
+#login .card{padding:24px}
+#login label{margin-top:14px}
+#login .b{width:100%;margin-top:18px;padding:12px}
+@media (max-width:720px){
+  header{padding:10px 14px;flex-wrap:nowrap}h1{font-size:16px;flex:1 1 auto;min-width:0}
+  .who{display:none!important}
+  .cl{flex-wrap:wrap;gap:8px 12px}.cl .t{flex:1 1 100%}.cl .rm{margin-left:auto}
+  .iconbtn .tl2{display:none}.iconbtn{padding:6px 10px}
+  main{padding:12px 12px 110px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .ov{align-items:flex-end;padding:0}
+  .sheet{border-radius:16px 16px 0 0;max-height:92vh;padding:16px 14px 0}
+  #login{margin:24px auto;padding:0 14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header>
+  <h1>Product catalogue</h1>
+  <div class="hdr-r">
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light theme"></button>
+    <span class="who" id="whoName" hidden></span>
+    <button class="b alt" id="logout" type="button" hidden style="min-height:38px;padding:4px 12px;font-size:13px">Sign out</button>
+  </div>
+</header>
+
+<section id="login">
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="note" style="margin:0">Use the username and password we shared with you.</p>
+    <form autocomplete="on" onsubmit="return false">
+      <label>Username<input id="l_user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label>Password<input id="l_pass" name="password" type="password" autocomplete="current-password"></label>
+      <button class="b" id="l_btn" type="button">Sign in</button>
+    </form>
+    <p class="msg" id="m_login"></p>
+  </div>
+</section>
+
+<main hidden>
+  <div class="seg" role="tablist" aria-label="View"><button class="segb" type="button" role="tab" data-v="cat" aria-selected="true">Products</button><button class="segb" type="button" role="tab" data-v="req" aria-selected="false">My requests <span id="reqN"></span></button></div>
+  <p class="msg" id="m_main" style="margin:0 0 12px"></p>
+
+  <section id="v_cat">
+    <div class="row" style="margin-bottom:10px"><label style="flex:1 1 260px">Search by name or model no.<input id="q" type="search" placeholder="e.g. dome, NVR, AMG-EHR"></label></div>
+    <div class="cats" id="cats" role="toolbar" aria-label="Categories"></div>
+    <p class="note" id="count" style="margin:0 0 10px"></p>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="v_req" hidden>
+    <div id="reqs"></div>
+  </section>
+</main>
+
+<div class="cartbar" id="cartbar" hidden>
+  <div><b id="cartTxt"></b><div class="note" style="margin:0">Review, choose who to send it to, then send.</div></div>
+  <button class="b" id="cartOpen" type="button">Review and send</button>
+</div>
+
+<div class="ov" id="cartOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="c_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="c_t" style="margin:0;flex:1 1 auto">Your requirement</h2><button class="b alt" id="c_x" type="button">Close</button></div>
+  <div id="c_lines"></div>
+  <h2 style="margin-top:18px">Send to</h2>
+  <div id="c_admins" style="display:grid;gap:8px"></div>
+  <div class="row" style="margin-top:14px">
+    <label class="full" style="flex-basis:100%">Delivery address<textarea id="c_addr" rows="2"></textarea></label>
+    <label style="flex-basis:100%">Note (optional)<textarea id="c_note" rows="2" placeholder="When you need it, site details, anything else"></textarea></label>
+  </div>
+  <p class="msg" id="m_cart"></p>
+  <div class="sheetbar"><button class="b" id="c_send" type="button">Send request</button><button class="b alt" id="c_more" type="button">Add more products</button></div>
+</div></div>
+
+<script src="catalog.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').trim().toLowerCase();
+const num=new Intl.NumberFormat('en-IN');
+const plural=(n,w)=>`${num.format(n)} ${w}${n===1?'':'s'}`;
+const when=ms=>ms?new Date(ms).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* Firebase: the same project as the staff app. */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyDfJGpQjixjhJ0Ap4A42npyBUFFpAHIbC0",
+  authDomain:"inventory-attendance-2fc0a.firebaseapp.com",
+  projectId:"inventory-attendance-2fc0a",
+  storageBucket:"inventory-attendance-2fc0a.firebasestorage.app",
+  messagingSenderId:"444699772133",
+  appId:"1:444699772133:web:e203899ae06a03e8c5400c"
+};
+const EMAIL_DOMAIN='example.com';
+const FB='https://www.gstatic.com/firebasejs/10.14.1/';
+
+/* ---------- theme ---------- */
+const ICON_SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',ICON_MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('amg_theme',t)}catch(e){}const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#1f1e1d':'#ffffff';const b=$('#themeBtn');b.innerHTML=(t==='dark'?ICON_SUN:ICON_MOON)+`<span class="tl2">${t==='dark'?'Light':'Dark'}</span>`;b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme')}
+$('#themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
+
+/* ---------- products ---------- */
+const PRODUCTS=(window.PORTFOLIO||[]).flatMap(([cat,rows])=>rows.map(r=>{const i=r.indexOf('|');return{sku:r.slice(0,i),name:r.slice(i+1),cat}}));
+const CATS=[...new Set(PRODUCTS.map(p=>p.cat))];
+const isWireP=p=>p&&p.cat==='Wire';
+let cat='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[];
+const cartKey=()=>'cust_cart_'+(me?me.uid:'');
+const saveCart=()=>{try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}};
+const loadCart=()=>{try{cart=JSON.parse(localStorage.getItem(cartKey()))||{}}catch(e){cart={}}Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k)||!(cart[k]>0))delete cart[k]})};
+const fmtQ=(q,p)=>isWireP(p)?`${num.format(q)} m`:num.format(q);
+function catsView(){
+  $('#cats').innerHTML=[['','All products'],...CATS.map(c=>[c,c])].map(([v,l])=>`<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)}</button>`).join('');
+  $('#cats').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;catsView();listView()});
+}
+function listView(){
+  const q=norm($('#q').value),r=PRODUCTS.filter(p=>(!cat||p.cat===cat)&&(!q||norm(p.name+' '+p.sku).includes(q)));
+  $('#count').textContent=`${plural(r.length,'product')}${cat?' in '+cat:''}${q?' matching your search':''}.`;
+  $('#list').innerHTML=r.length?r.map(p=>{const inCart=cart[p.sku]||0;return `<div class="prod${inCart?' in':''}">
+    <div class="pn">${esc(p.name)}</div><div class="pm">${esc(p.sku)}</div><div><span class="tag">${esc(p.cat)}</span>${inCart?` <span class="tag ok">In cart: ${fmtQ(inCart,p)}</span>`:''}</div>
+    <div class="pact"><div class="qty"><button type="button" data-dec="${esc(p.sku)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${inCart||1}" data-q="${esc(p.sku)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-inc="${esc(p.sku)}" aria-label="More">+</button></div><button class="b${inCart?' alt':''}" type="button" data-add="${esc(p.sku)}">${inCart?'Update':'Add'}</button></div>
+  </div>`}).join(''):'<p class="empty">No products match. Try another word or category.</p>';
+}
+$('#list').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset,k=d.dec||d.inc||d.add;if(!k)return;
+  const inp=[...document.querySelectorAll('#list [data-q]')].find(x=>x.dataset.q===k);
+  if(d.dec||d.inc){inp.value=Math.max(1,(Math.floor(+inp.value)||1)+(d.inc?1:-1));return}
+  const q=Math.floor(+inp.value);if(!(q>0))return msg('#m_main','Enter a quantity of 1 or more.','err');
+  cart[k]=q;saveCart();msg('#m_main','');listView();cartBar();
+});
+$('#q').addEventListener('input',listView);
+function cartBar(){
+  const ks=Object.keys(cart),units=ks.reduce((a,k)=>a+cart[k],0);
+  $('#cartbar').hidden=!ks.length||$('#v_cat').hidden;
+  $('#cartTxt').textContent=`${plural(ks.length,'product')} · ${num.format(units)} in total`;
+}
+
+/* ---------- cart and sending ---------- */
+function openCart(){
+  if(!Object.keys(cart).length)return;
+  cartLines();adminsView();
+  if(!$('#c_addr').value&&profile)$('#c_addr').value=profile.address||'';
+  msg('#m_cart','');$('#cartOv').hidden=false;
+}
+const closeCart=()=>{$('#cartOv').hidden=true};
+$('#cartOpen').onclick=openCart;$('#c_x').onclick=$('#c_more').onclick=closeCart;$('#cartOv').onclick=e=>{if(e.target.id==='cartOv')closeCart()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cartOv').hidden)closeCart()});
+function cartLines(){
+  const ks=Object.keys(cart);
+  $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||{name:k,sku:k};return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">Your cart is empty.</p>';
+}
+$('#c_lines').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.cr){delete cart[d.cr];saveCart();cartLines();listView();cartBar();if(!Object.keys(cart).length)closeCart();return}
+  const k=d.cd||d.ci;if(!k)return;cart[k]=Math.max(1,(cart[k]||1)+(d.ci?1:-1));saveCart();cartLines();listView();cartBar();
+});
+$('#c_admins').addEventListener('change',()=>msg('#m_cart',''));
+$('#c_lines').addEventListener('change',e=>{const k=e.target.dataset.cq;if(!k)return;const q=Math.floor(+e.target.value);cart[k]=q>0?q:1;saveCart();cartLines();listView();cartBar()});
+function adminsView(){
+  const cur=(document.querySelector('input[name="adm"]:checked')||{}).value;
+  $('#c_admins').innerHTML=admins.length?admins.map((a,i)=>`<label class="adm"><input type="radio" name="adm" value="${esc(a.id)}"${(cur?cur===a.id:admins.length===1)?' checked':''}> ${esc(a.name)}</label>`).join(''):'<p class="note">No one is available to receive requests yet. Please try again later.</p>';
+}
+$('#c_send').onclick=async()=>{
+  const ks=Object.keys(cart);if(!ks.length)return msg('#m_cart','Your cart is empty.','err');
+  const a=(document.querySelector('input[name="adm"]:checked')||{}).value,adm=admins.find(x=>x.id===a);
+  if(!adm)return msg('#m_cart','Choose who to send your request to.','err');
+  const lines=ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||{name:k,sku:k,cat:''};return{sku:p.sku,name:p.name,cat:p.cat,qty:cart[k]}});
+  const doc={id:uid(),cust:me.uid,custUser:profile.username||'',custName:profile.name||'',company:profile.company||'',phone:profile.phone||'',admin:adm.id,adminName:adm.name,lines,address:$('#c_addr').value.trim(),note:$('#c_note').value.trim(),status:'new',at:Date.now()};
+  $('#c_send').disabled=true;msg('#m_cart','Sending…');
+  try{
+    await db.collection('requests').doc(doc.id).set(doc);
+    cart={};saveCart();$('#c_note').value='';closeCart();listView();cartBar();view('req');
+    msg('#m_main',`Request sent to ${adm.name}. They will contact you soon.`,'good');
+  }catch(e){msg('#m_cart',/permission[-_]denied/.test(e&&e.code||'')?'Your request could not be sent. Please contact us.':'Could not send: '+((e&&e.message)||e),'err')}
+  finally{$('#c_send').disabled=false}
+};
+
+/* ---------- my requests ---------- */
+const ST={new:['Sent','warn'],seen:['Seen',''],invoiced:['Invoiced','ok'],closed:['Closed','']};
+function reqsView(){
+  const r=myReqs.slice().sort((a,b)=>b.at-a.at);
+  $('#reqN').textContent=r.length?`(${r.length})`:'';
+  $('#reqs').innerHTML=r.length?r.map(q=>{const st=ST[q.status]||[q.status,''],n=(q.lines||[]).reduce((s,l)=>s+(+l.qty||0),0);return `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 200px">${when(q.at)}</b><span class="tag ${st[1]}">${st[0]}</span></div>
+    <p class="note" style="margin:4px 0 8px">Sent to ${esc(q.adminName)} · ${plural((q.lines||[]).length,'product')}, ${num.format(n)} in total</p>
+    <table><thead><tr><th>Product</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table>
+    ${q.note?`<p class="note" style="margin:8px 0 0;white-space:pre-line">Note: ${esc(q.note)}</p>`:''}
+  </div>`}).join(''):'<p class="empty">You haven’t sent any requests yet.</p>';
+}
+function view(v){
+  document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  $('#v_cat').hidden=v!=='cat';$('#v_req').hidden=v!=='req';
+  $('#cartbar').hidden=v!=='cat'||!Object.keys(cart).length;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{msg('#m_main','');view(b.dataset.v)});
+
+/* ---------- sign in ---------- */
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
+const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
+function enter(){
+  $('#login').hidden=true;$('main').hidden=false;msg('#m_login','');$('#logout').hidden=false;$('#whoName').hidden=false;
+  $('#whoName').textContent=profile.name||profile.username;
+  loadCart();cat='';catsView();listView();view('cat');cartBar();
+  unsubs.push(db.collection('directory').doc('admins').onSnapshot(s=>{admins=s.exists?(s.data().list||[]):[];if(!$('#cartOv').hidden)adminsView()},()=>{admins=[]}));
+  unsubs.push(db.collection('requests').where('cust','==',me.uid).onSnapshot(s=>{myReqs=s.docs.map(d=>d.data());reqsView()},()=>{}));
+}
+function leave(note){
+  stop();me=null;profile=null;cart={};myReqs=[];admins=[];closeCart();
+  $('main').hidden=true;$('#cartbar').hidden=true;$('#logout').hidden=true;$('#whoName').hidden=true;$('#login').hidden=false;
+  $('#l_pass').value='';msg('#m_login',note||'',note?'err':'');
+}
+const authErr=e=>{const c=e&&e.code||'';return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.':/too-many-requests/.test(c)?'Too many wrong tries. Wait a few minutes, then try again.':/network/.test(c)?'No internet connection. Check it and try again.':/user-disabled/.test(c)?'This login is turned off. Please contact us.':'Could not sign in: '+((e&&e.message)||c)};
+async function doLogin(){
+  const u=$('#l_user').value.trim().toLowerCase(),p=$('#l_pass').value;
+  if(!u||!p)return msg('#m_login','Enter your username and password.','err');
+  if(!auth)return msg('#m_login','Still connecting. Try again in a moment.','err');
+  $('#l_btn').disabled=true;msg('#m_login','Signing in…');
+  try{await auth.signInWithEmailAndPassword(u.includes('@')?u:u+'@'+EMAIL_DOMAIN,p);$('#l_pass').value=''}
+  catch(e){$('#l_pass').value='';msg('#m_login',authErr(e),'err')}
+  finally{$('#l_btn').disabled=false}
+}
+$('#l_btn').onclick=doLogin;
+['#l_user','#l_pass'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}}));
+$('#logout').onclick=()=>{auth.signOut().catch(()=>{});leave()};
+(async()=>{
+  msg('#m_login','Connecting…');$('#l_btn').disabled=true;
+  try{
+    if(!window.firebase){await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js')}
+    firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  }catch(e){$('#l_btn').disabled=false;return msg('#m_login','Could not connect. Check your internet connection and reload the page.','err')}
+  let first=true;
+  auth.onAuthStateChanged(async user=>{
+    if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
+    if(!user){if(me)leave();return}
+    try{
+      const s=await db.collection('customers').doc(user.uid).get();
+      if(!s.exists){await auth.signOut();return leave('This login is not a customer login. Staff use the staff app.')}
+      const pr=s.data();
+      if(pr.active!==true){await auth.signOut();return leave('Your access has been switched off. Please contact us.')}
+      me=user;profile=pr;enter();
+    }catch(e){await auth.signOut().catch(()=>{});leave(/permission[-_]denied/.test(e&&e.code||'')?'This login is not a customer login. Staff use the staff app.':'Could not load your account. Please try again.')}
+  });
+})();
+</script>
+</body></html>

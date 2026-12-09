@@ -6,6 +6,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - Import stock lists from Excel (.xlsx, .xls), CSV, PDF (with selectable text), Word (.docx) or JSON. Columns are detected automatically and can be adjusted before importing.
 - Invoices: make a GST invoice for a customer from items in stock; generating it takes those items (and serial numbers) out of stock in one step, logged under the person who made it. Print or save as PDF.
 - Wire is a separate category counted in metres, kept out of unit counts.
+- Customer page (`customer.html`): customers sign in with a login an admin made for them, browse the product portfolio (name and model number), add quantities, and send the request to the admin they choose. Only that admin sees it, under **Invoices**, and can turn it into an invoice.
 - Staff check in and out from their phones; each check-in and check-out records where they were, with an address and a map link in the attendance log.
 
 - One admin and four user accounts.
@@ -18,7 +19,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 2. **Authentication** → Get started → Sign-in method → enable **Email/Password**. Under **Users**, add:
    `admin@example.com`, `user1@example.com`, `user2@example.com`, `user3@example.com`, `user4@example.com`, each with its password.
    People sign in to the app with just the part before `@` (for example `user1`).
-3. **Firestore Database** → Create database → production mode → region `asia-south1` (Mumbai). Open **Rules**, replace them with the contents of `firestore.rules`, and publish.
+3. **Firestore Database** → Create database → production mode → region `asia-south1` (Mumbai). Open **Rules**, replace them with the contents of `firestore.rules`, edit the two email lists at the top so they match the users under **Authentication → Users** exactly, and publish.
 4. **Project settings** → Your apps → add a **Web** app → copy the `firebaseConfig` object into `FIREBASE_CONFIG` near the top of the script in `index.html`.
 
 ## Accounts
@@ -26,6 +27,14 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - `admin` sees every tab, today's staff board with locations, the full attendance log, and edits staff names. The admin does not check in.
 - `user1` to `user4` see analytics and stock, check in and out, and see only their own attendance.
 - Anyone can change their own password under **Account**. To reset a forgotten one, delete that user in Firebase Authentication and add them again with the same email; their records are kept.
+
+## Customers
+
+- An admin adds a customer under **Account → Customers**. The app makes a login (`cust0001`, `cust0002`, …) with a random password, shown once, to copy or send on WhatsApp.
+- Customers sign in at `customer.html` on the same site. They can't open the staff app, and staff logins can't open the customer page.
+- Switching a customer off stops them signing in. If a customer forgets their password, switch that login off and make a new one.
+- The product list lives in `catalog.js`, shared by both pages.
+- The admins a customer can choose from are the ones who have signed in to the staff app at least once.
 
 ## Add to home screen
 

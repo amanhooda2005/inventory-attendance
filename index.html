@@ -104,6 +104,8 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 .segb[aria-selected="true"]{background:var(--accb);color:var(--acc)}
 .impbar{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:12px;border-top:1px solid var(--line)}
 tr.skip td{opacity:.55}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
+.creds{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.7}
 textarea.plain{font-family:inherit;font-size:16px}
 .line{background:var(--bg);padding:12px 14px;margin:10px 0}
 .invdoc{background:#fff;color:#111;font:13px/1.45 Manrope,system-ui,sans-serif;padding:28px;border-radius:6px;max-width:840px;margin:0 auto}
@@ -173,7 +175,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   <nav role="tablist" hidden>
     <button role="tab" data-t="dash" aria-selected="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span class="tl">Analytics</span></button>
     <button role="tab" data-t="stock" aria-selected="false" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></svg><span class="tl">Stock</span></button>
-    <button role="tab" data-t="inv" aria-selected="false" type="button" id="tabInv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Invoices</span></button>
+    <button role="tab" data-t="inv" aria-selected="false" type="button" id="tabInv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Invoices <span class="badge" id="invBadge" hidden></span></span></button>
     <button role="tab" data-t="att" aria-selected="false" type="button" id="tabAtt"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="tl">Attendance</span></button>
     <button role="tab" data-t="team" aria-selected="false" type="button" id="tabTeam"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg><span class="tl">Account</span></button>
   </nav>
@@ -270,6 +272,12 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 </section>
 
 <section id="inv" hidden>
+  <div class="card" id="reqCard" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Customer requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 190px">Show<select id="req_f"><option value="open">New and seen</option><option value="">All</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option></select></label></div>
+    <p class="note" style="margin-top:0">Requests that customers sent to you from the product page. Only you can see these.</p>
+    <div id="reqList"></div>
+    <p class="msg" id="m_req"></p>
+  </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 160px">Invoices</h2><button class="b" id="invNew" type="button">Make invoice</button></div>
     <p class="note" style="margin-top:0">Making an invoice takes the selected items out of stock automatically, recorded under your name.</p>
@@ -348,6 +356,27 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
         <button class="b" id="pw_save" type="button">Change password</button>
       </div>
       <p class="msg" id="m_pw"></p>
+    </div>
+    <div class="card" id="custCard" hidden style="grid-column:1/-1">
+      <h2>Customers</h2>
+      <p class="note" style="margin-top:0">Make a login for each customer. They sign in on the product page: <a class="loc" id="custLink" target="_blank" rel="noopener"></a></p>
+      <details id="custAdd"><summary style="cursor:pointer;font-weight:700;color:var(--acc);min-height:32px">Add a customer</summary>
+        <div class="row" style="margin-top:8px">
+          <label style="flex-basis:200px">Customer name *<input id="cu_name" autocomplete="off"></label>
+          <label style="flex-basis:200px">Company<input id="cu_comp" autocomplete="off"></label>
+          <label>Phone<input id="cu_phone" inputmode="tel" autocomplete="off"></label>
+          <label class="full-w">Address<textarea class="plain" id="cu_addr" rows="2"></textarea></label>
+          <button class="b" id="cu_go" type="button">Create login</button>
+        </div>
+      </details>
+      <p class="msg" id="m_cu"></p>
+      <div class="card line" id="cu_new" hidden>
+        <b>Login created. Share it with the customer now; the password is shown only this once.</b>
+        <div class="creds" id="cu_creds" style="margin:8px 0"></div>
+        <div class="row"><button class="b" id="cu_copy" type="button">Copy login details</button><a class="b alt" id="cu_wa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Send on WhatsApp</a><button class="b alt" id="cu_done" type="button">Done</button></div>
+      </div>
+      <div class="tw" id="custList" style="margin-top:12px"></div>
+      <p class="note">If a customer loses their password, switch that login off and create a new one.</p>
     </div>
     <div class="card" id="adminCard" hidden>
       <h2>Staff names</h2>
@@ -430,6 +459,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 
 <div id="printRoot"></div>
 
+<script src="catalog.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -779,14 +809,7 @@ $('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','Model no.','Categ
 $('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m'],...visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).map(a=>{const i=a.inLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.full||i.addr||'',i.lat??'',i.lng??'',i.acc??'']})]));
 
 /* ---------- product catalog (model no. | name) ---------- */
-const CATALOG=[
-['Camera',['AMG-UKVFBC-660IP|6MP motorized bullet camera, 60 m IR','AMG-UKFLBC-630IP|6MP fixed bullet camera, 30 m IR','AMG-UKVFDC-650IP|6MP motorized dome camera, 50 m IR','AMG-UKFLDC-630IP|6MP indoor fixed dome camera, 30 m IR','AMG-UKFLBC-600IP|6MP indoor fixed dome camera','AMG-UKSDC-680IP|6MP speed dome, 15x zoom, 80 m IR','AMG-UKSDC-6230IP|6MP speed dome, 36x zoom, 200 m IR','AMG-UKSDC-6345IP|6MP speed dome, 45x zoom, 500 m IR','AMG-UKHBC-6000IP|6MP box camera (lens not included)','AMG-UKEXBC-630IP|6MP explosion-proof bullet camera','AMG-UKFLBC-530IP|5MP fixed bullet camera','AMG-UKFLBC-830IP|8MP fixed bullet camera','AMG-UKVFBC-560IP|5MP motorized bullet camera','AMG-UKVFBC-850IP|8MP motorized bullet camera','AMG-UKFLDC-530IP|5MP indoor fixed dome camera','AMG-UKFLDC-830IP|8MP indoor fixed dome camera','AMG-UKVFDC-550IP|5MP motorized dome camera','AMG-UKVFDC-850IP|8MP motorized dome camera','AMG-UKFLPC-1210IP|12MP indoor fisheye camera','AMG-UKMLC-1630IP|16MP multi-sensor camera (4x4MP)','AMG-UKSDC-5233IP|5MP speed dome, 33x zoom, 200 m IR','AMG-UKDLC-830IP|8MP indoor dual-lens camera (2x4MP)','AMG-UKMLC-3230IP|32MP multi-sensor camera (4x8MP)','AMG-UKSDC-8237IP|8MP speed dome, 33x zoom, 300 m IR']],
-['NVR',['AMG-EHR-2061|6-channel NVR, 1 SATA','AMG-EHR-2091|9-channel NVR, 1 SATA','AMG-EHR-2161|16-channel NVR, 1 SATA','AMG-EHR-2162|16-channel NVR, 2 SATA','AMG-EHR-2322|32-channel NVR, 2 SATA','AMG-EHR-4324|32-channel NVR, 4 SATA, RAID','AMG-EHR-4328|32-channel NVR, 8 SATA, RAID','AMG-EHR-4648|64-channel NVR, 8 SATA, RAID']],
-['Server',['AMG-AVMX-2000-2B|AVMX VMS server 1U, 2 bay, 25 channels','AMG-AVMX-6000-8B|AVMX VMS server 2U, 8 bay, 128 channels','AMG-AVMX-6000-16B|AVMX VMS server 3U, 16 bay, 128 channels','AMG-AVMX-6000-24B|AVMX VMS server 4U, 24 bay, 128 channels','AMG-AVMX-7000-8B|AVMX VMS server 2U, 8 bay, 1024 channels','AMG-Storage|24-bay storage expansion for AVMX','AMG-EHR-6000-8B|Open VMS server, 8 bay, single socket','AMG-EHR-6000-12B|Open VMS server, 12 bay, single socket','AMG-EHR-6000-16B|Open VMS server, 16 bay, single socket','AMG-EHR-8000-8B|Open VMS server, 8 bay, dual socket','AMG-EHR-8000-12B|Open VMS server, 12 bay, dual socket','AMG-EHR-8000-16B|Open VMS server, 16 bay, dual socket','G-ST 8000+ G3|Geutebruck VMS server, up to 16 disks (SKU 0.60801)','G-ST 8000+G3/2U|Geutebruck VMS server 2U, up to 8 disks (SKU 0.60803)','G-ST 6000+ G3|Geutebruck VMS server, rack, up to 8 disks (SKU 0.60620)','G-ST 3000+ G3|Geutebruck VMS server / client station (SKU 0.60320)','G-Storage JBOD 16 Bay|Geutebruck storage expansion (SKU 5.34753)']],
-['Client station',['AMG-AI-BOX -I3/I5/I7|Compact client viewing station, i3/i5/i7','AMG-AI-BOX Extreme-I7/I9|Client viewing station, i7/i9, external GPU','AMG-UKCVS-I5/I7/I9|Client viewing station, i5/i7/i9, 4 display ports']],
-['Software / licence',['G-Core Software|Geutebruck G-Core VMS (SKU 3.06750)','G-Core Software (Smart Licensing)|G-Core smart licence (SKU 3.06780)','G-Core S (Softdongle)|G-Core softdongle (SKU 3.07710)','G-Core/CamConnect|Camera connection licence, per camera (SKU 8.34022)','G-SIM Software|Geutebruck G-SIM (SKU 3.06135)','G-SIM Software (Smart Licensing)|G-SIM smart licence (SKU 3.06145)','G-SIM S (Softdongle)|G-SIM softdongle (SKU 3.07135)','G-Tect/VMD|Video motion detection, per channel','G-Tect/VMX|Video analysis, per channel','G-Tect/ANPR|Number plate recognition, per lane','G-Tect/LPR|Licence plate recognition','G-Tect/AI-Connect|AI video content analysis, per channel','G-Tect/ProtectiveEquipment|PPE detection (vests, helmets)','G-Tect/FaceMask|Face mask detection, per channel','VCApro Server 1|VCA analytics licence, 1 channel','VCApro Server 2|VCA analytics licence, 2 channels','VCApro Server 4|VCA analytics licence, 4 channels','VCApro Server 8|VCA analytics licence, 8 channels','VCApro Server 16|VCA analytics licence, 16 channels','G-Tect/Perimeter+|Perimeter analysis, 1 channel','G-Tect/Perimeter+ ALR|Perimeter+ advanced long range','G-Tect/Perimeter+ PTZ|Perimeter+ PTZ follow module','G-Health|System health monitoring','G-Health (Smart Licensing)|G-Health smart licence','G-Health S (Softdongle)|G-Health softdongle','People Counting Bundle|Occupancy counting hardware + software']],
-['Network switch',['AMG-ENPS0802G|8-port gigabit PoE switch, unmanaged','AMG-ENPS1602G|16-port gigabit PoE switch, unmanaged','AMG-ENPS2402G|24-port gigabit PoE switch, unmanaged','AMG-ENPSM0802G|8-port gigabit managed PoE switch','AMG-ENPSM1604G+|16-port managed PoE switch, 4x10G SFP+','AMG-ENPSM1644G|16-port gigabit managed PoE switch, 4 combo','AMG-ENPSM2404G+|24-port managed PoE switch, 4x10G SFP+','AMG-ENSM1604G+|16-port managed switch, 4x10G SFP+','AMG-ENSM2404G+|24-port managed switch, 4x10G SFP+','AMG-UK-POE-802SFP|L2 managed industrial PoE switch, 8 port + 2 SFP','AMG-UK-POE-1602SFP|L2 managed PoE switch, 16 port + 2 SFP, rack','AMG-UK-POE-2402SFP|L2 managed PoE switch, 24 port + 2 SFP, rack','AMG-UK-POE-2404SFP|L2 managed PoE switch, 24 port + 4 combo, rack','AMG-UK-POE-2604SFP|L3 managed PoE switch, 24 port + 4x10G SFP+','AMG-UK-FO-81604SFP+|L2 managed fibre switch, 8 RJ45 + 16 SFP + 4x10G','AMG-UK-FO-48402SFP++|L3 core switch, 48x2.5G + 4x10G SFP','AMG-UK-FO-2402SFP++|L3 core switch, 24x10G SFP+ + 2x100G','AMG-UK-IS-POEUM-0101SFP|Industrial unmanaged PoE switch, 1 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0201SFP|Industrial unmanaged PoE switch, 2 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0401SFP|Industrial unmanaged PoE switch, 4 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0402SFP|Industrial unmanaged PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0802SFP|Industrial unmanaged PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0604SFP|Industrial unmanaged PoE switch, 6 RJ45 + 4 SFP','AMG-UK-IS-POEUM-0804SFP|Industrial unmanaged PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POEUM-804SFP|Industrial unmanaged switch, 8x100M + 4 gigabit SFP','AMG-UK-IS-UM-0208SFP|Industrial unmanaged switch, 2 RJ45 + 8 SFP','AMG-UK-IS-POEUM-1602SFP|Industrial web-managed switch, 16x100M + 2 SFP','AMG-UK-IS-POEUM-2402SFP|Industrial unmanaged switch, 24 RJ45 + 2 SFP, rack','AMG-UK-IS-POE-240804SFP+|Industrial L3 managed switch, 24 SFP + 8 combo + 4x10G','AMG-UK-IS-POE-082404SFP+|Industrial L3 managed switch, 24 RJ45 + 8 combo + 4x10G','AMG-UK-IS-POE-0402SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POE-0802SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POE-0404SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP+|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP (+ variant)','AMG-UK-IS-POE-0812SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 12 SFP','AMG-UK-IS-POE-1202SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 2 SFP','AMG-UK-IS-POE-1204SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 4 SFP','AMG-UK-IS-POE-1604SFP|Industrial L2+ managed PoE switch, 16 RJ45 + 4 SFP','AMG-UK-IS-POE-2004SFP|Industrial L2+ managed PoE switch, 20 RJ45 + 4 SFP','AMG-UK-IS-POE-1212SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 12 SFP']]
-];
+const CATALOG=window.PORTFOLIO||[];
 const CAT_BY_SKU={};CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[skuKey(sku)]={cat,name}}));
 $('#sample').onclick=async()=>{
   const have=new Set(items.map(i=>skuKey(i.sku))),todo=[];
@@ -985,6 +1008,84 @@ $('#imp_go').onclick=async()=>{
   finally{$('#imp_go').disabled=false;$('#imp_clear').disabled=false}
 };
 
+/* ---------- customer requests: each admin sees only the requests sent to them ---------- */
+let requests=[],customers=[],dirSent='';
+const REQ_ST={new:['New','warn'],seen:['Seen',''],invoiced:['Invoiced','ok'],closed:['Closed','']};
+function publishAdmins(){
+  if(!db||!isAdmin)return;
+  // only admins who have signed in at least once; if two logins carry the same name, the first one (admin, admin1, admin2, ...) is used
+  const seen=new Set(),list=allAccounts().filter(a=>a.role==='admin'&&(a.id===myId||acctDocs.some(d=>d.id===a.id))).sort((x,y)=>(+x.id.slice(5)||0)-(+y.id.slice(5)||0)).filter(a=>{const k=norm(a.name);if(seen.has(k))return false;seen.add(k);return true}).map(a=>({id:a.id,name:a.name}));
+  const key=JSON.stringify(list);if(key===dirSent)return;dirSent=key;
+  put('directory',{id:'admins',ids:list.map(a=>a.id),list}).catch(()=>{dirSent=''});
+}
+async function setReq(r,o){const upd={...o,updatedAt:Date.now(),updatedBy:myId};if(db)return db.collection('requests').doc(r.id).update(upd);return put('requests',{...r,...upd})}
+function reqView(){
+  if(!isAdmin){$('#invBadge').hidden=true;return}
+  const mine=requests.filter(r=>r.admin===myId),nNew=mine.filter(r=>r.status==='new').length,f=$('#req_f').value;
+  $('#invBadge').textContent=nNew;$('#invBadge').hidden=!nNew;$('#reqCount').textContent=nNew+' new';$('#reqCount').hidden=!nNew;
+  const r=mine.filter(x=>f==='open'?(x.status==='new'||x.status==='seen'):(!f||x.status===f)).sort((a,b)=>b.at-a.at);
+  $('#reqList').innerHTML=r.length?r.map(q=>{const st=REQ_ST[q.status]||[q.status,''],n=(q.lines||[]).reduce((a,l)=>a+(+l.qty||0),0);return `<div class="card line">
+    <div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1 1 200px;min-width:0"><b>${esc(q.custName)}</b>${q.company?` <span class="sm">${esc(q.company)}</span>`:''}</div><span class="tag ${st[1]}">${st[0]}${q.invoiceNo?' · '+esc(q.invoiceNo):''}</span></div>
+    <div class="hint" style="margin-top:2px">${when(q.at)}${q.phone?' · '+esc(q.phone):''} · ${plural((q.lines||[]).length,'device')}, ${num.format(n)} in total · login ${esc(q.custUser)}</div>
+    <div class="tw" style="margin-top:8px"><table><thead><tr><th>Device</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td style="white-space:normal">${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table></div>
+    ${q.address?`<p class="note" style="margin:8px 0 0;white-space:pre-line"><b>Deliver to:</b> ${esc(q.address)}</p>`:''}${q.note?`<p class="note" style="margin:4px 0 0;white-space:pre-line"><b>Note:</b> ${esc(q.note)}</p>`:''}
+    <div class="row" style="margin-top:10px"><label style="flex:0 1 180px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label><button class="b" type="button" data-ri="${esc(q.id)}">Make invoice from this request</button></div>
+  </div>`}).join(''):`<p class="empty">${mine.length?'No requests with this status.':'No customer requests yet.'}</p>`;
+  $('#reqList').querySelectorAll('[data-rs]').forEach(sel=>sel.onchange=()=>{const q=requests.find(x=>x.id===sel.dataset.rs);if(q)setReq(q,{status:sel.value}).catch(e=>alertMsg(e))});
+  $('#reqList').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const q=requests.find(x=>x.id===b.dataset.ri);if(q)invFromReq(q)});
+}
+const alertMsg=e=>fail('#m_req',e);
+$('#req_f').onchange=reqView;
+function invFromReq(q){
+  openInv();INV.fromReq=q.id;
+  const c=customers.find(x=>x.id===q.cust)||{};
+  $('#in_cname').value=q.custName||c.name||'';$('#in_ccomp').value=q.company||c.company||'';$('#in_cphone').value=q.phone||c.phone||'';$('#in_caddr').value=q.address||c.address||'';
+  const missing=[];
+  (q.lines||[]).forEach(l=>{
+    const it=items.find(i=>skuKey(i.sku)&&skuKey(i.sku)===skuKey(l.sku));
+    if(!it||!(it.qty>0)){missing.push(`${l.name} (${l.sku})`);return}
+    const w=isWire(it),has=!w&&serOf(it).length>0,free=w?(it.qty||0):(it.qty||0)-serOf(it).length;
+    INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:[],loose:w?Math.min(+l.qty||0,it.qty||0):(has?Math.min(+l.qty||0,Math.max(0,free)):Math.min(+l.qty||0,it.qty||0)),rate:it.price||it.cost||0,gst:18,hsn:it.hsn||'',f:'',want:+l.qty||0});
+  });
+  invPickView();invLinesView();invTotView();
+  if(q.status==='new')setReq(q,{status:'seen'}).catch(()=>{});
+  msg('#m_in',missing.length?`Not in stock, so left out: ${missing.join(', ')}.`:'Filled in from the customer’s request. Pick serial numbers where needed and set prices.',missing.length?'err':'');
+}
+
+/* ---------- customer logins (admins) ---------- */
+const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(12);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]);return c.slice(0,4).join('')+'-'+c.slice(4,8).join('')+'-'+c.slice(8).join('')};
+const custPage=()=>new URL('customer.html',location.href).href;
+function custView(){
+  if(!isAdmin)return;
+  $('#custLink').href=custPage();$('#custLink').textContent=custPage().replace(/^https?:\/\//,'');
+  const r=customers.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Customer</th><th>Login</th><th>Company</th><th>Phone</th><th>Access</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td>${c.active?'<span class="tag ok">On</span>':'<span class="tag bad">Off</span>'}</td><td><button class="b ${c.active?'del':'lnk'}" type="button" data-ca="${esc(c.id)}">${c.active?'Switch off':'Switch on'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No customer logins yet.</p>';
+  stackify($('#custList'));
+  $('#custList').querySelectorAll('[data-ca]').forEach(b=>b.onclick=async()=>{const c=customers.find(x=>x.id===b.dataset.ca);if(!c)return;
+    if(c.active&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to switch off';return}
+    try{await put('customers',{...c,active:!c.active});msg('#m_cu',`${c.name} can ${c.active?'no longer':'now'} sign in.`,'good')}catch(e){fail('#m_cu',e)}});
+}
+$('#cu_go').onclick=async()=>{
+  const name=$('#cu_name').value.trim(),company=$('#cu_comp').value.trim(),phone=$('#cu_phone').value.trim(),address=$('#cu_addr').value.trim();
+  if(!name) return msg('#m_cu','Enter the customer name.','err');
+  if(!db) return msg('#m_cu','Customer logins need the shared database.','err');
+  $('#cu_go').disabled=true;msg('#m_cu','Creating the login…');
+  try{
+    const seq=await db.runTransaction(async t=>{const ref=db.collection('counters').doc('customers'),sn=await t.get(ref),n=(sn.exists&&sn.data().next)||1;t.set(ref,{id:'customers',next:n+1});return n});
+    const username='cust'+String(seq).padStart(4,'0'),pw=genPw();
+    const app2=firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker'),a2=app2.auth();
+    const cred=await a2.createUserWithEmailAndPassword(username+'@'+EMAIL_DOMAIN,pw);const cuid=cred.user.uid;await a2.signOut();
+    await put('customers',{id:cuid,username,name,company,phone,address,active:true,createdBy:myId,at:Date.now()});
+    const text=`Hello ${name},\nYou can now see our products and send us your requirement here:\n${custPage()}\nUsername: ${username}\nPassword: ${pw}`;
+    $('#cu_creds').innerHTML=`Username: <b>${esc(username)}</b><br>Password: <b>${esc(pw)}</b>`;
+    $('#cu_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#cu_copy').textContent='Copied'},()=>{$('#cu_copy').textContent='Could not copy'});$('#cu_copy').textContent='Copy login details';
+    const ph=phone.replace(/\D/g,''),to=ph.length===10?'91'+ph:ph;$('#cu_wa').href=`https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+    $('#cu_new').hidden=false;['#cu_name','#cu_comp','#cu_phone','#cu_addr'].forEach(s=>$(s).value='');msg('#m_cu','');
+  }catch(e){const c=e&&e.code||'';msg('#m_cu',/permission[-_]denied/.test(c)?'The database rules don’t allow customer logins yet. Publish the updated Firestore rules first.':/operation-not-allowed|admin-restricted/.test(c)?'Firebase is not allowing new sign-ups. In Firebase console › Authentication › Settings, allow creating users.':'Could not create the login: '+((e&&e.message)||c),'err')}
+  finally{$('#cu_go').disabled=false}
+};
+$('#cu_done').onclick=()=>{$('#cu_new').hidden=true;$('#cu_creds').textContent=''};
+
 /* ---------- admin: edit an item ---------- */
 let editId=null;
 function openEdit(id){
@@ -1043,7 +1144,7 @@ function inWords(n){
   return 'Rupees '+(out.length?out.join(' '):'Zero')+(p?' and '+two(p)+' Paise':'')+' Only';
 }
 function openInv(){
-  INV={lines:[]};
+  INV={lines:[],fromReq:null};
   ['#in_cname','#in_ccomp','#in_cphone','#in_cemail','#in_caddr','#in_cgstin','#in_cstate','#in_notes'].forEach(s=>$(s).value='');
   $('#in_disc').value=0;$('#in_tax').value='intra';
   const t=todayStr();$('#in_date').max=t;$('#in_date').value=t;
@@ -1071,6 +1172,7 @@ function invLinesView(){
     const it=items.find(i=>i.id===l.item)||{},have=serOf(it),loose=l.w?(it.qty||0):(it.qty||0)-have.length;
     return `<div class="card line" data-k="${k}">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="flex:1 1 auto;min-width:0">${esc(l.name)}${l.sku?` <span class="sm">${esc(l.sku)}</span>`:''}</b><button class="b del" type="button" data-rm="${k}" style="flex:none">Remove</button></div>
+      ${l.want?`<div class="hint" style="color:var(--acc)">Customer asked for ${fmtQ(l.want,l.w)}</div>`:''}
       <div class="hint">${l.w?fmtQ(it.qty,true)+' in stock':`${num.format(it.qty||0)} in stock${have.length?` (${plural(have.length,'serial number')}${loose>0?`, ${num.format(loose)} without`:''})`:''}`}</div>
       ${have.length?`<div class="hint" style="margin-top:8px">Tap the serial numbers being sold</div><input type="search" data-f="${k}" placeholder="Filter serial numbers" value="${esc(l.f)}" style="margin-top:4px"><div class="chips" data-chips="${k}"></div>`:''}
       <div class="row" style="margin-top:8px">
@@ -1153,7 +1255,8 @@ $('#in_go').onclick=async()=>{
       await put('invoices',doc);
       for(const [i,l] of lines.entries()){const it=items.find(x=>x.id===l.item);await adjust(it,'out',l.qty,l.serials,`Invoice ${no} · ${buyer.name}`,{inv:no});const cur=items.find(x=>x.id===l.item);await put('items',{...cur,price:l.rate,...(l.hsn?{hsn:l.hsn}:{})})}
     }
-    closeInv();msg('#m_in','');openIv(doc);msg('#m_iv',`Invoice ${doc.no} saved. ${plural(lines.length,'item')} taken out of stock under your name.`,'good');
+    const fromReq=INV&&INV.fromReq;closeInv();msg('#m_in','');openIv(doc);
+    if(fromReq){const rq=requests.find(x=>x.id===fromReq);if(rq)setReq(rq,{status:'invoiced',invoiceNo:doc.no}).catch(()=>{})}msg('#m_iv',`Invoice ${doc.no} saved. ${plural(lines.length,'item')} taken out of stock under your name.`,'good');
   }catch(e){msg('#m_in',e&&/permission[-_]denied/.test(e.code||'')?'The database rules don’t allow invoices yet. Ask the admin to publish the updated Firestore rules.':(e&&e.message)||String(e),'err')}
   finally{$('#in_go').disabled=false}
 };
@@ -1290,7 +1393,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();dupView();logView();dash();attView();boardView();invListView()};
+const render=()=>{tableStock();dupView();logView();dash();attView();boardView();invListView();reqView();custView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
@@ -1308,9 +1411,13 @@ function startData(){
   watch('items',a=>{items=a;draw()});
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
-  watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId){applyUser();teamView();draw()}});
+  watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId&&isAdmin)publishAdmins();if(myId){applyUser();teamView();draw()}});
   watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
   watch('invoices',a=>{invoices=a;draw()});
+  if(isAdmin){
+    watch('requests',a=>{requests=a;reqView()},db?r=>r.where('admin','==',myId):r=>r);
+    watch('customers',a=>{customers=a;custView()});
+  }
 }
 function enter(u){
   const a=acct(u);isAdmin=a.role==='admin';myId=a.id;applyUser();
@@ -1318,12 +1425,12 @@ function enter(u){
   $('#tabAtt .tl').textContent='Attendance';
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
   $('#ad_date').value=todayStr();
-  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;sellerView();
+  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;sellerView();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;
+  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
@@ -1384,7 +1491,7 @@ async function bootFirebase(){
     if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
     if(user){
       const u=(user.email||'').split('@')[0].toLowerCase();
-      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the app. Use admin, admin2, admin3 (and so on) or user1 to user4.','err')}
+      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the staff app. Customers sign in on the product page.','err')}
       net('');if(myId!==u)enter(u);
     }else if(myId) leave();
   });
