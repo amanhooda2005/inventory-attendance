@@ -351,7 +351,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
     </div>
     <div class="card" id="adminCard" hidden>
       <h2>Staff names</h2>
-      <p class="note" style="margin-top:0">These names show on the attendance board, in the stock history and in exports.</p>
+      <p class="note" style="margin-top:0">These names show on the attendance board, in the stock log, on invoices and in exports. Names marked "Set in the app" are fixed; any other admin can be named here.</p>
       <div class="tw" id="roster"></div><p class="msg" id="m_team"></p>
       <p class="note" id="teamNote"></p>
     </div>
@@ -1218,16 +1218,18 @@ const sha256=(()=>{
 })();
 const hashPw=(u,p)=>sha256('amg-securities-v1|'+u+'|'+p);
 const ACCOUNTS=[
-  {id:'admin',role:'admin',name:'Admin',h:'03f4cc51254f45377f68991142114dfeeb83f52b4cf511ec6b06c3d21d06c029'},
-  {id:'user1',role:'user',name:'User 1',h:'91880cea3473a98512f2e42c1b2726479bb7c16169a379a8139edf76cc5c5991'},
-  {id:'user2',role:'user',name:'User 2',h:'0a29b968993ef6d9584d85d2f1f241293aec6c8f90c36106ccb9a6ce9b797de6'},
-  {id:'user3',role:'user',name:'User 3',h:'ca44db97fedce6ccdf105e6bcea38e586a19e3ddfab9815b6df007823d4f001e'},
-  {id:'user4',role:'user',name:'User 4',h:'9354f228c54b4bc34acfbcd60203d4bc11baab2b5c5be2c4f1170dc2640e2b5f'}
+  {id:'admin',role:'admin',name:'Abhishek Gupta',h:'03f4cc51254f45377f68991142114dfeeb83f52b4cf511ec6b06c3d21d06c029'},
+  {id:'user1',role:'user',name:'Sonu Mishra',h:'91880cea3473a98512f2e42c1b2726479bb7c16169a379a8139edf76cc5c5991'},
+  {id:'user2',role:'user',name:'Harinder Shergill',h:'0a29b968993ef6d9584d85d2f1f241293aec6c8f90c36106ccb9a6ce9b797de6'},
+  {id:'user3',role:'user',name:'Tabish Khan',h:'ca44db97fedce6ccdf105e6bcea38e586a19e3ddfab9815b6df007823d4f001e'},
+  {id:'user4',role:'user',name:'Aman Hooda',h:'9354f228c54b4bc34acfbcd60203d4bc11baab2b5c5be2c4f1170dc2640e2b5f'}
 ];
 let acctDocs=[];
 /* Any username "admin" followed by a number (admin2, admin3, ...) is an extra admin. */
 const isAdminId=u=>/^admin\d*$/.test(String(u||''));
-const acct=u=>{const b=ACCOUNTS.find(a=>a.id===u)||(isAdminId(u)?{id:u,role:'admin',name:'Admin '+u.slice(5),h:''}:null);if(!b)return null;const o=acctDocs.find(x=>x.id===u)||{};return{...b,name:o.name||b.name}};
+/* Names fixed in the app for these accounts; other admins (admin3, ...) keep names set in Accounts. */
+const FIXED_NAMES={admin:'Abhishek Gupta',admin1:'Mukesh Kalyan',admin2:'Mukesh Kalyan',user1:'Sonu Mishra',user2:'Harinder Shergill',user3:'Tabish Khan',user4:'Aman Hooda'};
+const acct=u=>{const b=ACCOUNTS.find(a=>a.id===u)||(isAdminId(u)?{id:u,role:'admin',name:'Admin '+u.slice(5),h:''}:null);if(!b)return null;const o=acctDocs.find(x=>x.id===u)||{};return{...b,name:FIXED_NAMES[u]||o.name||b.name,fixed:!!FIXED_NAMES[u]}};
 const allAccounts=()=>uniq([...ACCOUNTS.map(a=>a.id),...acctDocs.map(d=>d.id).filter(isAdminId),...(myId&&isAdminId(myId)?[myId]:[])]).map(acct).filter(Boolean).sort((a,b)=>(a.role===b.role?0:a.role==='admin'?-1:1)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 let selfListed=false;
 const staff=ACCOUNTS.filter(a=>a.role==='user').map(a=>({id:a.id}));
@@ -1261,7 +1263,7 @@ function teamView(){
   $('#adminCard').hidden=!isAdmin;
   if(!isAdmin) return;
   const keep={};$('#roster').querySelectorAll('input').forEach(i=>keep[i.id]=i.value);
-  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${allAccounts().map(a=>{return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full"><input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}"></td><td class="full"><button class="b alt" type="button" data-save="${a.id}">Save</button></td></tr>`}).join('')}</tbody></table>`;
+  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${allAccounts().map(a=>{return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full">${a.fixed?`<b>${esc(a.name)}</b>`:`<input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}">`}</td><td class="full">${a.fixed?'<span class="sm">Set in the app</span>':`<button class="b alt" type="button" data-save="${a.id}">Save</button>`}</td></tr>`}).join('')}</tbody></table>`;
   Object.entries(keep).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
   stackify($('#roster'));
   $('#roster').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{
