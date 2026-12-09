@@ -3,7 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.token.email.split('@')[0]; }
-    function isAdmin() { return signedIn() && me() == 'admin'; }
+    // admin, admin2, admin3, ... are all admins
+    function isAdmin() { return signedIn() && me().matches('admin[0-9]*'); }
 
     // Stock: everyone signed in can view, add, record movements and remove items.
     match /items/{id} { allow read, write: if signedIn(); }

@@ -647,7 +647,7 @@ const mvLabel=m=>m.type==='in'?'Stock in':m.type==='adj'?'Correction':m.inv?'Inv
 const mvTag=m=>m.type==='in'?'ok':m.type==='adj'?'':'warn';
 const logRows=()=>{const by=$('#lg_by').value,t=$('#lg_type').value,q=norm($('#lg_q').value);return moves.filter(m=>(!by||(m.by||'')===by)&&(!t||m.type===t)&&(!q||norm([m.name,m.sku,m.note,(m.serials||[]).join(' ')].join(' ')).includes(q))).sort((a,b)=>b.at-a.at)};
 function logView(){
-  $('#lg_by').innerHTML=opts([['','Everyone'],...ACCOUNTS.map(a=>[a.id,nameOf(a.id)])],$('#lg_by').value);
+  $('#lg_by').innerHTML=opts([['','Everyone'],...allAccounts().map(a=>[a.id,a.name])],$('#lg_by').value);
   const all=logRows(),r=all.slice(0,logLimit);
   $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td>${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
   stackify($('#logTbl'));
@@ -1225,7 +1225,11 @@ const ACCOUNTS=[
   {id:'user4',role:'user',name:'User 4',h:'9354f228c54b4bc34acfbcd60203d4bc11baab2b5c5be2c4f1170dc2640e2b5f'}
 ];
 let acctDocs=[];
-const acct=u=>{const b=ACCOUNTS.find(a=>a.id===u);if(!b)return null;const o=acctDocs.find(x=>x.id===u)||{};return{...b,name:o.name||b.name}};
+/* Any username "admin" followed by a number (admin2, admin3, ...) is an extra admin. */
+const isAdminId=u=>/^admin\d*$/.test(String(u||''));
+const acct=u=>{const b=ACCOUNTS.find(a=>a.id===u)||(isAdminId(u)?{id:u,role:'admin',name:'Admin '+u.slice(5),h:''}:null);if(!b)return null;const o=acctDocs.find(x=>x.id===u)||{};return{...b,name:o.name||b.name}};
+const allAccounts=()=>uniq([...ACCOUNTS.map(a=>a.id),...acctDocs.map(d=>d.id).filter(isAdminId),...(myId&&isAdminId(myId)?[myId]:[])]).map(acct).filter(Boolean).sort((a,b)=>(a.role===b.role?0:a.role==='admin'?-1:1)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+let selfListed=false;
 const staff=ACCOUNTS.filter(a=>a.role==='user').map(a=>({id:a.id}));
 let isAdmin=false,myId=null,myName='';
 const nameOf=u=>{const a=acct(u);return a?a.name:'Former account'};
@@ -1257,7 +1261,7 @@ function teamView(){
   $('#adminCard').hidden=!isAdmin;
   if(!isAdmin) return;
   const keep={};$('#roster').querySelectorAll('input').forEach(i=>keep[i.id]=i.value);
-  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${ACCOUNTS.map(b=>{const a=acct(b.id);return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full"><input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}"></td><td class="full"><button class="b alt" type="button" data-save="${a.id}">Save</button></td></tr>`}).join('')}</tbody></table>`;
+  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${allAccounts().map(a=>{return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full"><input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}"></td><td class="full"><button class="b alt" type="button" data-save="${a.id}">Save</button></td></tr>`}).join('')}</tbody></table>`;
   Object.entries(keep).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
   stackify($('#roster'));
   $('#roster').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{
@@ -1303,7 +1307,7 @@ function startData(){
   watch('items',a=>{items=a;draw()});
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
-  watch('accounts',a=>{acctDocs=a;if(myId){applyUser();teamView();draw()}});
+  watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId){applyUser();teamView();draw()}});
   watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
   watch('invoices',a=>{invoices=a;draw()});
 }
@@ -1318,7 +1322,7 @@ function enter(u){
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;
+  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
@@ -1379,14 +1383,14 @@ async function bootFirebase(){
     if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
     if(user){
       const u=(user.email||'').split('@')[0].toLowerCase();
-      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the app. Use admin or user1 to user4.','err')}
+      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the app. Use admin, admin2, admin3 (and so on) or user1 to user4.','err')}
       net('');if(myId!==u)enter(u);
     }else if(myId) leave();
   });
 }
 $('#demo').hidden=mode!=='local';
 $('#pwNote').textContent=mode==='firebase'?'You need your current password to set a new one.':'Available once the shared database is connected.';
-$('#teamNote').textContent=mode==='firebase'?`To reset a forgotten password: open Firebase console, Authentication, Users. Delete that user, then add them again with the same email and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
+$('#teamNote').textContent=mode==='firebase'?`To add another admin: open Firebase console, Authentication, Users, Add user, with the email admin2@${EMAIL_DOMAIN} (then admin3, admin4 and so on) and a password. They sign in with just admin2. To reset a forgotten password: delete that user, then add them again with the same email and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
 if(mode==='firebase') bootFirebase();
 else{const a=sess&&sess.exp>Date.now()&&acct(sess.u);if(a)enter(a.id);else{sess=null;storeSess()}}
 </script>
