@@ -262,7 +262,17 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
       <button class="b big alt" id="cout" type="button">Check out</button>
     </div>
     <p class="msg" id="m_att"></p>
-    <p class="note">Your current location is saved with each check-in and check-out. Allow location access when your browser asks.</p>
+    <div class="row" style="margin-top:10px"><button class="b alt" id="att_force" type="button" hidden>Save anyway with approximate location</button></div>
+    <p class="note">Your precise location is saved with each check-in and check-out. Getting a GPS fix can take up to 25 seconds; allow location access when your browser asks.</p>
+    <details id="preciseHelp">
+      <summary class="note" style="cursor:pointer;font-weight:700;color:var(--acc)">Location not precise? Turn on precise location</summary>
+      <ul class="note" style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+        <li><b>Android (Chrome):</b> phone Settings › Apps › Chrome › Permissions › Location: allow, and turn on <b>Use precise location</b>. Keep Location on in quick settings.</li>
+        <li><b>iPhone (Safari):</b> Settings › Privacy &amp; Security › Location Services: on › Safari Websites: While Using, with <b>Precise Location</b> on.</li>
+        <li><b>iPhone (Chrome):</b> Settings › Chrome › Location: While Using, with <b>Precise Location</b> on.</li>
+        <li>Check in from your phone, not a laptop (laptops have no GPS). Near a window or outdoors is fastest.</li>
+      </ul>
+    </details>
   </div>
   <div class="card" id="myLogCard">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">My attendance log</h2><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
@@ -523,38 +533,75 @@ function dash(){
 }
 
 /* ---------- attendance: each check-in and check-out stores where the person was ---------- */
-const getPos=()=>new Promise((ok,no)=>{
-  if(!navigator.geolocation) return no(new Error('This browser cannot read your location.'));
-  navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code===1?'Location access is blocked. Allow location for this site in your browser settings, then try again.':'Could not get a location fix. Move near a window or outdoors and try again.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-});
+/* Phones answer first with a rough Wi-Fi or tower guess, then refine with GPS.
+   Keep listening (up to 25 s) and keep the most accurate fix. */
+const GOOD_ACC=25,OK_ACC=60,ROUGH_ACC=150;
+const fmtAcc=m=>m>=1000?(m/1000).toFixed(m>=10000?0:1)+' km':num.format(Math.round(m))+' m';
+function getPrecisePos(onFix){
+  return new Promise((ok,no)=>{
+    if(!navigator.geolocation) return no(new Error('This browser cannot read your location.'));
+    let best=null,done=false,wid=null,iv=null;const t0=Date.now();
+    const end=err=>{if(done)return;done=true;clearInterval(iv);if(wid!=null)navigator.geolocation.clearWatch(wid);err?no(err):best?ok(best):no(new Error('Could not get a location fix. Turn on Location (GPS), move near a window or outdoors, and try again.'))};
+    const check=()=>{const sec=(Date.now()-t0)/1000,a=best?best.coords.accuracy:Infinity;if(a<=GOOD_ACC||(sec>=10&&a<=OK_ACC)||sec>=25)end()};
+    iv=setInterval(check,500);
+    wid=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy){best=p;if(onFix)onFix(p.coords.accuracy)}check()},
+      e=>{if(e.code===1)end(new Error('Location access is blocked. Allow location for this site in your browser settings, then try again.'))},
+      {enableHighAccuracy:true,maximumAge:0,timeout:25000});
+  });
+}
 async function placeName(lat,lng){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=0&accept-language=en&lat=${lat}&lon=${lng}`,{signal:ctl.signal});if(!r.ok)return'';const j=await r.json();return String(j.display_name||'').slice(0,240)}
-  catch(e){return''}finally{clearTimeout(t)}
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lng}`,{signal:ctl.signal});
+    if(!r.ok)return{};
+    const j=await r.json(),a=j.address||{};
+    const place=a.amenity||a.building||a.shop||a.office||a.industrial||a.commercial||'';
+    const street=[a.house_number,a.road].filter(Boolean).join(' ');
+    const area=a.neighbourhood||a.suburb||a.quarter||a.residential||a.city_district||a.hamlet||a.village||'';
+    const city=a.city||a.town||a.municipality||a.county||a.state_district||'';
+    const short=uniq([place,street,area,city,a.postcode].map(x=>String(x||'').trim()).filter(Boolean)).join(', ');
+    const full=String(j.display_name||'').slice(0,300);
+    return short||full?{addr:(short||full).slice(0,240),full}:{};
+  }catch(e){return{}}finally{clearTimeout(t)}
 }
 const shortAddr=a=>String(a||'').split(', ').slice(0,4).join(', ');
-const locText=l=>l&&l.lat!=null?(l.addr?shortAddr(l.addr):`${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}`):'';
-const locCell=l=>l&&l.lat!=null?`<a class="loc" href="https://www.google.com/maps?q=${+l.lat},${+l.lng}" target="_blank" rel="noopener">${esc(locText(l))}</a>${l.acc?` <span class="sm">±${num.format(l.acc)} m</span>`:''}`:'–';
-async function mark(kind){
+const locText=l=>l&&l.lat!=null?(l.addr?(l.full?l.addr:shortAddr(l.addr)):`${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}`):'';
+const accTag=l=>l&&l.acc?(l.acc>ROUGH_ACC?` <span class="tag warn">Approx. ±${fmtAcc(l.acc)}</span>`:` <span class="sm">±${fmtAcc(l.acc)}</span>`):'';
+const locCell=l=>l&&l.lat!=null?`<a class="loc" href="https://www.google.com/maps?q=${+l.lat},${+l.lng}" target="_blank" rel="noopener" title="${esc((l.full||l.addr||'')+' ('+(+l.lat).toFixed(6)+', '+(+l.lng).toFixed(6)+')')}">${esc(locText(l))}</a>${accTag(l)}`:'–';
+let pendingLoc=null;
+async function mark(kind,force){
   if(!myId||isAdmin) return;
   const day=new Date().toLocaleDateString('sv'),id=String(myId).replace(/[^A-Za-z0-9]+/g,'-')+'_'+day,ex=att.find(a=>a.id===id);
   if(kind==='in'&&ex) return msg('#m_att','You already checked in today at '+tm(ex.inAt)+'.','err');
   if(kind==='out'&&!ex) return msg('#m_att','No check-in found for today. Check in first.','err');
   if(kind==='out'&&ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
-  $('#cin').disabled=$('#cout').disabled=true;
+  $('#cin').disabled=$('#cout').disabled=true;$('#att_force').hidden=true;
   try{
-    msg('#m_att','Getting your location…');
-    let p;try{p=await getPos()}catch(e){return msg('#m_att',e.message,'err')}
-    const {latitude:lat,longitude:lng,accuracy}=p.coords;
+    let loc;
+    if(force&&pendingLoc&&pendingLoc.kind===kind&&Date.now()-pendingLoc.t<5*60e3) loc=pendingLoc.loc;
+    else{
+      msg('#m_att','Getting your precise location… keep this screen open.');
+      let p;try{p=await getPrecisePos(a=>msg('#m_att',`Getting your precise location… ±${fmtAcc(a)} so far.`))}catch(e){return msg('#m_att',e.message,'err')}
+      const {latitude:lat,longitude:lng,accuracy}=p.coords;
+      loc={lat,lng,acc:Math.round(accuracy)};
+      if(accuracy>ROUGH_ACC){
+        pendingLoc={kind,loc,t:Date.now()};
+        $('#att_force').textContent=`Save anyway with approximate location (±${fmtAcc(accuracy)})`;$('#att_force').hidden=false;$('#preciseHelp').open=true;
+        return msg('#m_att',`Your phone only gave an approximate location (±${fmtAcc(accuracy)}). Turn on precise location using the steps below, then tap ${kind==='in'?'Check in':'Check out'} again.`,'err');
+      }
+    }
+    pendingLoc=null;
     msg('#m_att','Saving…');
-    const loc={lat,lng,acc:Math.round(accuracy),addr:await placeName(lat,lng)},at=Date.now();
+    Object.assign(loc,await placeName(loc.lat,loc.lng));
+    const at=Date.now();
     if(kind==='in') await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
     else await put('attendance',{...ex,outAt:at,outLoc:loc});
-    msg('#m_att',`${kind==='in'?'Checked in':'Checked out'} at ${tm(at)}. Location: ${locText(loc)}.`,'good');
+    msg('#m_att',`${kind==='in'?'Checked in':'Checked out'} at ${tm(at)}. Location: ${locText(loc)} (±${fmtAcc(loc.acc)}).`,loc.acc>ROUGH_ACC?'':'good');
   }catch(e){fail('#m_att',e)}
   finally{$('#cin').disabled=$('#cout').disabled=false}
 }
 $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
+$('#att_force').onclick=()=>{if(pendingLoc)mark(pendingLoc.kind,true)};
 const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
   const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200);
@@ -566,7 +613,7 @@ function attView(){
 const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
 function exportCsv(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','Model no.','Category','Qty','Unit cost','Value','Serial numbers in stock'],...items.map(i=>[i.name,i.sku,i.cat,i.qty||0,i.cost||0,(i.qty||0)*(i.cost||0),serOf(i).join(' ')])]));
-$('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m','Check-out location','Check-out lat','Check-out lng','Check-out accuracy m'],...visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).map(a=>{const i=a.inLoc||{},o=a.outLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.addr||'',i.lat??'',i.lng??'',i.acc??'',o.addr||'',o.lat??'',o.lng??'',o.acc??'']})]));
+$('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m','Check-out location','Check-out lat','Check-out lng','Check-out accuracy m'],...visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).map(a=>{const i=a.inLoc||{},o=a.outLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.full||i.addr||'',i.lat??'',i.lng??'',i.acc??'',o.full||o.addr||'',o.lat??'',o.lng??'',o.acc??'']})]));
 
 /* ---------- product catalog (model no. | name) ---------- */
 const CATALOG=[
