@@ -98,6 +98,13 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 #login .b{width:100%;margin-top:18px;padding:12px}
 .ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet{background:var(--card);color:var(--ink);width:min(680px,100%);max-height:86vh;overflow:auto;border-radius:16px;padding:18px}
+.sheet.wide{width:min(1120px,100%);padding-bottom:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.segb{border:0;background:none;color:var(--mut);font:inherit;font-weight:700;padding:7px 14px;border-radius:8px;min-height:38px;cursor:pointer}
+.segb[aria-selected="true"]{background:var(--accb);color:var(--acc)}
+.impbar{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:12px;border-top:1px solid var(--line)}
+tr.skip td{opacity:.55}
+th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 @media (max-width:720px){
   header{padding:10px 14px;gap:8px}
   .mark{width:34px;height:34px}h1{font-size:16px}.sub{font-size:12px}
@@ -208,18 +215,10 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 
   <details class="card" id="impCard">
     <summary>Import from a file</summary>
-    <p class="note" style="margin-top:0">Upload the stock list as Excel (.xlsx, .xls), CSV, PDF, Word (.docx) or JSON. Each row needs a product name or model number. Serial number, quantity, category and unit cost columns are used when the file has them.</p>
+    <p class="note" style="margin-top:0">Upload the stock list as Excel (.xlsx, .xls), CSV, PDF, Word (.docx) or JSON. Each row needs a product name or model number. Serial number, quantity, category and unit cost columns are used when the file has them. A preview opens first, so you can check every row before anything is added.</p>
     <label>File<input type="file" id="imp_file"></label>
     <p class="msg" id="m_imp"></p>
-    <div id="imp_body" hidden>
-      <h2 style="margin-top:16px">Columns found</h2>
-      <p class="note" style="margin-top:0">Check each box points at the right column in your file.</p>
-      <div class="row" id="imp_map"></div>
-      <h2 style="margin-top:16px">Preview</h2>
-      <p class="note" id="imp_sum" style="margin-top:0"></p>
-      <div class="tw" id="imp_prev"></div>
-      <div class="row" style="margin-top:12px"><button class="b" id="imp_go" type="button">Import</button><button class="b alt" id="imp_clear" type="button">Clear</button></div>
-    </div>
+    <div class="row" id="imp_again" hidden style="margin-top:10px"><button class="b alt" id="imp_reopen" type="button">Open the preview again</button></div>
   </details>
 
   <div class="card">
@@ -321,6 +320,19 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
   <div id="ov_b"></div>
 </div></div>
 
+<div class="ov" id="impOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="imp_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:4px"><h2 id="imp_t" style="margin:0;flex:1 1 auto;min-width:0;font-size:17px">Check before adding to stock</h2><button class="b alt" id="imp_x" type="button">Close</button></div>
+  <p class="note" id="imp_file_l" style="margin:0 0 8px"></p>
+  <p id="imp_sum" style="margin:0 0 12px;font-weight:700"></p>
+  <details id="imp_cols" open style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">Columns used from your file</summary>
+    <p class="note" style="margin:6px 0 8px">Each box shows which column of your file fills that field. If one is wrong, pick the right column and the preview updates.</p>
+    <div class="row" id="imp_map"></div>
+  </details>
+  <div class="seg" role="tablist" aria-label="Preview view"><button class="segb" type="button" role="tab" data-v="rows" aria-selected="true">Row by row</button><button class="segb" type="button" role="tab" data-v="prod" aria-selected="false">By product</button></div>
+  <div class="tw" id="imp_prev" style="margin-top:10px"></div>
+  <div class="impbar"><button class="b" id="imp_go" type="button">Add to stock</button><button class="b alt" id="imp_clear" type="button">Cancel</button></div>
+</div></div>
+
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -372,7 +384,7 @@ async function del(name,id){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
 const fail=(id,e)=>msg(id,(e&&/permission[-_]denied/.test(e.code||''))?'You do not have permission to change this.':'Could not save: '+(e&&e.message||e),'err');
-const stackify=el=>el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+const stackify=el=>el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.dataset.label||x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
 
 /* ---------- tabs ---------- */
@@ -509,7 +521,7 @@ function showSerials(id){
 }
 const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
 
 /* ---------- duplicates: the same model (or same name, without a model) listed more than once ---------- */
 const dupGroups=()=>{const g={};items.forEach(i=>{const k=itemKey(i);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)};
@@ -764,16 +776,21 @@ const matchCat=v=>{const t=norm(v);if(!t)return'';return CATS.find(c=>norm(c)===
 const guessCat=t=>{t=norm(t);return /camera|dome|bullet|ptz|fisheye|ukvf|ukfl|uksd/.test(t)?'Camera':/nvr|ehr-2|ehr-4/.test(t)?'NVR':/server|storage|jbod|avmx|g-st/.test(t)?'Server':/switch|enps|ensm|uk-poe|uk-is-|uk-fo-/.test(t)?'Network switch':/licen|software|g-core|g-tect|g-sim|vca|g-health/.test(t)?'Software / licence':/client|station|ai-box|ukcvs/.test(t)?'Client station':/pcb|housing|lens|module|raw/.test(t)?'Raw material':'Accessory'};
 const IMP_F=[['name','Product name'],['sku','Model no.'],['serial','Serial number'],['qty','Quantity'],['cat','Category'],['cost','Unit cost (₹)']];
 let IMP=null;
+function impOpen(){if(!IMP)return;$('#impOv').hidden=false;$('#imp_again').hidden=true;$('#imp_x').focus()}
+function impHide(){$('#impOv').hidden=true;if(IMP)$('#imp_again').hidden=false}
+$('#imp_x').onclick=impHide;$('#impOv').onclick=e=>{if(e.target.id==='impOv')impHide()};
+$('#imp_reopen').onclick=impOpen;
+document.querySelectorAll('#impOv .segb').forEach(b=>b.onclick=()=>{if(!IMP)return;IMP.view=b.dataset.v;document.querySelectorAll('#impOv .segb').forEach(x=>x.setAttribute('aria-selected',x===b));impRender()});
 $('#imp_file').onchange=async()=>{
   const f=$('#imp_file').files[0];if(!f)return;
-  $('#imp_body').hidden=true;IMP=null;
+  IMP=null;$('#impOv').hidden=true;$('#imp_again').hidden=true;
   if(f.size>20*1024*1024) return msg('#m_imp','That file is over 20 MB. Save just the stock list and try again.','err');
   msg('#m_imp','Reading '+f.name+'…');
   try{
     const r=await readFile(f);
     let grid=(r.lines?linesToGrid(r.lines):r.grid).map(row=>row.map(cellStr)).filter(row=>row.some(Boolean));
     if(!grid.length) throw new Error('No rows found in this file.');
-    let hi=-1,best=0;grid.slice(0,40).forEach((row,i)=>{const s=headerScore(row);if(s>best){best=s;hi=i}});
+    let hi=-1,best=0;grid.slice(0,40).forEach((row,i)=>{const sc=headerScore(row);if(sc>best){best=sc;hi=i}});
     if(best===1&&!grid[hi].some(c=>['name','sku','serial'].includes(fieldOf(c))))hi=-1;
     const width=Math.max(...grid.map(x=>x.length));
     const header=hi>=0?grid[hi].slice():[];while(header.length<width)header.push('');
@@ -782,44 +799,71 @@ $('#imp_file').onchange=async()=>{
     const map={};IMP_F.forEach(([k])=>map[k]='');
     if(hi>=0)header.forEach((h,i)=>{const k=fieldOf(h);if(k&&k!=='idx'&&map[k]==='')map[k]=String(i)});
     if(map.serial!==''){const v=body.map(x=>x[+map.serial]).filter(Boolean);if(v.length>1&&v.every((x,i)=>x===String(i+1)))map.serial=''}
-    IMP={file:f.name,header,body,map,found:hi>=0};
+    IMP={file:f.name,header,body,map,found:hi>=0,view:'rows'};
     $('#imp_map').innerHTML=IMP_F.map(([k,l])=>`<label>${l}<select data-k="${k}">${opts([['','Not in file'],...header.map((h,i)=>[String(i),h])],map[k])}</select></label>`).join('');
-    $('#imp_map').querySelectorAll('select').forEach(s=>s.onchange=()=>{IMP.map[s.dataset.k]=s.value;impBuild()});
-    impBuild();
+    $('#imp_map').querySelectorAll('select').forEach(sel=>sel.onchange=()=>{IMP.map[sel.dataset.k]=sel.value;impBuild()});
+    document.querySelectorAll('#impOv .segb').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='rows'));
+    $('#imp_cols').open=true;
+    impBuild();impOpen();
+    msg('#m_imp',`Read ${plural(body.length,'row')} from ${f.name}. Check the preview, then tap Add to stock.`);
   }catch(e){msg('#m_imp',e.message||String(e),'err')}
 };
+/* Work out, row by row, what each line of the file will add, and group it by product. */
 function impBuild(){
-  const {header,body,map}=IMP,g=new Map();let used=0,skipped=0;
+  const {header,body,map}=IMP,g=new Map(),rows=[];
   const get=(r,k)=>map[k]===''?'':cellStr(r[+map[k]]);
   const hdr=header.map(norm).join('|');
-  for(const r of body){
-    if(r.map(norm).join('|')===hdr) continue;
-    let name=get(r,'name'),sku=get(r,'sku');const ser=uniq(parseSerials(get(r,'serial')));
-    if(!name&&!sku){if(r.some(Boolean))skipped++;continue}
-    if(/^(grand )?total\b/i.test(name)&&!sku&&!ser.length){skipped++;continue}
-    const key=skuKey(sku)?'m:'+skuKey(sku):'n:'+nameKey(name);
+  body.forEach((r,i)=>{
+    const row={n:i+1,name:get(r,'name'),sku:get(r,'sku'),serRaw:get(r,'serial'),qtyRaw:get(r,'qty'),catRaw:get(r,'cat'),costRaw:get(r,'cost'),ser:[],units:0,status:'ok',note:''};
+    rows.push(row);
+    if(r.map(norm).join('|')===hdr){row.status='skip';row.note='Repeated header row';return}
+    const ser=uniq(parseSerials(row.serRaw));
+    if(!row.name&&!row.sku){row.status='skip';row.note='No product name or model no.';return}
+    if(/^(grand )?total\b/i.test(row.name)&&!row.sku&&!ser.length){row.status='skip';row.note='Total row';return}
+    const key=skuKey(row.sku)?'m:'+skuKey(row.sku):'n:'+nameKey(row.name);
     let e=g.get(key);
     if(!e){
-      const ex=findItem(name,sku),cat=CAT_BY_SKU[skuKey(sku)];
-      e={name:(ex&&ex.name)||name||(cat&&cat.name)||sku,sku:(ex&&ex.sku)||sku,cat:(ex&&ex.cat)||matchCat(get(r,'cat'))||(cat&&cat.cat)||guessCat(name+' '+sku),cost:money(get(r,'cost'))||(ex&&ex.cost)||0,loose:0,ser:[],dup:[],ex};
+      const ex=findItem(row.name,row.sku),cat=CAT_BY_SKU[skuKey(row.sku)];
+      e={name:(ex&&ex.name)||row.name||(cat&&cat.name)||row.sku,sku:(ex&&ex.sku)||row.sku,cat:(ex&&ex.cat)||matchCat(row.catRaw)||(cat&&cat.cat)||guessCat(row.name+' '+row.sku),cost:money(row.costRaw)||(ex&&ex.cost)||0,loose:0,ser:[],dup:[],ex};
       g.set(key,e);
     }
-    if(ser.length){for(const s of ser){if(e.ser.includes(s))continue;(serOf(e.ex).includes(s)?e.dup:e.ser).push(s)}}
-    else e.loose+=map.qty!==''?Math.max(0,Math.floor(money(get(r,'qty')))):1;
-    used++;
-  }
-  IMP.groups=[...g.values()];
-  const gs=IMP.groups,units=gs.reduce((a,e)=>a+e.loose+e.ser.length,0),sers=gs.reduce((a,e)=>a+e.ser.length,0),dups=gs.reduce((a,e)=>a+e.dup.length,0);
-  $('#imp_body').hidden=false;
-  if(map.name===''&&map.sku===''){$('#imp_sum').textContent='Pick which column holds the product name or model number.';$('#imp_prev').innerHTML='';$('#imp_go').disabled=true;msg('#m_imp',`Read ${plural(body.length,'row')} from ${IMP.file}.`);return}
-  msg('#m_imp',`Read ${plural(used,'row')} from ${IMP.file}${IMP.found?'':' (no header row found, so check the columns)'}.`,IMP.found?'good':'');
-  $('#imp_sum').textContent=`${plural(gs.length,'product')}, ${plural(units,'unit')}${sers?`, ${plural(sers,'serial number')}`:''}.`+(skipped?` ${plural(skipped,'row')} skipped (no name or model).`:'')+(dups?` ${plural(dups,'serial number')} already in stock will be skipped.`:'');
-  $('#imp_prev').innerHTML=gs.length?`<table class="stack s3"><thead><tr><th>Product</th><th>Model no.</th><th>Category</th><th class="n">Units</th><th>Serial numbers</th><th>Action</th></tr></thead><tbody>${gs.slice(0,150).map(e=>`<tr><td>${esc(e.name)}</td><td class="full">${esc(e.sku)||'–'}</td><td>${esc(e.cat)}</td><td class="n">${num.format(e.loose+e.ser.length)}</td><td class="wrap full">${e.ser.length?esc(e.ser.slice(0,4).join(', '))+(e.ser.length>4?` <span class="sm">+${e.ser.length-4} more</span>`:''):'–'}${e.dup.length?` <span class="tag warn">${e.dup.length} already in stock</span>`:''}</td><td>${e.ex?'<span class="tag ok">Add to existing</span>':'<span class="tag">New item</span>'}</td></tr>`).join('')}</tbody></table>${gs.length>150?`<p class="note">Showing 150 of ${num.format(gs.length)} products.</p>`:''}`:'<p class="empty">No products found with these columns.</p>';
-  stackify($('#imp_prev'));
-  $('#imp_go').disabled=!gs.length;$('#imp_go').textContent=`Import ${plural(gs.length,'product')} (${plural(units,'unit')})`;
+    row.key=key;
+    if(ser.length){
+      const inStock=[],again=[];
+      for(const x of ser){if(e.ser.includes(x)){again.push(x);continue}if(serOf(e.ex).includes(x)){e.dup.push(x);inStock.push(x)}else{e.ser.push(x);row.ser.push(x)}}
+      row.units=row.ser.length;
+      const notes=[];if(inStock.length)notes.push(`${listOf(inStock)} already in stock, skipped`);if(again.length)notes.push(`${listOf(again)} repeated in the file, counted once`);
+      if(notes.length){row.note=notes.join('; ');row.status=row.units?'warn':'skip'}
+    }else{
+      const q=map.qty!==''?Math.max(0,Math.floor(money(row.qtyRaw))):1;
+      e.loose+=q;row.units=q;
+      if(!q){row.status='warn';row.note='Quantity is empty or 0'}
+    }
+  });
+  rows.forEach(r=>{const e=r.key&&g.get(r.key);if(e){r.cat=e.cat;r.pname=e.name;r.dest=e.ex?'Add to existing':'New item';r.cost=money(r.costRaw)||e.cost}});
+  IMP.rows=rows;IMP.groups=[...g.values()];
+  impRender();
 }
-function impClear(){IMP=null;$('#imp_file').value='';$('#imp_body').hidden=true;$('#imp_map').innerHTML='';$('#imp_prev').innerHTML=''}
-$('#imp_clear').onclick=()=>{impClear();msg('#m_imp','')};
+function impRender(){
+  const {rows,groups,map,header}=IMP;
+  const skipped=rows.filter(r=>r.status==='skip').length,units=groups.reduce((a,e)=>a+e.loose+e.ser.length,0),sers=groups.reduce((a,e)=>a+e.ser.length,0);
+  const noKey=map.name===''&&map.sku==='';
+  $('#imp_file_l').textContent=`${IMP.file} · ${plural(rows.length,'row')} read`+(IMP.found?'':' · no header row found, so check the columns');
+  $('#imp_sum').textContent=noKey?'Pick which column holds the product name or model number.':`${plural(groups.length,'product')}, ${plural(units,'unit')}${sers?` (${plural(sers,'serial number')})`:''} will be added.`+(skipped?` ${plural(skipped,'row')} will be skipped.`:'');
+  $('#imp_go').disabled=noKey||!units&&!groups.some(e=>!e.ex);
+  $('#imp_go').textContent=noKey?'Add to stock':`Add to stock: ${plural(units,'unit')}`;
+  if(noKey){$('#imp_prev').innerHTML='';return}
+  const from=k=>map[k]===''?'<span class="from">not in file</span>':`<span class="from">from “${esc(header[+map[k]])}”</span>`;
+  if(IMP.view==='prod'){
+    $('#imp_prev').innerHTML=groups.length?`<table class="stack s3"><thead><tr><th>Product</th><th>Model no.</th><th>Category</th><th class="n">Units</th><th>Serial numbers</th><th>Action</th></tr></thead><tbody>${groups.slice(0,200).map(e=>`<tr><td>${esc(e.name)}</td><td class="full">${esc(e.sku)||'–'}</td><td>${esc(e.cat)}</td><td class="n">${num.format(e.loose+e.ser.length)}</td><td class="wrap full">${e.ser.length?esc(e.ser.join(', ')):'–'}${e.dup.length?` <span class="tag warn">${e.dup.length} already in stock, skipped</span>`:''}</td><td>${e.ex?'<span class="tag ok">Add to existing</span>':'<span class="tag">New item</span>'}</td></tr>`).join('')}</tbody></table>${groups.length>200?`<p class="note">Showing 200 of ${num.format(groups.length)} products.</p>`:''}`:'<p class="empty">No products found with these columns.</p>';
+  }else{
+    const lim=300;
+    $('#imp_prev').innerHTML=`<table class="stack s3"><thead><tr><th>Row</th><th data-label="Product name">Product name${from('name')}</th><th data-label="Model no.">Model no.${from('sku')}</th><th class="n" data-label="Qty">Qty${from('qty')}</th><th data-label="Category">Category${from('cat')}</th><th class="n" data-label="Unit cost">Unit cost${from('cost')}</th><th data-label="Serial numbers">Serial numbers${from('serial')}</th><th>Result</th></tr></thead><tbody>${rows.slice(0,lim).map(r=>{const skip=r.status==='skip';return `<tr class="${skip?'skip':''}"><td>Row ${r.n}</td><td class="full">${r.name?esc(r.name):(r.pname?`${esc(r.pname)} <span class="sm">(from stock list)</span>`:'–')}</td><td class="full">${esc(r.sku)||'–'}</td><td class="n">${skip?'–':num.format(r.units)}</td><td>${r.cat?esc(r.cat):'–'}</td><td class="n">${!skip&&r.cost?inr.format(r.cost):'–'}</td><td class="wrap full">${r.ser.length?esc(r.ser.join(', ')):(r.serRaw?esc(r.serRaw):'–')}</td><td class="wrap full">${skip?`<span class="tag bad">Skipped</span> <span class="sm">${esc(r.note)}</span>`:r.status==='warn'?`<span class="tag warn">${esc(r.dest)}</span> <span class="sm">${esc(r.note)}</span>`:`<span class="tag ok">${esc(r.dest)}</span>`}</td></tr>`}).join('')}</tbody></table>${rows.length>lim?`<p class="note">Showing the first ${lim} of ${num.format(rows.length)} rows. Everything is added, not only the rows shown; By product lists them all.</p>`:''}`;
+  }
+  stackify($('#imp_prev'));
+}
+function impClear(){IMP=null;$('#imp_file').value='';$('#impOv').hidden=true;$('#imp_again').hidden=true;$('#imp_map').innerHTML='';$('#imp_prev').innerHTML=''}
+$('#imp_clear').onclick=()=>{impClear();msg('#m_imp','Import cancelled. Nothing was added.')};
 $('#imp_go').onclick=async()=>{
   if(!IMP||!IMP.groups) return;
   const gs=IMP.groups,file=IMP.file;let done=0;
@@ -835,10 +879,11 @@ $('#imp_go').onclick=async()=>{
         if(n) await adjust(it,'in',n,e.ser,'Imported from '+file);
         done++;
       }));
-      msg('#m_imp',`Importing… ${done} of ${gs.length}`);
+      $('#imp_go').textContent=`Adding… ${done} of ${gs.length}`;
     }
-    impClear();msg('#m_imp',`Imported ${plural(done,'product')} from ${file}.`,'good');
-  }catch(e){fail('#m_imp',e);msg('#m_imp',`Stopped after ${done} of ${gs.length} products: `+$('#m_imp').textContent,'err')}
+    const u=gs.reduce((a,e)=>a+e.loose+e.ser.length,0);
+    impClear();msg('#m_imp',`Added ${plural(u,'unit')} of ${plural(done,'product')} from ${file}.`,'good');
+  }catch(e){impHide();fail('#m_imp',e);msg('#m_imp',`Stopped after ${done} of ${gs.length} products: `+$('#m_imp').textContent,'err')}
   finally{$('#imp_go').disabled=false;$('#imp_clear').disabled=false}
 };
 
