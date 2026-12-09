@@ -1392,7 +1392,7 @@ async function bootFirebase(){
 }
 $('#demo').hidden=mode!=='local';
 $('#pwNote').textContent=mode==='firebase'?'You need your current password to set a new one.':'Available once the shared database is connected.';
-$('#teamNote').textContent=mode==='firebase'?`To add another admin: open Firebase console, Authentication, Users, Add user, with the email admin2@${EMAIL_DOMAIN} (then admin3, admin4 and so on) and a password. They sign in with just admin2. To reset a forgotten password: delete that user, then add them again with the same email and a new password. Their records are kept.`:'Demo mode: names are saved on this device only.';
+$('#teamNote').textContent=mode==='firebase'?'':'Demo mode: names are saved on this device only.';
 if(mode==='firebase') bootFirebase();
 else{const a=sess&&sess.exp>Date.now()&&acct(sess.u);if(a)enter(a.id);else{sess=null;storeSess()}}
 </script>
