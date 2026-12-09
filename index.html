@@ -222,6 +222,10 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
       <button class="b alt" id="sample" type="button">Load product catalog</button>
       <button class="b alt" id="expStock" type="button">Export CSV</button>
     </div>
+    <div id="dupBox" hidden style="border:1px solid var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+      <p class="note" id="dupText" style="margin:0 0 10px;color:var(--ink);font-weight:600"></p>
+      <button class="b" id="dupGo" type="button">Merge duplicates</button>
+    </div>
     <p class="msg" id="m_list"></p>
     <div class="tw" id="tbl"></div>
   </div>
@@ -377,7 +381,18 @@ $('#f_cat').innerHTML=opts([['','All categories'],...CATS.map(c=>[c,c])]);
 const serOf=i=>Array.isArray(i&&i.serials)?i.serials:[];
 const parseSerials=t=>String(t??'').split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);
 const uniq=a=>[...new Set(a)];
-const findItem=(name,sku)=>sku?items.find(i=>norm(i.sku)===norm(sku)):(items.find(i=>!i.sku&&norm(i.name)===norm(name))||items.find(i=>norm(i.name)===norm(name)));
+const skuKey=s=>norm(s).replace(/[^a-z0-9]/g,'');
+const nameKey=s=>norm(s).replace(/\s+/g,' ');
+const itemKey=i=>skuKey(i.sku)?'m:'+skuKey(i.sku):'n:'+nameKey(i.name);
+const findItem=(name,sku)=>skuKey(sku)?items.find(i=>skuKey(i.sku)===skuKey(sku)):(items.find(i=>!skuKey(i.sku)&&nameKey(i.name)===nameKey(name))||items.find(i=>nameKey(i.name)===nameKey(name)));
+/* New items get an id from their model no., so two phones adding the same model can never make two entries. */
+const newItemId=(name,sku)=>skuKey(sku)?'sku-'+skuKey(sku):uid();
+async function createItem(o){
+  const meta={id:o.id,name:o.name,sku:o.sku||'',cat:o.cat,cost:o.cost||0};
+  if(db) return db.collection('items').doc(o.id).set(meta,{merge:true});
+  const cur=(L.items||lsGet('items')).find(x=>x.id===o.id);
+  return put('items',cur?{...cur,...meta,cost:cur.cost||meta.cost}:{...meta,qty:0,serials:[]});
+}
 function serialHint(ta,el,empty){
   const raw=parseSerials(ta.value),u=uniq(raw);
   el.textContent=raw.length?plural(u.length,'serial number')+(raw.length>u.length?` (${raw.length-u.length} repeated, counted once)`:''):empty;
@@ -450,7 +465,7 @@ $('#addItem').onclick=async()=>{
   $('#addItem').disabled=true;
   try{
     let it=ex;
-    if(!it){it={id:uid(),name,sku,cat,qty:0,cost,serials:[]};await put('items',it)}
+    if(!it){it={id:newItemId(name,sku),name,sku,cat,qty:0,cost,serials:[]};await createItem(it)}
     if(q) await adjust(it,'in',q,ser,ex?'Added stock':'Opening stock');
     msg('#m_add',ex?`${it.name}${it.sku?' ('+it.sku+')':''} was already in the list, so ${q} ${q===1?'unit was':'units were'} added to it.`:`Added ${it.name}${q?` with ${q} in stock`:''}.`,'good');
     ['#n_name','#n_sku','#n_ser'].forEach(s=>$(s).value='');$('#n_qty').value=0;$('#n_cost').value=0;addSync();
@@ -486,6 +501,31 @@ function showSerials(id){
 const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+
+/* ---------- duplicates: the same model (or same name, without a model) listed more than once ---------- */
+const dupGroups=()=>{const g={};items.forEach(i=>{const k=itemKey(i);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)};
+function dupView(){
+  const d=isAdmin?dupGroups():[];
+  $('#dupBox').hidden=!d.length;if(!d.length)return;
+  $('#dupText').textContent=`${plural(d.length,'product')} ${d.length===1?'is':'are'} listed more than once, so ${d.length===1?'its':'their'} units are split: `+d.slice(0,4).map(a=>`${a[0].sku||a[0].name} (${a.length} entries, ${num.format(a.reduce((s,i)=>s+(i.qty||0),0))} units)`).join('; ')+(d.length>4?' …':'')+'. Merging adds them into one entry each; no units or serial numbers are lost.';
+}
+$('#dupGo').onclick=async()=>{
+  const d=dupGroups();if(!d.length)return dupView();
+  $('#dupGo').disabled=true;msg('#m_list','Merging…');
+  try{
+    for(const grp of d){
+      const keep=grp.slice().sort((a,b)=>(/^amg-|^sku-/.test(b.id)-/^amg-|^sku-/.test(a.id))||((b.qty||0)-(a.qty||0)))[0],rest=grp.filter(i=>i!==keep);
+      const have=serOf(keep),add=[];let extra=0;
+      for(const i of rest){extra+=(i.qty||0);for(const s of serOf(i)){if(have.includes(s)||add.includes(s))extra--;else add.push(s)}}
+      if(db){const F=firebase.firestore.FieldValue,upd={qty:F.increment(extra)};if(add.length)upd.serials=F.arrayUnion(...add);if(!keep.cost){const c=rest.find(i=>i.cost);if(c)upd.cost=c.cost}await db.collection('items').doc(keep.id).update(upd)}
+      else await put('items',{...keep,qty:(keep.qty||0)+extra,serials:have.concat(add),cost:keep.cost||((rest.find(i=>i.cost)||{}).cost)||0});
+      const ids=new Set(rest.map(i=>i.id));
+      for(const m of moves.filter(m=>ids.has(m.item))) await put('moves',{...m,item:keep.id});
+      for(const i of rest) await del('items',i.id);
+    }
+    msg('#m_list',`Merged ${plural(d.length,'product')}. Each serial number is now counted once.`,'good');
+  }catch(e){fail('#m_list',e)}finally{$('#dupGo').disabled=false}
+};
 
 /* ---------- stock log: every movement with who recorded it ---------- */
 let logLimit=100;
@@ -624,10 +664,10 @@ const CATALOG=[
 ['Software / licence',['G-Core Software|Geutebruck G-Core VMS (SKU 3.06750)','G-Core Software (Smart Licensing)|G-Core smart licence (SKU 3.06780)','G-Core S (Softdongle)|G-Core softdongle (SKU 3.07710)','G-Core/CamConnect|Camera connection licence, per camera (SKU 8.34022)','G-SIM Software|Geutebruck G-SIM (SKU 3.06135)','G-SIM Software (Smart Licensing)|G-SIM smart licence (SKU 3.06145)','G-SIM S (Softdongle)|G-SIM softdongle (SKU 3.07135)','G-Tect/VMD|Video motion detection, per channel','G-Tect/VMX|Video analysis, per channel','G-Tect/ANPR|Number plate recognition, per lane','G-Tect/LPR|Licence plate recognition','G-Tect/AI-Connect|AI video content analysis, per channel','G-Tect/ProtectiveEquipment|PPE detection (vests, helmets)','G-Tect/FaceMask|Face mask detection, per channel','VCApro Server 1|VCA analytics licence, 1 channel','VCApro Server 2|VCA analytics licence, 2 channels','VCApro Server 4|VCA analytics licence, 4 channels','VCApro Server 8|VCA analytics licence, 8 channels','VCApro Server 16|VCA analytics licence, 16 channels','G-Tect/Perimeter+|Perimeter analysis, 1 channel','G-Tect/Perimeter+ ALR|Perimeter+ advanced long range','G-Tect/Perimeter+ PTZ|Perimeter+ PTZ follow module','G-Health|System health monitoring','G-Health (Smart Licensing)|G-Health smart licence','G-Health S (Softdongle)|G-Health softdongle','People Counting Bundle|Occupancy counting hardware + software']],
 ['Network switch',['AMG-ENPS0802G|8-port gigabit PoE switch, unmanaged','AMG-ENPS1602G|16-port gigabit PoE switch, unmanaged','AMG-ENPS2402G|24-port gigabit PoE switch, unmanaged','AMG-ENPSM0802G|8-port gigabit managed PoE switch','AMG-ENPSM1604G+|16-port managed PoE switch, 4x10G SFP+','AMG-ENPSM1644G|16-port gigabit managed PoE switch, 4 combo','AMG-ENPSM2404G+|24-port managed PoE switch, 4x10G SFP+','AMG-ENSM1604G+|16-port managed switch, 4x10G SFP+','AMG-ENSM2404G+|24-port managed switch, 4x10G SFP+','AMG-UK-POE-802SFP|L2 managed industrial PoE switch, 8 port + 2 SFP','AMG-UK-POE-1602SFP|L2 managed PoE switch, 16 port + 2 SFP, rack','AMG-UK-POE-2402SFP|L2 managed PoE switch, 24 port + 2 SFP, rack','AMG-UK-POE-2404SFP|L2 managed PoE switch, 24 port + 4 combo, rack','AMG-UK-POE-2604SFP|L3 managed PoE switch, 24 port + 4x10G SFP+','AMG-UK-FO-81604SFP+|L2 managed fibre switch, 8 RJ45 + 16 SFP + 4x10G','AMG-UK-FO-48402SFP++|L3 core switch, 48x2.5G + 4x10G SFP','AMG-UK-FO-2402SFP++|L3 core switch, 24x10G SFP+ + 2x100G','AMG-UK-IS-POEUM-0101SFP|Industrial unmanaged PoE switch, 1 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0201SFP|Industrial unmanaged PoE switch, 2 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0401SFP|Industrial unmanaged PoE switch, 4 RJ45 + 1 SFP','AMG-UK-IS-POEUM-0402SFP|Industrial unmanaged PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0802SFP|Industrial unmanaged PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POEUM-0604SFP|Industrial unmanaged PoE switch, 6 RJ45 + 4 SFP','AMG-UK-IS-POEUM-0804SFP|Industrial unmanaged PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POEUM-804SFP|Industrial unmanaged switch, 8x100M + 4 gigabit SFP','AMG-UK-IS-UM-0208SFP|Industrial unmanaged switch, 2 RJ45 + 8 SFP','AMG-UK-IS-POEUM-1602SFP|Industrial web-managed switch, 16x100M + 2 SFP','AMG-UK-IS-POEUM-2402SFP|Industrial unmanaged switch, 24 RJ45 + 2 SFP, rack','AMG-UK-IS-POE-240804SFP+|Industrial L3 managed switch, 24 SFP + 8 combo + 4x10G','AMG-UK-IS-POE-082404SFP+|Industrial L3 managed switch, 24 RJ45 + 8 combo + 4x10G','AMG-UK-IS-POE-0402SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 2 SFP','AMG-UK-IS-POE-0802SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 2 SFP','AMG-UK-IS-POE-0404SFP|Industrial L2+ managed PoE switch, 4 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP','AMG-UK-IS-POE-0804SFP+|Industrial L2+ managed PoE switch, 8 RJ45 + 4 SFP (+ variant)','AMG-UK-IS-POE-0812SFP|Industrial L2+ managed PoE switch, 8 RJ45 + 12 SFP','AMG-UK-IS-POE-1202SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 2 SFP','AMG-UK-IS-POE-1204SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 4 SFP','AMG-UK-IS-POE-1604SFP|Industrial L2+ managed PoE switch, 16 RJ45 + 4 SFP','AMG-UK-IS-POE-2004SFP|Industrial L2+ managed PoE switch, 20 RJ45 + 4 SFP','AMG-UK-IS-POE-1212SFP|Industrial L2+ managed PoE switch, 12 RJ45 + 12 SFP']]
 ];
-const CAT_BY_SKU={};CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[norm(sku)]={cat,name}}));
+const CAT_BY_SKU={};CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[skuKey(sku)]={cat,name}}));
 $('#sample').onclick=async()=>{
-  const have=new Set(items.map(i=>norm(i.sku))),todo=[];
-  CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(norm(sku)))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,cost:0,serials:[]})}));
+  const have=new Set(items.map(i=>skuKey(i.sku))),todo=[];
+  CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(skuKey(sku)))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,cost:0,serials:[]})}));
   if(!todo.length) return msg('#m_list','The product catalog is already loaded.','good');
   msg('#m_list','Adding '+todo.length+' items…');$('#sample').disabled=true;
   try{for(let i=0;i<todo.length;i+=10)await Promise.all(todo.slice(i,i+10).map(o=>put('items',o)));msg('#m_list','Added '+todo.length+' catalog items with zero stock. Use Record stock in, or import a file, to add quantities.','good')}catch(e){fail('#m_list',e)}
@@ -744,10 +784,10 @@ function impBuild(){
     let name=get(r,'name'),sku=get(r,'sku');const ser=uniq(parseSerials(get(r,'serial')));
     if(!name&&!sku){if(r.some(Boolean))skipped++;continue}
     if(/^(grand )?total\b/i.test(name)&&!sku&&!ser.length){skipped++;continue}
-    const key=sku?'m:'+norm(sku):'n:'+norm(name);
+    const key=skuKey(sku)?'m:'+skuKey(sku):'n:'+nameKey(name);
     let e=g.get(key);
     if(!e){
-      const ex=findItem(name,sku),cat=CAT_BY_SKU[norm(sku)];
+      const ex=findItem(name,sku),cat=CAT_BY_SKU[skuKey(sku)];
       e={name:(ex&&ex.name)||name||(cat&&cat.name)||sku,sku:(ex&&ex.sku)||sku,cat:(ex&&ex.cat)||matchCat(get(r,'cat'))||(cat&&cat.cat)||guessCat(name+' '+sku),cost:money(get(r,'cost'))||(ex&&ex.cost)||0,loose:0,ser:[],dup:[],ex};
       g.set(key,e);
     }
@@ -775,7 +815,8 @@ $('#imp_go').onclick=async()=>{
     for(let i=0;i<gs.length;i+=5){
       await Promise.all(gs.slice(i,i+5).map(async e=>{
         let it=e.ex&&items.find(x=>x.id===e.ex.id);
-        if(!it){it={id:uid(),name:e.name,sku:e.sku,cat:e.cat,qty:0,cost:e.cost,serials:[]};await put('items',it)}
+        if(!it)it=findItem(e.name,e.sku);
+        if(!it){it={id:newItemId(e.name,e.sku),name:e.name,sku:e.sku,cat:e.cat,qty:0,cost:e.cost,serials:[]};await createItem(it)}
         else if(!it.cost&&e.cost){if(db)await db.collection('items').doc(it.id).update({cost:e.cost});else await put('items',{...it,cost:e.cost})}
         const n=e.loose+e.ser.length;
         if(n) await adjust(it,'in',n,e.ser,'Imported from '+file);
@@ -883,7 +924,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();logView();dash();attView();boardView()};
+const render=()=>{tableStock();dupView();logView();dash();attView();boardView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
