@@ -38,7 +38,9 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Add to home screen
 
-Open the site on a phone, then use the browser's **Add to Home screen** (Android Chrome) or **Share → Add to Home Screen** (iPhone Safari). It opens full screen like an app.
+Tap **Install** at the top of the app. On Android (Chrome) and on a computer (Chrome or Edge) this installs it straight away; on iPhone it shows the steps (**Share → Add to Home Screen**). The app then opens from its own icon, full screen. The button is hidden when the app is already opened from the home screen.
+
+`sw.js` is what lets browsers install it. It always loads the latest version and only uses a saved copy when there is no connection.
 
 ## Notes
 

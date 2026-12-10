@@ -1,6 +1,8 @@
 {
+  "id": "./",
   "name": "Inventory and Attendance",
   "short_name": "Inventory",
+  "description": "Stock, invoices and staff check-ins",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

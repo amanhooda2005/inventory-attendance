@@ -35,7 +35,7 @@ nav button[aria-selected="true"]{background:var(--accb);color:var(--acc)}
 .who b{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:inline-block;vertical-align:bottom}
 .banner{background:var(--accb);color:var(--ink);font-size:13px;font-weight:600;padding:8px 20px;text-align:center;margin:0}
 .banner.err{background:none;color:var(--bad);border-bottom:1px solid var(--line)}
-main{max-width:1100px;margin:0 auto;padding:20px}
+main{max-width:1280px;margin:0 auto;padding:20px 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
 details.card>summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
 details.card>summary::-webkit-details-marker{display:none}
@@ -72,8 +72,10 @@ button.b.lnk{background:none;color:var(--acc);border:1px solid var(--line);paddi
 span.chip{cursor:text;user-select:all}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
-td.wrap{white-space:normal;min-width:180px;max-width:320px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+th{white-space:nowrap}
+td.n,th.n,td.nw,td .tag,td .b,td .chip{white-space:nowrap}
+td.wrap{min-width:160px;max-width:320px}
 th{color:var(--mut);font-weight:600;font-size:13px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accb);color:var(--acc);white-space:nowrap}
@@ -128,12 +130,41 @@ textarea.plain{font-family:inherit;font-size:16px}
 @media (max-width:600px){.invdoc{padding:16px}.invdoc .iparties,.invdoc .ifoot{grid-template-columns:1fr}.invdoc .itot table{min-width:0;width:100%}}
 @media print{body.printing>*:not(#printRoot){display:none!important}body.printing #printRoot{display:block!important}body.printing{background:#fff!important;padding:0!important}#printRoot .invdoc{padding:0;max-width:none;border-radius:0}@page{size:A4;margin:12mm}}
 th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
+@media (min-width:721px){
+  header{padding:12px 24px 8px;gap:8px 24px}
+  header .brand{order:1}
+  header .hdr-r{order:2;margin-left:auto}
+  header nav{order:3;flex:1 1 100%;flex-wrap:wrap;margin:0 -6px}
+}
+@media (min-width:1380px){
+  header{padding:12px 24px}
+  header nav{order:2;flex:0 1 auto;margin:0 auto}
+  header .hdr-r{order:3;margin-left:0}
+}
+/* Account tab */
+.teamgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cust cust" "staff pw";align-items:start}
+.teamgrid>.card{margin-bottom:0;min-width:0}
+#custCard{grid-area:cust}#adminCard{grid-area:staff}#pwCard{grid-area:pw}
+.teamgrid:has(#adminCard[hidden]){grid-template-columns:minmax(0,560px);grid-template-areas:"pw"}
+#pwCard .row>label{flex-basis:100%}
+#pwCard .row>button.b{flex:0 0 auto}
+.cuform{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-top:10px}
+.cuform .span{grid-column:1/-1}
+.cuform>button.b{justify-self:start}
+@media (max-width:900px){.teamgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"cust" "staff" "pw"}.teamgrid:has(#adminCard[hidden]){grid-template-columns:minmax(0,1fr)}}
+@media (max-width:440px){body:has(#installBtn:not([hidden])) .who>span{display:none}}
+#custList .empty{margin:0;padding:2px 0}
+@media (max-width:600px){.cuform{grid-template-columns:minmax(0,1fr)}.cuform>button.b{justify-self:stretch}}
+.steps{margin:6px 0 0;padding-left:22px;line-height:1.6}.steps li{margin:6px 0}
+.steps .ic{display:inline-flex;vertical-align:-4px;width:20px;height:20px}.steps .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:720px){
   header{padding:10px 14px;gap:8px}
   .mark{width:34px;height:34px}h1{font-size:16px}.sub{font-size:12px}
   .iconbtn .tl2{display:none}.iconbtn{padding:6px 10px}
   header .sub{display:none}
   .who .sia{display:none}.who b{max-width:40vw}.who .b{min-height:36px;padding:4px 12px;font-size:13px}
+  header{flex-wrap:nowrap}header .brand{flex:none}.hdr-r{flex:1 1 auto;justify-content:flex-end;gap:8px}.who{gap:8px}.who>span{min-width:0;overflow:hidden}
+  #installBtn{padding:6px 10px}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:2px;background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 14px rgba(0,0,0,.07)}
   nav button{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:12px;border-radius:10px;min-height:56px}
   nav svg{width:22px;height:22px}
@@ -154,17 +185,20 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   td:first-child{white-space:normal;min-width:120px}
   .ov{align-items:flex-end;padding:0}
   .sheet{border-radius:16px 16px 0 0;max-height:88vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
-  table.stack thead{display:none}
-  table.stack,table.stack tbody{display:block}
-  table.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  table.stack.s3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
-  table.stack td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;white-space:normal;text-align:left;min-width:0;max-width:none;overflow-wrap:anywhere;font-size:14px}
-  table.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:600}
-  table.stack td:first-child{grid-column:1/-1;font-size:16px;font-weight:800;min-width:0}
-  table.stack td:first-child::before,table.stack td[data-l=""]::before{display:none}
-  table.stack td.full{grid-column:1/-1}
-  table.stack td.full>input,table.stack td.full>button.b:not(.lnk){width:100%}
 }
+/* a table too wide for its box is shown as cards instead (phones always); see fitTables() */
+table.stack.cards thead{display:none}
+table.stack.cards,table.stack.cards tbody{display:block}
+table.stack.cards tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+table.stack.s3.cards tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+table.stack.cards td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;white-space:normal;text-align:left;min-width:0;max-width:none;overflow-wrap:anywhere;font-size:14px}
+table.stack.cards td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:600}
+table.stack.cards td:first-child{grid-column:1/-1;font-size:16px;font-weight:800;min-width:0}
+table.stack.cards td:first-child::before,table.stack.cards td[data-l=""]::before{display:none}
+table.stack.cards td.full{grid-column:1/-1}
+table.stack.cards td.full>input,table.stack.cards td.full>button.b:not(.lnk){width:100%}
+table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1}
+@media (min-width:721px){table.stack.s3.cards tr{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -180,6 +214,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
     <button role="tab" data-t="team" aria-selected="false" type="button" id="tabTeam"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg><span class="tl">Account</span></button>
   </nav>
   <div class="hdr-r">
+    <button class="iconbtn" id="installBtn" type="button" title="Put the app on your home screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg><span>Install<span class="tl2"> app</span></span></button>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tl2">Light</span></button>
     <div class="who" id="whoBox" hidden><span><span class="sia">Signed in as </span><b id="hdrName"></b></span><button class="b alt" id="logout" type="button">Sign out</button></div>
   </div>
@@ -274,7 +309,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 
 <section id="inv" hidden>
   <div class="card" id="reqCard" hidden>
-    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Customer requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 190px">Show<select id="req_f"><option value="open">New and seen</option><option value="">All</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option></select></label></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Customer requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 190px">Show<select id="req_f"><option value="open">New and seen</option><option value="">All</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option></select></label></div>
     <p class="note" style="margin-top:0">Requests that customers sent to you from the product page. Only you can see these.</p>
     <div id="reqList"></div>
     <p class="msg" id="m_req"></p>
@@ -346,8 +381,8 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 </section>
 
 <section id="team" hidden>
-  <div class="grid">
-    <div class="card">
+  <div class="teamgrid">
+    <div class="card" id="pwCard">
       <h2>Change my password</h2>
       <p class="note" id="pwNote" style="margin-top:0"></p>
       <div class="row">
@@ -358,15 +393,15 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
       </div>
       <p class="msg" id="m_pw"></p>
     </div>
-    <div class="card" id="custCard" hidden style="grid-column:1/-1">
+    <div class="card" id="custCard" hidden>
       <h2>Customers</h2>
       <p class="note" style="margin-top:0">Make a login for each customer. They sign in on the product page: <a class="loc" id="custLink" target="_blank" rel="noopener"></a></p>
       <details id="custAdd"><summary style="cursor:pointer;font-weight:700;color:var(--acc);min-height:32px">Add a customer</summary>
-        <div class="row" style="margin-top:8px">
-          <label style="flex-basis:200px">Customer name *<input id="cu_name" autocomplete="off"></label>
-          <label style="flex-basis:200px">Company<input id="cu_comp" autocomplete="off"></label>
+        <div class="cuform">
+          <label>Customer name *<input id="cu_name" autocomplete="off"></label>
+          <label>Company<input id="cu_comp" autocomplete="off"></label>
           <label>Phone<input id="cu_phone" inputmode="tel" autocomplete="off"></label>
-          <label class="full-w">Address<textarea class="plain" id="cu_addr" rows="2"></textarea></label>
+          <label class="span">Address<textarea class="plain" id="cu_addr" rows="2"></textarea></label>
           <button class="b" id="cu_go" type="button">Create login</button>
         </div>
       </details>
@@ -376,7 +411,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
         <div class="creds" id="cu_creds" style="margin:8px 0"></div>
         <div class="row"><button class="b" id="cu_copy" type="button">Copy login details</button><a class="b alt" id="cu_wa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Send on WhatsApp</a><button class="b alt" id="cu_done" type="button">Done</button></div>
       </div>
-      <div class="tw" id="custList" style="margin-top:12px"></div>
+      <div class="tw" id="custList" style="margin-top:8px"></div>
       <p class="note">If a customer loses their password, switch that login off and create a new one.</p>
     </div>
     <div class="card" id="adminCard" hidden>
@@ -515,14 +550,26 @@ async function del(name,id){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
 const fail=(id,e)=>msg(id,(e&&/permission[-_]denied/.test(e.code||''))?'You do not have permission to change this.':'Could not save: '+(e&&e.message||e),'err');
-const stackify=el=>el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.dataset.label||x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+const stackify=el=>{el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.dataset.label||x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});queueFit()};
+/* Tables show as tables when they fit their box, and as cards when they don't (always cards on phones), so nothing needs sideways scrolling. */
+const PHONE=matchMedia('(max-width:720px)');
+function fitTables(){
+  document.querySelectorAll('table.stack').forEach(t=>{
+    if(PHONE.matches&&!t.classList.contains('fitok')){t.classList.add('cards');return}
+    if(!t.offsetParent)return;              // on a hidden tab: checked when the tab opens (small tables marked fitok stay tables on phones when they fit)
+    t.classList.remove('cards');
+    if(t.offsetWidth>t.parentElement.clientWidth+1)t.classList.add('cards');
+  });
+}
+let fitReq=0;const queueFit=()=>{if(!fitReq)fitReq=requestAnimationFrame(()=>{fitReq=0;fitTables()})};
+addEventListener('resize',queueFit);
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
 
 /* ---------- tabs ---------- */
 function selectTab(t){
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
   ['dash','stock','inv','att','team'].forEach(s=>$('#'+s).hidden=s!==t);
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);fitTables();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
 
@@ -640,7 +687,7 @@ function tableStock(){
   const hitOf=i=>q?serOf(i).find(s=>norm(s).includes(q)):null;
   const withHist=new Set(moves.filter(m=>m.serials&&m.serials.length).map(m=>m.item));
   const r=items.filter(i=>(!c||i.cat===c)&&(!st||(st==='in'?i.qty>0:!(i.qty>0)))&&(!q||norm(i.name+' '+(i.sku||'')).includes(q)||hitOf(i))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
-  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${fmtQ(i.qty,isWire(i))}</td><td>${!isWire(i)&&(n||withHist.has(i.id))?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td>${isAdmin?`<button class="b lnk" type="button" data-edit="${esc(i.id)}">Edit</button> `:''}<button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
+  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${fmtQ(i.qty,isWire(i))}</td><td>${!isWire(i)&&(n||withHist.has(i.id))?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td class="nw">${isAdmin?`<button class="b lnk" type="button" data-edit="${esc(i.id)}">Edit</button> `:''}<button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
   stackify($('#tbl'));
   $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
   $('#tbl').querySelectorAll('[data-ser]').forEach(b=>b.onclick=()=>showSerials(b.dataset.ser));
@@ -655,7 +702,7 @@ function showSerials(id){
   $('#ov_t').textContent=it.name+(it.sku?' · '+it.sku:'');
   $('#ov_b').innerHTML=`<p class="note" style="margin-top:0">${plural(have.length,'serial number')} in stock${loose>0?`, plus ${plural(loose,'unit')} without a serial number`:''}.</p>
     ${have.length?`<div class="row" style="margin-bottom:6px"><button class="b alt" id="ov_copy" type="button">Copy all</button></div><div class="chips" style="max-height:none">${have.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
-    ${hist.length?`<h2 style="margin-top:18px">History</h2><div class="tw"><table class="stack"><thead><tr><th>Serial numbers</th><th>In / out</th><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>${hist.slice(0,100).map(m=>`<tr><td class="wrap">${esc(m.serials.join(', '))}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'In':'Out'} ${m.serials.length}</span></td><td>${when(m.at)}</td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td class="wrap">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+    ${hist.length?`<h2 style="margin-top:18px">History</h2><div class="tw"><table class="stack"><thead><tr><th>Serial numbers</th><th>In / out</th><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>${hist.slice(0,100).map(m=>`<tr><td class="wrap">${esc(m.serials.join(', '))}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'In':'Out'} ${m.serials.length}</span></td><td class="nw">${when(m.at)}</td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td class="wrap">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
   stackify($('#ov_b'));
   const cp=$('#ov_copy');if(cp)cp.onclick=()=>{navigator.clipboard.writeText(have.join('\n')).then(()=>cp.textContent='Copied',()=>cp.textContent='Could not copy')};
   $('#ov').hidden=false;$('#ov_x').focus();
@@ -697,7 +744,7 @@ const logRows=()=>{const by=$('#lg_by').value,t=$('#lg_type').value,q=norm($('#l
 function logView(){
   $('#lg_by').innerHTML=opts([['','Everyone'],...allAccounts().map(a=>[a.id,a.name])],$('#lg_by').value);
   const all=logRows(),r=all.slice(0,logLimit);
-  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td>${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
+  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td class="nw">${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
   stackify($('#logTbl'));
   $('#lg_more_w').hidden=all.length<=r.length;$('#lg_more').textContent=`Show ${num.format(Math.min(100,all.length-r.length))} more (${num.format(all.length-r.length)} older)`;
 }
@@ -817,7 +864,7 @@ $('#att_force').onclick=()=>{if(pendingLoc)mark(pendingLoc.kind,true)};
 const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
   const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200);
-  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td>${tm(a.inAt)}</td><td>${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
+  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td class="nw">${tm(a.inAt)}</td><td class="nw">${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
   stackify($('#attTbl'));
 }
 
@@ -1305,7 +1352,7 @@ $('#iv_x').onclick=closeIv;$('#ivOv').onclick=e=>{if(e.target.id==='ivOv')closeI
 $('#iv_print').onclick=()=>{if(!ivDoc)return;$('#printRoot').innerHTML=invHtml(ivDoc);document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(e){done()}setTimeout(done,60000)};
 function invListView(){
   const q=norm($('#inv_q').value),r=invoices.filter(d=>!q||norm([d.no,d.buyer&&d.buyer.name,d.buyer&&d.buyer.company,(d.lines||[]).map(l=>l.name+' '+l.sku+' '+(l.serials||[]).join(' ')).join(' ')].join(' ')).includes(q)).sort((a,b)=>(b.seq||0)-(a.seq||0)||b.at-a.at);
-  $('#invList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Invoice no.</th><th>Date</th><th>Customer</th><th class="n">Items</th><th class="n">Total</th><th>Made by</th><th></th></tr></thead><tbody>${r.slice(0,200).map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(d.date)}</td><td class="full">${esc(d.buyer&&d.buyer.name)}${d.buyer&&d.buyer.company?` <span class="sm">${esc(d.buyer.company)}</span>`:''}</td><td class="n">${num.format((d.lines||[]).length)}</td><td class="n">${inr.format(d.total||0)}</td><td>${esc(nameOf(d.by))}</td><td><button class="b lnk" type="button" data-iv="${esc(d.id)}">View</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${invoices.length?'No invoices match.':'No invoices yet. Tap Make invoice to bill a customer; the items go out of stock automatically.'}</p>`;
+  $('#invList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Invoice no.</th><th>Date</th><th>Customer</th><th class="n">Items</th><th class="n">Total</th><th>Made by</th><th></th></tr></thead><tbody>${r.slice(0,200).map(d=>`<tr><td>${esc(d.no)}</td><td class="nw">${esc(d.date)}</td><td class="full">${esc(d.buyer&&d.buyer.name)}${d.buyer&&d.buyer.company?` <span class="sm">${esc(d.buyer.company)}</span>`:''}</td><td class="n">${num.format((d.lines||[]).length)}</td><td class="n">${inr.format(d.total||0)}</td><td>${esc(nameOf(d.by))}</td><td><button class="b lnk" type="button" data-iv="${esc(d.id)}">View</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${invoices.length?'No invoices match.':'No invoices yet. Tap Make invoice to bill a customer; the items go out of stock automatically.'}</p>`;
   stackify($('#invList'));
   $('#invList').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const d=invoices.find(x=>x.id===b.dataset.iv);if(d)openIv(d)});
 }
@@ -1384,7 +1431,7 @@ function teamView(){
   $('#adminCard').hidden=!isAdmin;
   if(!isAdmin) return;
   const keep={};$('#roster').querySelectorAll('input').forEach(i=>keep[i.id]=i.value);
-  $('#roster').innerHTML=`<table class="stack"><thead><tr><th>Username</th><th>Role</th><th>Display name</th><th></th></tr></thead><tbody>${allAccounts().map(a=>{return `<tr><td>${esc(a.id)}</td><td>${a.role==='admin'?'Admin':'User'}</td><td class="full">${a.fixed?`<b>${esc(a.name)}</b>`:`<input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}">`}</td><td class="full">${a.fixed?'<span class="sm">Set in the app</span>':`<button class="b alt" type="button" data-save="${a.id}">Save</button>`}</td></tr>`}).join('')}</tbody></table>`;
+  $('#roster').innerHTML=`<table class="stack fitok"><thead><tr><th>Display name</th><th>Username</th><th>Role</th></tr></thead><tbody>${allAccounts().map(a=>`<tr><td>${a.fixed?`<b>${esc(a.name)}</b>`:`<span style="display:flex;gap:8px;width:100%"><input id="an_${a.id}" maxlength="40" value="${esc(a.name)}" aria-label="Display name for ${a.id}"><button class="b alt" type="button" data-save="${a.id}">Save</button></span>`}</td><td>${esc(a.id)}</td><td>${a.role==='admin'?'<span class="tag">Admin</span>':'User'}</td></tr>`).join('')}</tbody></table>`;
   Object.entries(keep).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
   stackify($('#roster'));
   $('#roster').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{
@@ -1496,6 +1543,44 @@ function applyTheme(t){
 }
 $('#themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
+
+/* ---------- install the app on the home screen (Android, iPhone, computer) ---------- */
+let instEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAndroid=/android/i.test(UA);
+const ICON_SHARE='<span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span>',ICON_DOTS='<b>⋮</b>';
+function installView(){$('#installBtn').hidden=isStandalone()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;installView()});
+addEventListener('appinstalled',()=>{instEvt=null;$('#installBtn').hidden=true;closeOv()});
+function installHelp(){
+  let h;
+  if(isIOS){
+    h=`<p class="note" style="margin-top:0">On iPhone or iPad, add it from Safari (Chrome works too on recent iPhones):</p><ol class="steps">
+      <li>Tap the <b>Share</b> button ${ICON_SHARE}. In Safari it is at the bottom of the screen; if you don’t see it, tap <b>•••</b> first. In Chrome it is in the address bar.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. The app now has its own icon on your home screen.</li></ol>`;
+  }else if(isAndroid){
+    h=`<p class="note" style="margin-top:0">Your browser didn’t offer to install it directly, so add it from the menu:</p><ol class="steps">
+      <li>In Chrome, tap the menu ${ICON_DOTS} at the top right. In Samsung Internet, tap ☰ at the bottom.</li>
+      <li>Tap <b>Install app</b> or <b>Add to Home screen</b> (in Samsung Internet: <b>Add page to › Home screen</b>).</li>
+      <li>Tap <b>Install</b> or <b>Add</b>. The app now has its own icon on your home screen.</li></ol>`;
+  }else{
+    h=`<p class="note" style="margin-top:0">On a computer, Chrome and Edge can install it as an app with its own window:</p><ol class="steps">
+      <li>Click the install icon at the right end of the address bar, or open the browser menu ${ICON_DOTS} and choose <b>Install</b> (in Chrome under <b>Cast, save and share</b>; in Edge under <b>Apps</b>).</li>
+      <li>Click <b>Install</b>.</li></ol>
+      <p class="note">On a phone, open this site and tap <b>Install</b> at the top.</p>`;
+  }
+  $('#ov_t').textContent='Install the app';
+  $('#ov_b').innerHTML=h+'<p class="note" style="margin-bottom:0">Open it from the new icon and sign in once. It opens full screen, like any other app.</p>';
+  $('#ov').hidden=false;$('#ov_x').focus();
+}
+$('#installBtn').onclick=async()=>{
+  if(!instEvt)return installHelp();
+  const e=instEvt;instEvt=null;
+  try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')$('#installBtn').hidden=true}catch(x){installHelp()}
+};
+installView();matchMedia('(display-mode: standalone)').addEventListener('change',installView);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- boot ---------- */
 async function bootFirebase(){
