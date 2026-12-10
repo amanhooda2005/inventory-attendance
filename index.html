@@ -3,7 +3,7 @@
 <title>Inventory and Attendance</title>
 <meta name="description" content="Inventory and staff attendance app: stock in and out with serial numbers, file import, analytics and location-stamped staff check-ins.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f1e1d">
+<meta name="theme-color" content="#cc7400">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('amg_theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Michroma&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f6f5f3;--card:#fff;--ink:#1f1f1f;--mut:#6b6762;--line:#e3dfda;--acc:#e4581a;--onacc:#fff;--accb:#fdeadd;--warn:#b26b00;--bad:#c0392b;--ok:#2a7d4f}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141413;--card:#1f1e1d;--ink:#f2efeb;--mut:#a39d95;--line:#34312e;--acc:#ff8a4c;--onacc:#1b1209;--accb:#3b2415;--warn:#e0a03a;--bad:#ef7a6c;--ok:#5cc38a}
@@ -136,11 +136,27 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   header .hdr-r{order:2;margin-left:auto}
   header nav{order:3;flex:1 1 100%;flex-wrap:wrap;margin:0 -6px}
 }
-@media (min-width:1380px){
+@media (min-width:1800px){
   header{padding:12px 24px}
   header nav{order:2;flex:0 1 auto;margin:0 auto}
   header .hdr-r{order:3;margin-left:0}
 }
+/* Header: orange bar with dark text in light mode, a deeper orange in dark mode; tabs in Michroma */
+:root{--hdr:#ff9000;--hdr-ink:#1b1b1b;--hdr-mut:#4a3215;--hdr-line:#1b1b1b;--hdr-on:#fff3e6;--hdr-on-ink:#c2410c;--hdr-sub:#fff;--hdr-hover:rgba(0,0,0,.08)}
+:root[data-theme="dark"]{--hdr:#cc7400;--hdr-ink:#1b1209;--hdr-mut:#3a2306;--hdr-line:#120c05;--hdr-on:#1f1e1d;--hdr-on-ink:#ff9000;--hdr-sub:#fff;--hdr-hover:rgba(0,0,0,.12)}
+header{background:var(--hdr);border-bottom:3px solid var(--hdr-line);color:var(--hdr-ink)}
+header .sub{color:var(--hdr-sub)}
+header .iconbtn,header #logout{background:none;border:1.5px solid var(--hdr-ink);color:var(--hdr-ink)}
+header .iconbtn:hover,header #logout:hover{background:var(--hdr-hover)}
+header .who{color:var(--hdr-mut)}header .who b{color:var(--hdr-ink)}
+header :focus-visible{outline:2px solid var(--hdr-ink);outline-offset:2px}
+@media (min-width:721px){
+  header nav button{color:var(--hdr-ink);font-family:"Michroma",sans-serif;font-size:17px;font-weight:400;letter-spacing:.2px;padding:8px 16px;min-height:46px;border-radius:10px}
+  header nav button svg{width:20px;height:20px}
+  header nav button:hover:not([aria-selected="true"]){background:var(--hdr-hover)}
+  header nav button[aria-selected="true"]{background:var(--hdr-on);color:var(--hdr-on-ink)}
+}
+@media (min-width:721px) and (max-width:1000px){header nav button{font-size:14px;padding:8px 12px}}
 /* Account tab */
 .teamgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cust cust" "staff pw" "mgr pw";align-items:start}
 .teamgrid>.card{margin-bottom:0;min-width:0}
@@ -1593,7 +1609,7 @@ $('#logout').onclick=()=>{if(auth)auth.signOut().catch(()=>{});leave()};
 const ICON_SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',ICON_MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
 function applyTheme(t){
   document.documentElement.dataset.theme=t;try{localStorage.setItem('amg_theme',t)}catch(e){}
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#1f1e1d':'#ffffff';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#cc7400':'#ff9000';
   const b=$('#themeBtn');b.innerHTML=(t==='dark'?ICON_SUN:ICON_MOON)+`<span class="tl2">${t==='dark'?'Light':'Dark'}</span>`;
   b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');b.title=b.getAttribute('aria-label');
 }
