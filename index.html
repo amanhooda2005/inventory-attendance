@@ -106,6 +106,10 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 .ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet{background:var(--card);color:var(--ink);width:min(680px,100%);max-height:86vh;overflow:auto;border-radius:16px;padding:18px}
 .sheet.wide{width:min(1120px,100%);padding-bottom:0}
+.draftbar{background:var(--accb);color:var(--acc);font-weight:800;text-align:center;padding:8px 10px;border-radius:8px;margin-bottom:12px}
+.pvlist{margin:0 0 12px;padding:10px 14px 10px 32px;border-radius:10px;font-size:14px;line-height:1.5}
+.pvlist.bad{border:1px solid var(--bad);color:var(--bad)}.pvlist.warn{border:1px solid var(--warn);color:var(--warn)}
+.pvlist b{display:block;margin-left:-18px;margin-bottom:2px;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .segb{border:0;background:none;color:var(--mut);font:inherit;font-weight:700;padding:7px 14px;border-radius:8px;min-height:38px;cursor:pointer}
 .segb[aria-selected="true"]{background:var(--accb);color:var(--acc)}
@@ -501,7 +505,16 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </div>
   <div class="tw" id="in_tot" style="margin-top:10px"></div>
   <p class="msg" id="m_in"></p>
-  <div class="impbar"><button class="b" id="in_go" type="button">Generate invoice</button><button class="b alt" id="in_cancel" type="button">Cancel</button></div>
+  <div class="impbar"><button class="b" id="in_go" type="button">Generate invoice</button><button class="b alt" id="in_pv" type="button">Preview</button><button class="b alt" id="in_cancel" type="button">Cancel</button></div>
+</div></div>
+
+<div class="ov" id="pvOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="pv_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:10px"><h2 id="pv_t" style="margin:0;flex:1 1 auto;min-width:0;font-size:17px">Invoice preview</h2><button class="b alt" id="pv_x" type="button">Close</button></div>
+  <div id="pv_notes"></div>
+  <div class="draftbar">Preview · not saved yet. Nothing has left stock.</div>
+  <div class="tw" id="pv_b"></div>
+  <p class="msg" id="m_pv"></p>
+  <div class="impbar"><button class="b" id="pv_go" type="button">Generate invoice</button><button class="b alt" id="pv_edit" type="button">Edit invoice</button><button class="b alt" id="pv_cancel" type="button">Cancel</button></div>
 </div></div>
 
 <div class="ov" id="ivOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="iv_t">
@@ -742,7 +755,7 @@ function showSerials(id){
 }
 const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ivOv').hidden)closeIv();else if(!$('#invOv').hidden)closeInv();else if(!$('#editOv').hidden)closeEdit();else if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pvOv').hidden){closePreview();closeInv()}else if(!$('#ivOv').hidden)closeIv();else if(!$('#invOv').hidden)closeInv();else if(!$('#editOv').hidden)closeEdit();else if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
 
 /* ---------- duplicates: the same model (or same name, without a model) listed more than once ---------- */
 const dupGroups=()=>{const g={};items.forEach(i=>{const k=itemKey(i);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)};
@@ -1149,16 +1162,17 @@ function invFromReq(q){
   openInv();INV.fromReq=q.id;
   const c=customers.find(x=>x.id===q.cust)||{};
   $('#in_cname').value=q.custName||c.name||'';$('#in_ccomp').value=q.company||c.company||'';$('#in_cphone').value=q.phone||c.phone||'';$('#in_caddr').value=q.address||c.address||'';
-  const missing=[];
+  const g=$('#in_tax').value==='none'?0:18;
   (q.lines||[]).forEach(l=>{
-    const it=items.find(i=>skuKey(i.sku)&&skuKey(i.sku)===skuKey(l.sku));
-    if(!it||!(it.qty>0)){missing.push(`${l.name} (${l.sku})`);return}
-    const w=isWire(it),has=!w&&serOf(it).length>0,free=w?(it.qty||0):(it.qty||0)-serOf(it).length;
-    INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:[],loose:w?Math.min(+l.qty||0,it.qty||0):(has?Math.min(+l.qty||0,Math.max(0,free)):Math.min(+l.qty||0,it.qty||0)),rate:it.price||it.cost||0,gst:18,hsn:it.hsn||'',f:'',want:+l.qty||0});
+    const want=+l.qty||0,it=items.find(i=>skuKey(i.sku)&&skuKey(i.sku)===skuKey(l.sku));
+    if(!it){INV.lines.push({item:'',name:l.name,sku:l.sku||'',w:false,serials:[],loose:want,rate:0,gst:g,hsn:'',f:'',want});return}
+    const w=isWire(it),ser=w?[]:serOf(it).slice(0,want); // the first serial numbers in stock
+    INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:ser,loose:w?want:want-ser.length,rate:it.price||it.cost||0,gst:g,hsn:it.hsn||'',f:'',want});
   });
   invPickView();invLinesView();invTotView();
   if(q.status==='new')setReq(q,{status:'seen'}).catch(()=>{});
-  msg('#m_in',missing.length?`Not in stock, so left out: ${missing.join(', ')}.`:'Filled in from the customer’s request. Pick serial numbers where needed and set prices.',missing.length?'err':'');
+  msg('#m_in','');
+  openPreview();
 }
 
 /* ---------- customer logins (admins) ---------- */
@@ -1314,10 +1328,11 @@ function invLinesView(){
     return `<div class="card line" data-k="${k}">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="flex:1 1 auto;min-width:0">${esc(l.name)}${l.sku?` <span class="sm">${esc(l.sku)}</span>`:''}</b><button class="b del" type="button" data-rm="${k}" style="flex:none">Remove</button></div>
       ${l.want?`<div class="hint" style="color:var(--acc)">Customer asked for ${fmtQ(l.want,l.w)}</div>`:''}
+      ${!l.item?'<div class="hint" style="color:var(--bad)">Not in the stock list. Add it to stock first, or remove it from this invoice.</div>':''}
       <div class="hint">${l.w?fmtQ(it.qty,true)+' in stock':`${num.format(it.qty||0)} in stock${have.length?` (${plural(have.length,'serial number')}${loose>0?`, ${num.format(loose)} without`:''})`:''}`}</div>
       ${have.length?`<div class="hint" style="margin-top:8px">Tap the serial numbers being sold</div><input type="search" data-f="${k}" placeholder="Filter serial numbers" value="${esc(l.f)}" style="margin-top:4px"><div class="chips" data-chips="${k}"></div>`:''}
       <div class="row" style="margin-top:8px">
-        ${l.w||!have.length||loose>0?`<label>${l.w?'Length (m)':have.length?'Units without serial no.':'Quantity'}<input type="number" inputmode="${l.w?'decimal':'numeric'}" min="0" step="${l.w?'0.01':'1'}" data-q="${k}" value="${esc(l.loose)}"></label>`:''}
+        ${l.w||!have.length||loose>0||+l.loose>0?`<label>${l.w?'Length (m)':have.length?'Units without serial no.':'Quantity'}<input type="number" inputmode="${l.w?'decimal':'numeric'}" min="0" step="${l.w?'0.01':'1'}" data-q="${k}" value="${esc(l.loose)}"></label>`:''}
         <label>Rate per ${l.w?'metre':'unit'} (₹, before GST)<input type="number" inputmode="decimal" min="0" step="0.01" data-r="${k}" value="${esc(l.rate)}"></label>
         <label>GST %<select data-g="${k}">${opts([0,5,12,18,28].map(g=>[String(g),g+'%']),String(l.gst))}</select></label>
         <label>HSN / SAC<input data-h="${k}" inputmode="numeric" value="${esc(l.hsn)}"></label>
@@ -1358,25 +1373,52 @@ function invTotView(){
   $('#in_tot').innerHTML=`<table style="max-width:420px;margin-left:auto"><tbody>${totRows(c).map(([k,v])=>`<tr><td>${k}</td><td class="n">${inr2(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${inr2(c.total)}</b></td></tr></tbody></table><p class="note" style="text-align:right;margin:6px 0 0">${inWords(c.total)}</p>`;
   $('#in_go').textContent=c.L.length?`Generate invoice · ${inr.format(c.total)}`:'Generate invoice';
 }
-/* Generating: one step that saves the invoice, takes its items out of stock and logs who did it. */
-$('#in_go').onclick=async()=>{
-  if(!INV)return;
-  const buyer={name:$('#in_cname').value.trim(),company:$('#in_ccomp').value.trim(),phone:$('#in_cphone').value.trim(),email:$('#in_cemail').value.trim(),address:$('#in_caddr').value.trim(),gstin:$('#in_cgstin').value.trim().toUpperCase(),state:$('#in_cstate').value.trim()};
-  if(!buyer.name) return msg('#m_in','Enter the customer name.','err');
-  if(!INV.lines.length) return msg('#m_in','Add at least one item.','err');
-  const c=invCalc(),date=$('#in_date').value&&$('#in_date').value<=todayStr()?$('#in_date').value:todayStr();
-  for(const l of c.L){
-    if(!(l.q>0)) return msg('#m_in',`Enter a ${l.w?'length':'quantity'} or pick serial numbers for ${l.name}.`,'err');
-    const it=items.find(i=>i.id===l.item);if(!it) return msg('#m_in',`${l.name} is no longer in the stock list.`,'err');
-    const have=serOf(it),miss=l.serials.filter(s=>!have.includes(s)),loose=l.w?(it.qty||0):(it.qty||0)-have.length,lq=l.w?l.q:Math.max(0,Math.floor(+l.loose||0));
-    if(miss.length) return msg('#m_in',`Not in stock any more for ${l.name}: ${listOf(miss)}.`,'err');
-    if(lq>loose+1e-9) return msg('#m_in',`Only ${fmtQ(Math.max(0,loose),l.w)} of ${l.name} ${have.length&&!l.w?'without a serial number ':''}in stock.`,'err');
+/* What would stop the invoice being generated (blocking), and what is worth a second look (prices not set). */
+function invProblems(){
+  const out=[];if(!INV)return out;
+  if(!$('#in_cname').value.trim())out.push('Enter the customer name.');
+  if(!INV.lines.length)out.push('Add at least one item.');
+  for(const l of invCalc().L){
+    const it=items.find(i=>i.id===l.item),asked=l.want?` (customer asked for ${fmtQ(l.want,l.w)})`:'';
+    if(!it){out.push(`${l.name}${l.sku?' · '+l.sku:''} is not in the stock list. Add it to stock, or remove it from the invoice.`);continue}
+    if(!(l.q>0)){out.push(`Enter a ${l.w?'length':'quantity'} or pick serial numbers for ${l.name}.`);continue}
+    const have=serOf(it),miss=l.serials.filter(x=>!have.includes(x)),loose=l.w?(it.qty||0):(it.qty||0)-have.length,lq=l.w?l.q:Math.max(0,Math.floor(+l.loose||0));
+    if(miss.length){out.push(`Not in stock any more for ${l.name}: ${listOf(miss)}.`);continue}
+    if(lq>loose+1e-9)out.push(have.length&&!l.w?`Only ${plural(have.length,'unit')} of ${l.name} in stock${asked}; ${num.format(lq)} more ${lq===1?'has':'have'} no serial number in stock.`:`Only ${fmtQ(Math.max(0,loose),l.w)} of ${l.name} in stock${asked}.`);
   }
-  const at=Date.now(),s=seller(),sellerSnap={};SE_F.forEach(k=>sellerSnap[k]=s[k]||'');
+  return out;
+}
+const invWarnings=()=>INV?invCalc().L.filter(l=>!(+l.rate>0)).map(l=>`No price set for ${l.name}.`):[];
+const invBuyer=()=>({name:$('#in_cname').value.trim(),company:$('#in_ccomp').value.trim(),phone:$('#in_cphone').value.trim(),email:$('#in_cemail').value.trim(),address:$('#in_caddr').value.trim(),gstin:$('#in_cgstin').value.trim().toUpperCase(),state:$('#in_cstate').value.trim()});
+function invDraft(){
+  const c=invCalc(),s=seller(),sellerSnap={};SE_F.forEach(k=>sellerSnap[k]=s[k]||'');
+  const date=$('#in_date').value&&$('#in_date').value<=todayStr()?$('#in_date').value:todayStr();
   const lines=c.L.map(l=>({item:l.item,name:l.name,sku:l.sku,hsn:String(l.hsn||'').trim(),unit:l.w?'m':'Nos',qty:l.q,serials:l.serials,rate:l.rate,value:l.taxable,gst:l.g,taxable:l.net,tax:l.tax,amount:l.amount}));
-  const base={id:uid(),date,at,by:myId,byName:myName,seller:sellerSnap,buyer,taxType:c.tt,lines,subtotal:c.sub,discount:c.disc,cgst:c.cgst,sgst:c.sgst,igst:c.igst,roundOff:c.roundOff,total:c.total,notes:$('#in_notes').value.trim()};
+  return{c,lines,base:{id:uid(),date,at:Date.now(),by:myId,byName:myName,seller:sellerSnap,buyer:invBuyer(),taxType:c.tt,lines,subtotal:c.sub,discount:c.disc,cgst:c.cgst,sgst:c.sgst,igst:c.igst,roundOff:c.roundOff,total:c.total,notes:$('#in_notes').value.trim()}};
+}
+/* Preview: the invoice exactly as it will look, before anything is saved or leaves stock. */
+function openPreview(){
+  if(!INV)return;
+  const {base}=invDraft(),bad=invProblems(),warn=invWarnings();
+  $('#pv_b').innerHTML=invHtml({...base,no:invNo(nextSeq())});
+  $('#pv_notes').innerHTML=(bad.length?`<ul class="pvlist bad"><b>Fix before generating:</b>${bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+(warn.length?`<ul class="pvlist warn"><b>Check:</b>${warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
+  $('#pv_go').disabled=!!bad.length;$('#pv_go').textContent=bad.length?'Generate invoice':`Generate invoice · ${inr.format(base.total)}`;
+  msg('#m_pv','');$('#invOv').hidden=true;$('#pvOv').hidden=false;fitDoc($('#pv_b'));$('#pvOv').scrollTop=0;$('#pv_edit').focus();
+}
+function closePreview(){$('#pvOv').hidden=true}
+$('#in_pv').onclick=openPreview;
+$('#pv_edit').onclick=()=>{closePreview();if(INV){$('#invOv').hidden=false;invLinesView();invTotView()}};
+$('#pv_x').onclick=$('#pv_cancel').onclick=()=>{closePreview();closeInv()};
+$('#pvOv').onclick=e=>{if(e.target.id==='pvOv'){closePreview();closeInv()}};
+$('#pv_go').onclick=()=>generateInv('#m_pv');
+$('#in_go').onclick=()=>generateInv('#m_in');
+/* Generating: one step that saves the invoice, takes its items out of stock and logs who did it. */
+async function generateInv(m){
+  if(!INV)return;
+  const bad=invProblems();if(bad.length)return msg(m,bad[0],'err');
+  const {c,lines,base}=invDraft(),buyer=base.buyer,at=base.at;
   const move=(l,no,i)=>({id:uid()+i,item:l.item,name:l.name,sku:l.sku,type:'out',qty:l.qty,unit:l.unit==='m'?'m':'',serials:l.serials,note:`Invoice ${no} · ${buyer.name}`,inv:no,by:myId||'',at});
-  $('#in_go').disabled=true;msg('#m_in','Generating…');
+  $('#in_go').disabled=$('#pv_go').disabled=true;msg(m,'Generating…');
   try{
     let doc;
     if(db){
@@ -1396,11 +1438,11 @@ $('#in_go').onclick=async()=>{
       await put('invoices',doc);
       for(const [i,l] of lines.entries()){const it=items.find(x=>x.id===l.item);await adjust(it,'out',l.qty,l.serials,`Invoice ${no} · ${buyer.name}`,{inv:no});const cur=items.find(x=>x.id===l.item);await put('items',{...cur,price:l.rate,...(l.hsn?{hsn:l.hsn}:{})})}
     }
-    const fromReq=INV&&INV.fromReq;closeInv();msg('#m_in','');openIv(doc);
+    const fromReq=INV&&INV.fromReq;closePreview();closeInv();msg('#m_in','');msg('#m_pv','');openIv(doc);
     if(fromReq){const rq=requests.find(x=>x.id===fromReq);if(rq)setReq(rq,{status:'invoiced',invoiceNo:doc.no}).catch(()=>{})}msg('#m_iv',`Invoice ${doc.no} saved. ${plural(lines.length,'item')} taken out of stock under your name.`,'good');
-  }catch(e){msg('#m_in',e&&/permission[-_]denied/.test(e.code||'')?'The database rules don’t allow invoices yet. Ask the admin to publish the updated Firestore rules.':(e&&e.message)||String(e),'err')}
-  finally{$('#in_go').disabled=false}
-};
+  }catch(e){msg(m,e&&/permission[-_]denied/.test(e.code||'')?'The database rules don’t allow invoices yet. Ask the admin to publish the updated Firestore rules.':(e&&e.message)||String(e),'err')}
+  finally{$('#in_go').disabled=false;$('#pv_go').disabled=!!invProblems().length}
+}
 function invHtml(d){
   const s=d.seller||{},b=d.buyer||{},gst=d.taxType!=='none';
   const line=v=>v?`<div>${esc(v)}</div>`:'';
@@ -1421,7 +1463,11 @@ function invHtml(d){
 }
 const inr2v=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}),inr2=v=>inr2v.format(+v||0);
 let ivDoc=null;
-function openIv(d){ivDoc=d;$('#iv_t').textContent=`Invoice ${d.no}`;msg('#m_iv','');$('#iv_b').innerHTML=invHtml(d);$('#ivOv').hidden=false;$('#iv_x').focus()}
+/* On narrow screens the invoice is shown as a whole page scaled to fit, like a PDF, instead of scrolling sideways. */
+const DOCW=760;
+function fitDoc(box){const d=box&&box.querySelector('.invdoc');if(!d)return;d.style.zoom='';d.style.width='';d.style.maxWidth='';const w=box.clientWidth;if(w&&w<DOCW){d.style.width=DOCW+'px';d.style.maxWidth='none';d.style.zoom=(w/DOCW).toFixed(4)}}
+addEventListener('resize',()=>{if(!$('#pvOv').hidden)fitDoc($('#pv_b'));if(!$('#ivOv').hidden)fitDoc($('#iv_b'))});
+function openIv(d){ivDoc=d;$('#iv_t').textContent=`Invoice ${d.no}`;msg('#m_iv','');$('#iv_b').innerHTML=invHtml(d);$('#ivOv').hidden=false;fitDoc($('#iv_b'));$('#iv_x').focus()}
 function closeIv(){$('#ivOv').hidden=true;ivDoc=null}
 $('#iv_x').onclick=closeIv;$('#ivOv').onclick=e=>{if(e.target.id==='ivOv')closeIv()};
 $('#iv_print').onclick=()=>{if(!ivDoc)return;$('#printRoot').innerHTML=invHtml(ivDoc);document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(e){done()}setTimeout(done,60000)};
@@ -1573,7 +1619,7 @@ function enter(u){
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();$('#mv_find').value='';closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
+  stopWatches();closeOv();impClear();$('#mv_find').value='';closePreview();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
