@@ -832,7 +832,7 @@ async function mark(kind,force){
   if(kind==='out'&&ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
   $('#cin').disabled=$('#cout').disabled=true;$('#att_force').hidden=true;
   if(kind==='out'){
-    try{const at=Date.now();await put('attendance',{...ex,outAt:at});msg('#m_att',`Checked out at ${tm(at)}.`,'good')}
+    try{const cur=att.find(a=>a.id===id)||ex;if(cur.outAt)return msg('#m_att','You already checked out today at '+tm(cur.outAt)+' (on another device).','err');const at=Date.now();await put('attendance',{...cur,outAt:at});msg('#m_att',`Checked out at ${tm(at)}.`,'good')}
     catch(e){fail('#m_att',e)}finally{$('#cin').disabled=$('#cout').disabled=false}
     return;
   }
@@ -853,6 +853,9 @@ async function mark(kind,force){
     pendingLoc=null;
     msg('#m_att','Saving…');
     Object.assign(loc,await placeName(loc.lat,loc.lng));
+    // the same person may be signed in on a phone and a laptop: don't overwrite a check-in made on the other one meanwhile
+    const already=att.find(a=>a.id===id)||(db?await db.collection('attendance').doc(id).get().then(d=>d.exists?d.data():null).catch(()=>null):null);
+    if(already) return msg('#m_att','You already checked in today at '+tm(already.inAt)+' (on another device).','err');
     const at=Date.now();
     await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
     msg('#m_att',`Checked in at ${tm(at)}. Location: ${locText(loc)} (±${fmtAcc(loc.acc)}).`,loc.acc>ROUGH_ACC?'':'good');
