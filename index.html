@@ -424,6 +424,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
       <details id="custAdd"><summary style="cursor:pointer;font-weight:700;color:var(--acc);min-height:32px">Add a customer</summary>
         <div class="cuform">
           <label>Customer name *<input id="cu_name" autocomplete="off"></label>
+          <label>Username<input id="cu_user" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Made from the name"></label>
           <label>Company<input id="cu_comp" autocomplete="off"></label>
           <label>Phone<input id="cu_phone" inputmode="tel" autocomplete="off"></label>
           <label class="span">Address<textarea class="plain" id="cu_addr" rows="2"></textarea></label>
@@ -1188,22 +1189,38 @@ function custView(){
     if(c.active&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to switch off';return}
     try{await put('customers',{...c,active:!c.active});msg('#m_cu',`${c.name} can ${c.active?'no longer':'now'} sign in.`,'good')}catch(e){fail('#m_cu',e)}});
 }
+/* Customer usernames are made from the customer's name: "Ravi Kumar" -> ravikumar (ravikumar2 if that one is taken). */
+const userFromName=n=>String(n||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24);
+const RESERVED=/^(admin\d*|user\d+|products\d+)$/;
+let cuUserEdited=false;
+$('#cu_name').addEventListener('input',()=>{if(!cuUserEdited)$('#cu_user').value=userFromName($('#cu_name').value)});
+$('#cu_user').addEventListener('input',()=>{const v=$('#cu_user').value,c=v.toLowerCase().replace(/[^a-z0-9]/g,'');if(c!==v)$('#cu_user').value=c;cuUserEdited=!!c});
 $('#cu_go').onclick=async()=>{
   const name=$('#cu_name').value.trim(),company=$('#cu_comp').value.trim(),phone=$('#cu_phone').value.trim(),address=$('#cu_addr').value.trim();
   if(!name) return msg('#m_cu','Enter the customer name.','err');
   if(!db) return msg('#m_cu','Customer logins need the shared database.','err');
+  let base=($('#cu_user').value.trim()||userFromName(name)).toLowerCase();
+  if(!base) return msg('#m_cu','Type a username for this customer: English letters and numbers.','err');
+  if(base.length<2)base+='1';
+  if(RESERVED.test(base)) return msg('#m_cu',`${base} is kept for staff logins. Choose another username.`,'err');
   $('#cu_go').disabled=true;msg('#m_cu','Creating the login…');
   try{
-    const seq=await db.runTransaction(async t=>{const ref=db.collection('counters').doc('customers'),sn=await t.get(ref),n=(sn.exists&&sn.data().next)||1;t.set(ref,{id:'customers',next:n+1});return n});
-    const username='cust'+String(seq).padStart(4,'0'),pw=genPw();
-    const app2=firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker'),a2=app2.auth();
-    const cred=await a2.createUserWithEmailAndPassword(username+'@'+EMAIL_DOMAIN,pw);const cuid=cred.user.uid;await a2.signOut();
+    const pw=genPw(),used=new Set(customers.map(c=>c.username)),app2=firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker'),a2=app2.auth();
+    let username='',cred=null;
+    for(let n=1;n<=50&&!cred;n++){
+      const u=n===1?base:base+n;if(used.has(u)||RESERVED.test(u))continue;
+      try{cred=await a2.createUserWithEmailAndPassword(u+'@'+EMAIL_DOMAIN,pw);username=u}
+      catch(e){if((e&&e.code||'')!=='auth/email-already-in-use')throw e}
+    }
+    if(!cred) throw new Error('Could not find a free username. Type a different one.');
+    const cuid=cred.user.uid;await a2.signOut();
     await put('customers',{id:cuid,username,name,company,phone,address,active:true,createdBy:myId,at:Date.now()});
     const text=`Hello ${name},\nYou can now see our products and send us your requirement here:\n${custPage()}\nUsername: ${username}\nPassword: ${pw}`;
     $('#cu_creds').innerHTML=`Username: <b>${esc(username)}</b><br>Password: <b>${esc(pw)}</b>`;
     $('#cu_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#cu_copy').textContent='Copied'},()=>{$('#cu_copy').textContent='Could not copy'});$('#cu_copy').textContent='Copy login details';
     const ph=phone.replace(/\D/g,''),to=ph.length===10?'91'+ph:ph;$('#cu_wa').href=`https://wa.me/${to}?text=${encodeURIComponent(text)}`;
-    $('#cu_new').hidden=false;['#cu_name','#cu_comp','#cu_phone','#cu_addr'].forEach(s=>$(s).value='');msg('#m_cu','');
+    $('#cu_new').hidden=false;['#cu_name','#cu_user','#cu_comp','#cu_phone','#cu_addr'].forEach(s=>$(s).value='');cuUserEdited=false;
+    msg('#m_cu',username!==base?`${base} was already taken, so this login is ${username}.`:'',username!==base?'good':'');
   }catch(e){const c=e&&e.code||'';msg('#m_cu',/permission[-_]denied/.test(c)?'The database rules don’t allow customer logins yet. Publish the updated Firestore rules first.':/operation-not-allowed|admin-restricted/.test(c)?'Firebase is not allowing new sign-ups. In Firebase console › Authentication › Settings, allow creating users.':'Could not create the login: '+((e&&e.message)||c),'err')}
   finally{$('#cu_go').disabled=false}
 };
