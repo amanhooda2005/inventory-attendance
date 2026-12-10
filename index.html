@@ -209,6 +209,7 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
     <h2>Record stock in</h2>
     <p class="note" style="margin-top:0">Stock goes out automatically when an invoice is made in the Invoices tab.</p>
     <div class="row">
+      <label class="full-w">Find item<input id="mv_find" type="search" placeholder="Type a name, model no. or serial number" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="hint" id="mv_findh"></span></label>
       <label class="full-w">Item<select id="mv_item"></select></label>
       <input type="hidden" id="mv_type" value="in">
       <label><span id="mv_qtyt">Quantity</span><input id="mv_qty" type="number" inputmode="numeric" min="0" value="1"></label>
@@ -571,6 +572,26 @@ function mvSync(){
   const u=w?[]:serialHint($('#mv_ser'),$('#mv_hint'),'Quantity is counted from the serial numbers when you enter them.');
   $('#mv_qty').disabled=u.length>0;if(u.length)$('#mv_qty').value=u.length;
 }
+/* Record stock in: the search box narrows the item list below it */
+function mvMatch(i,q,words,k){
+  if(!q)return 1;
+  const text=norm(i.name+' '+(i.sku||'')+' '+(i.cat||''));
+  if(k&&skuKey(i.sku)===k)return 4;                       // exact model no.
+  if(k&&k.length>=3&&skuKey(i.sku).includes(k))return 3;  // part of a model no., ignoring dashes and spaces
+  if(words.every(w=>text.includes(w)))return 2;           // every word in the name, model no. or category
+  if(q.length>=3&&serOf(i).some(x=>norm(x).includes(q)))return 1; // a serial number already in stock
+  return 0;
+}
+function mvPickView(typing){
+  const cur=$('#mv_item').value,q=norm($('#mv_find').value),words=q.split(/\s+/).filter(Boolean),k=skuKey(q);
+  const r=items.map(i=>[i,mvMatch(i,q,words,k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)).map(x=>x[0]);
+  const keep=!typing&&r.some(i=>i.id===cur); // while typing, the best match is picked; on a data refresh the chosen item stays
+  $('#mv_item').innerHTML=!items.length?'<option value="">No items yet</option>':r.length?opts(r.map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${fmtQ(i.qty,isWire(i))})`]),keep?cur:r[0].id):'<option value="">No items match your search</option>';
+  $('#mv_findh').textContent=!items.length?'':q?(r.length?`${plural(r.length,'item')} ${r.length===1?'matches':'match'}. Pick from the list below.`:'Nothing matches. Check the spelling, or add it under Add an item.'):`${plural(items.length,'item')}. Type to narrow the list.`;
+  mvSync();
+}
+$('#mv_find').addEventListener('input',()=>mvPickView(true));
+$('#mv_find').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const it=items.find(x=>x.id===$('#mv_item').value);(it&&!isWire(it)?$('#mv_ser'):$('#mv_qty')).focus()}});
 $('#mv_item').addEventListener('change',mvSync);$('#mv_ser').addEventListener('input',mvSync);
 
 $('#addMove').onclick=async()=>{
@@ -624,9 +645,7 @@ function tableStock(){
   $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
   $('#tbl').querySelectorAll('[data-ser]').forEach(b=>b.onclick=()=>showSerials(b.dataset.ser));
   $('#tbl').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
-  const cur=$('#mv_item').value;
-  $('#mv_item').innerHTML=items.length?opts(items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>[i.id,`${i.name}${i.sku?' · '+i.sku:''} (${fmtQ(i.qty,isWire(i))})`]),cur):'<option value="">No items yet</option>';
-  mvSync();
+  mvPickView();
 }
 ['#q','#f_cat','#f_stk'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',tableStock));
 
@@ -1430,7 +1449,7 @@ function enter(u){
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';
+  stopWatches();closeOv();impClear();$('#mv_find').value='';closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
