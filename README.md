@@ -30,7 +30,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Customers
 
-- An admin adds a customer under **Account → Customers**. The app makes a login from the customer's name (Ravi Kumar → `ravikumar`, or `ravikumar2` if that is taken; you can change it before creating) with a random password, shown once, to copy or send on WhatsApp.
+- An admin adds a customer under **Account → Customers**. The app makes a login from the customer's name plus 4 random digits (Test → `test4821`, Ravi Kumar → `ravikumar0537`; you can change it before creating) with a random password, shown once, to copy or send on WhatsApp.
 - Customers sign in at `customer.html` on the same site. They can't open the staff app, and staff logins can't open the customer page.
 - Switching a customer off stops them signing in. If a customer forgets their password, switch that login off and make a new one.
 - Products: an admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the product page shows an editing view: add a product, edit its name, model no., category or type, hide it from customers, or delete it. Admin logins can do the same there. Changes show to customers straight away, and the staff app's **Load product catalog** uses the same list.
