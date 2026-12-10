@@ -22,6 +22,9 @@ service cloud.firestore {
     // Customers: a login an admin created from the staff app, and not switched off.
     function custDoc() { return /databases/$(database)/documents/customers/$(request.auth.uid); }
     function isCustomer() { return signedIn() && exists(custDoc()) && get(custDoc()).data.active == true; }
+    // Product managers: a login an admin created from the staff app, and not switched off.
+    function mgrDoc() { return /databases/$(database)/documents/managers/$(request.auth.uid); }
+    function isManager() { return signedIn() && exists(mgrDoc()) && get(mgrDoc()).data.active == true; }
 
     // Stock: all staff can view, add, record movements and remove items.
     match /items/{id} { allow read, write: if isStaff(); }
@@ -52,6 +55,16 @@ service cloud.firestore {
     // The admins a customer can send a request to (written by the staff app when an admin signs in).
     match /directory/{id} {
       allow read: if isStaff() || isCustomer();
+      allow write: if isAdmin();
+    }
+    // Products shown on the customer page: product managers and admins edit them.
+    match /products/{id} {
+      allow read: if isStaff() || isCustomer() || isManager();
+      allow write: if isAdmin() || isManager();
+    }
+    // Product manager logins: admins make and switch them; a manager can read only their own.
+    match /managers/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow write: if isAdmin();
     }
     // Customer requests: only the customer who sent it and the admin it was sent to can see it.

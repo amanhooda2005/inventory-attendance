@@ -33,7 +33,8 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - An admin adds a customer under **Account → Customers**. The app makes a login (`cust0001`, `cust0002`, …) with a random password, shown once, to copy or send on WhatsApp.
 - Customers sign in at `customer.html` on the same site. They can't open the staff app, and staff logins can't open the customer page.
 - Switching a customer off stops them signing in. If a customer forgets their password, switch that login off and make a new one.
-- The product list lives in `catalog.js`, shared by both pages.
+- Products: an admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the product page shows an editing view: add a product, edit its name, model no., category or type, hide it from customers, or delete it. Admin logins can do the same there. Changes show to customers straight away, and the staff app's **Load product catalog** uses the same list.
+- The first time a product manager or admin signs in on the product page, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
 - The admins a customer can choose from are the ones who have signed in to the staff app at least once.
 
 ## Add to home screen

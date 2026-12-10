@@ -142,16 +142,16 @@ th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
   header .hdr-r{order:3;margin-left:0}
 }
 /* Account tab */
-.teamgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cust cust" "staff pw";align-items:start}
+.teamgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cust cust" "staff pw" "mgr pw";align-items:start}
 .teamgrid>.card{margin-bottom:0;min-width:0}
-#custCard{grid-area:cust}#adminCard{grid-area:staff}#pwCard{grid-area:pw}
+#custCard{grid-area:cust}#adminCard{grid-area:staff}#pwCard{grid-area:pw}#mgrCard{grid-area:mgr}
 .teamgrid:has(#adminCard[hidden]){grid-template-columns:minmax(0,560px);grid-template-areas:"pw"}
 #pwCard .row>label{flex-basis:100%}
 #pwCard .row>button.b{flex:0 0 auto}
 .cuform{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-top:10px}
 .cuform .span{grid-column:1/-1}
 .cuform>button.b{justify-self:start}
-@media (max-width:900px){.teamgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"cust" "staff" "pw"}.teamgrid:has(#adminCard[hidden]){grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.teamgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"cust" "mgr" "staff" "pw"}.teamgrid:has(#adminCard[hidden]){grid-template-columns:minmax(0,1fr)}}
 @media (max-width:440px){body:has(#installBtn:not([hidden])) .who>span{display:none}}
 #custList .empty{margin:0;padding:2px 0}
 @media (max-width:600px){.cuform{grid-template-columns:minmax(0,1fr)}.cuform>button.b{justify-self:stretch}}
@@ -413,6 +413,18 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
       </div>
       <div class="tw" id="custList" style="margin-top:8px"></div>
       <p class="note">If a customer loses their password, switch that login off and create a new one.</p>
+    </div>
+    <div class="card" id="mgrCard" hidden>
+      <h2>Product managers</h2>
+      <p class="note" style="margin-top:0">A product manager login can add, edit, hide and delete the products customers see. It signs in on the product page; it can’t open this staff app or see stock, customers or requests. Admin logins can manage products there too.</p>
+      <div class="row"><label style="flex:1 1 200px">Name *<input id="pm_name" autocomplete="off" maxlength="60" placeholder="Who will use it"></label><button class="b" id="pm_go" type="button">Create login</button></div>
+      <p class="msg" id="m_pm"></p>
+      <div class="card line" id="pm_new" hidden>
+        <b>Login created. The password is shown only this once.</b>
+        <div class="creds" id="pm_creds" style="margin:8px 0"></div>
+        <div class="row"><button class="b" id="pm_copy" type="button">Copy login details</button><button class="b alt" id="pm_done" type="button">Done</button></div>
+      </div>
+      <div class="tw" id="mgrList" style="margin-top:8px"></div>
     </div>
     <div class="card" id="adminCard" hidden>
       <h2>Staff names</h2>
@@ -878,8 +890,15 @@ $('#expStock').onclick=()=>exportCsv('stock.csv',csv([['Name','Model no.','Categ
 $('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([['Date','Name','Check in','Check out','Hours','Check-in location','Check-in lat','Check-in lng','Check-in accuracy m'],...visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).map(a=>{const i=a.inLoc||{};return[a.day,nameOf(a.uid),tm(a.inAt),tm(a.outAt),a.outAt?((a.outAt-a.inAt)/36e5).toFixed(2):'',i.full||i.addr||'',i.lat??'',i.lng??'',i.acc??'']})]));
 
 /* ---------- product catalog (model no. | name) ---------- */
-const CATALOG=window.PORTFOLIO||[];
-const CAT_BY_SKU={};CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[skuKey(sku)]={cat,name}}));
+// the product portfolio: the list product managers edit (database), or the built-in catalog.js until there is one
+let CATALOG=[],CAT_BY_SKU={};
+function setCatalog(rows){CATALOG=rows;CAT_BY_SKU={};CATALOG.forEach(([cat,rs])=>rs.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[skuKey(sku)]={cat,name}}))}
+function productsIn(list){
+  if(!list.length)return setCatalog(window.PORTFOLIO||[]);
+  const by=new Map();list.slice().sort((a,b)=>(+a.ord||0)-(+b.ord||0)).forEach(p=>{if(!by.has(p.cat))by.set(p.cat,[]);by.get(p.cat).push(p.sku+'|'+p.name+'|'+(p.sub||''))});
+  setCatalog([...by.entries()]);
+}
+setCatalog(window.PORTFOLIO||[]);
 $('#sample').onclick=async()=>{
   const have=new Set(items.map(i=>skuKey(i.sku))),todo=[];
   CATALOG.forEach(([cat,rows])=>rows.forEach(r=>{const [sku,name]=r.split('|');if(!have.has(skuKey(sku)))todo.push({id:'amg-'+sku.toLowerCase().replace(/[^a-z0-9]+/g,'-'),sku,name,cat,qty:0,cost:0,serials:[]})}));
@@ -1154,6 +1173,38 @@ $('#cu_go').onclick=async()=>{
   finally{$('#cu_go').disabled=false}
 };
 $('#cu_done').onclick=()=>{$('#cu_new').hidden=true;$('#cu_creds').textContent=''};
+
+/* ---------- product manager logins (admins) ---------- */
+let managers=[],mgrErr='';
+function mgrView(){
+  if(!isAdmin)return;
+  if(!db){$('#mgrList').innerHTML='<p class="empty" style="margin:0">Product manager logins need the shared database.</p>';return}
+  const r=managers.slice().sort((a,b)=>(a.at||0)-(b.at||0));
+  $('#mgrList').innerHTML=mgrErr?`<p class="msg err" style="margin:0">${esc(mgrErr)}</p>`:r.length?`<table class="stack"><thead><tr><th>Name</th><th>Login</th><th>Access</th><th></th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${m.active?'<span class="tag ok">On</span>':'<span class="tag bad">Off</span>'}</td><td class="nw"><button class="b ${m.active?'del':'lnk'}" type="button" data-ma="${esc(m.id)}">${m.active?'Switch off':'Switch on'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty" style="margin:0">No product manager logins yet.</p>';
+  stackify($('#mgrList'));
+  $('#mgrList').querySelectorAll('[data-ma]').forEach(b=>b.onclick=async()=>{const m=managers.find(x=>x.id===b.dataset.ma);if(!m)return;
+    if(m.active&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to switch off';return}
+    try{await put('managers',{...m,active:!m.active});msg('#m_pm',`${m.name} can ${m.active?'no longer':'now'} manage products.`,'good')}catch(e){fail('#m_pm',e)}});
+}
+$('#pm_go').onclick=async()=>{
+  const name=$('#pm_name').value.trim();
+  if(!name)return msg('#m_pm','Enter the name of the person who will use it.','err');
+  if(!db)return msg('#m_pm','Product manager logins need the shared database.','err');
+  $('#pm_go').disabled=true;msg('#m_pm','Creating the login…');
+  try{
+    const seq=await db.runTransaction(async t=>{const ref=db.collection('counters').doc('managers'),sn=await t.get(ref),n=(sn.exists&&sn.data().next)||1;t.set(ref,{id:'managers',next:n+1});return n});
+    const username='products'+seq,pw=genPw();
+    const app2=firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker'),a2=app2.auth();
+    const cred=await a2.createUserWithEmailAndPassword(username+'@'+EMAIL_DOMAIN,pw);const muid=cred.user.uid;await a2.signOut();
+    await put('managers',{id:muid,username,name,active:true,createdBy:myId,at:Date.now()});
+    const text=`Product manager login for the product page:\n${custPage()}\nUsername: ${username}\nPassword: ${pw}`;
+    $('#pm_creds').innerHTML=`Username: <b>${esc(username)}</b><br>Password: <b>${esc(pw)}</b>`;
+    $('#pm_copy').textContent='Copy login details';$('#pm_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#pm_copy').textContent='Copied'},()=>{$('#pm_copy').textContent='Could not copy'});
+    $('#pm_new').hidden=false;$('#pm_name').value='';msg('#m_pm','');
+  }catch(e){const c=e&&e.code||'';msg('#m_pm',/permission[-_]denied/.test(c)?'The database rules don’t allow product manager logins yet. Publish the updated Firestore rules first.':/operation-not-allowed|admin-restricted/.test(c)?'Firebase is not allowing new sign-ups. In Firebase console › Authentication › Settings, allow creating users.':'Could not create the login: '+((e&&e.message)||c),'err')}
+  finally{$('#pm_go').disabled=false}
+};
+$('#pm_done').onclick=()=>{$('#pm_new').hidden=true;$('#pm_creds').textContent=''};
 
 /* ---------- admin: edit an item ---------- */
 let editId=null;
@@ -1483,9 +1534,11 @@ function startData(){
   watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId&&isAdmin)publishAdmins();if(myId){applyUser();teamView();draw()}});
   watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
   watch('invoices',a=>{invoices=a;draw()});
+  if(db)unsubs.push(db.collection('products').onSnapshot(s=>productsIn(s.docs.map(d=>d.data())),()=>productsIn([])));
   if(isAdmin){
     watch('requests',a=>{requests=a;reqView()},db?r=>r.where('admin','==',myId):r=>r);
     watch('customers',a=>{customers=a;custView()});
+    if(db)unsubs.push(db.collection('managers').onSnapshot(s=>{managers=s.docs.map(d=>d.data());mgrErr='';mgrView()},e=>{managers=[];mgrErr=/permission/.test(e&&e.code||'')?'Publish the updated Firestore rules to use product manager logins.':'Could not load product managers.';mgrView()}));
   }
 }
 function enter(u){
@@ -1494,12 +1547,12 @@ function enter(u){
   $('#tabAtt .tl').textContent='Attendance';
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
   $('#ad_date').value=todayStr();
-  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;sellerView();
+  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;$('#mgrCard').hidden=!isAdmin;mgrView();sellerView();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();$('#mv_find').value='';closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';
+  stopWatches();closeOv();impClear();$('#mv_find').value='';closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
@@ -1598,7 +1651,7 @@ async function bootFirebase(){
     if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
     if(user){
       const u=(user.email||'').split('@')[0].toLowerCase();
-      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the staff app. Customers sign in on the product page.','err')}
+      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the staff app. Customers and product managers sign in on the product page.','err')}
       net('');if(myId!==u)enter(u);
     }else if(myId) leave();
   });
