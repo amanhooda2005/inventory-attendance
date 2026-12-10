@@ -300,7 +300,8 @@ $('#logout').onclick=()=>{auth.signOut().catch(()=>{});leave()};
   msg('#m_login','Connecting…');$('#l_btn').disabled=true;
   try{
     if(!window.firebase){await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js')}
-    firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+    // its own app name, so a customer's sign-in is kept apart from a staff sign-in in another tab of the same site
+    const app=firebase.initializeApp(FIREBASE_CONFIG,'customer-page');auth=app.auth();db=app.firestore();
   }catch(e){$('#l_btn').disabled=false;return msg('#m_login','Could not connect. Check your internet connection and reload the page.','err')}
   let first=true;
   auth.onAuthStateChanged(async user=>{
