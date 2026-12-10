@@ -1138,7 +1138,7 @@ function reqView(){
     <div class="hint" style="margin-top:2px">${when(q.at)}${q.phone?' · '+esc(q.phone):''} · ${plural((q.lines||[]).length,'device')}, ${num.format(n)} in total · login ${esc(q.custUser)}</div>
     <div class="tw" style="margin-top:8px"><table><thead><tr><th>Device</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td style="white-space:normal">${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table></div>
     ${q.address?`<p class="note" style="margin:8px 0 0;white-space:pre-line"><b>Deliver to:</b> ${esc(q.address)}</p>`:''}${q.note?`<p class="note" style="margin:4px 0 0;white-space:pre-line"><b>Note:</b> ${esc(q.note)}</p>`:''}
-    <div class="row" style="margin-top:10px"><label style="flex:0 1 180px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label></div>
+    <div class="row" style="margin-top:10px"><label style="flex:0 1 180px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label><button class="b" type="button" data-ri="${esc(q.id)}">Make invoice from this request</button></div>
   </div>`}).join(''):`<p class="empty">${mine.length?'No requests with this status.':'No customer requests yet.'}</p>`;
   $('#reqList').querySelectorAll('[data-rs]').forEach(sel=>sel.onchange=()=>{const q=requests.find(x=>x.id===sel.dataset.rs);if(q)setReq(q,{status:sel.value}).catch(e=>alertMsg(e))});
   $('#reqList').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const q=requests.find(x=>x.id===b.dataset.ri);if(q)invFromReq(q)});
