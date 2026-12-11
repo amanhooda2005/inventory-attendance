@@ -61,6 +61,10 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 `disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://disk-calculator.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up like the partner portal below; `stock.amgsecurities.workers.dev/disk-calculator` keeps working too). Required: cameras, retention days, resolution, frame rate, codec, recording mode and hours per day. These fill in an estimated bitrate per camera (typical recommended camera bitrates: H.264 at 25 fps, H.265 about half of that, smart codecs about half again); type the camera's real bitrate there to use it instead, or press **Use estimate** to go back. It shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. It always uses the light look (no dark theme). Inputs are remembered on the device.
 
+## Monthly attendance report
+
+- **Monthly attendance report** (admins, Attendance tab): pick a month to see each staff member's days present, late arrivals and hours worked. Late means checked in after the **office start time** (10:00 AM until an admin changes it; saved once for all admins). Hours count only days with a check-out.
+
 ## Open and close
 
 - Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Everything starts open; what you close stays closed on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.

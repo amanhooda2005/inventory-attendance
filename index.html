@@ -457,6 +457,21 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     <div class="tw" id="board"></div>
     <div class="row" style="margin-top:12px"><button class="b alt" id="expAtt2" type="button">Export all dates (CSV)</button></div>
   </div>
+  <div class="card" id="monthCard" hidden>
+    <h2>Monthly attendance report</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label style="flex:1 1 170px">Month<input type="month" id="mr_month"></label>
+      <label style="flex:1 1 150px">Office start time<input type="time" id="mr_start" step="60"></label>
+      <div style="display:flex;gap:8px;flex:0 0 auto">
+        <button class="b alt" id="mr_prev" type="button" aria-label="Previous month">‹ Prev</button>
+        <button class="b alt" id="mr_next" type="button" aria-label="Next month">Next ›</button>
+      </div>
+    </div>
+    <p class="note" id="mr_sum" style="margin:0 0 10px;font-weight:600"></p>
+    <div class="tw" id="mreport"></div>
+    <p class="note" style="margin:10px 0 0">Late means checked in after the office start time. Hours worked count only days with a check-out. The start time is shared by all admins.</p>
+    <p class="msg" id="m_mr"></p>
+  </div>
   <div class="card" id="markCard" hidden>
     <h2>Mark attendance</h2>
     <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
@@ -1896,6 +1911,38 @@ function boardView(){
   stackify($('#board'));
 }
 $('#ad_date').addEventListener('change',boardView);
+
+/* ---------- monthly attendance report (admins): days present, late arrivals and hours worked per person ---------- */
+let attSet={}; // settings/attendance: {start:'HH:MM'} office start time, shared by all admins
+const ATT_START_DEFAULT='10:00';
+const monthShift=(m,d)=>{const [y,mo]=m.split('-').map(Number),t=new Date(y,mo-1+d,1);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`};
+const monthLabel=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString([], {month:'long',year:'numeric'})};
+const startLabel=t=>{const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+function monthView(){
+  $('#monthCard').hidden=!isAdmin;if(!isAdmin)return;
+  const cur=todayStr().slice(0,7),inp=$('#mr_month');inp.max=cur;if(!/^\d{4}-\d{2}$/.test(inp.value)||inp.value>cur)inp.value=cur;
+  const M=inp.value;$('#mr_next').disabled=M===cur;
+  const sEl=$('#mr_start');if(document.activeElement!==sEl)sEl.value=attSet.start||ATT_START_DEFAULT;
+  const start=/^\d{2}:\d{2}$/.test(sEl.value)?sEl.value:(attSet.start||ATT_START_DEFAULT),[sh,sm]=start.split(':').map(Number),startMin=sh*60+sm;
+  const recs=att.filter(a=>(a.day||'').slice(0,7)===M),ids=uniq([...staff.map(x=>x.id),...recs.map(a=>a.uid)]);
+  const rows=ids.map(id=>{
+    const rs=recs.filter(a=>a.uid===id),days=new Set(rs.map(a=>a.day)).size;
+    const late=rs.filter(a=>{const d=new Date(a.inAt);return d.getHours()*60+d.getMinutes()>startMin}).length;
+    const out=rs.filter(a=>a.outAt),hrs=out.reduce((t,a)=>t+(a.outAt-a.inAt)/36e5,0);
+    return{id,days,late,hrs,noOut:rs.length-out.length};
+  });
+  $('#mr_sum').textContent=`${monthLabel(M)}${M===cur?' (so far)':''} · office start time ${startLabel(start)}`;
+  $('#mreport').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th class="n">Days present</th><th class="n">Late arrivals</th><th class="n">Hours worked</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nameOf(r.id))}</td><td class="n">${r.days}</td><td class="n">${r.late?`<span class="tag warn">${r.late}</span>`:'0'}</td><td class="n">${r.hrs.toFixed(1)} h${r.noOut?`<div class="sm">${plural(r.noOut,'day')} without check-out not counted</div>`:''}</td></tr>`).join('')}</tbody></table>`;
+  stackify($('#mreport'));
+}
+$('#mr_month').addEventListener('change',monthView);
+$('#mr_prev').onclick=()=>{$('#mr_month').value=monthShift($('#mr_month').value||todayStr().slice(0,7),-1);monthView()};
+$('#mr_next').onclick=()=>{const n=monthShift($('#mr_month').value||todayStr().slice(0,7),1),cur=todayStr().slice(0,7);$('#mr_month').value=n>cur?cur:n;monthView()};
+$('#mr_start').addEventListener('input',monthView);
+$('#mr_start').addEventListener('change',async()=>{
+  const v=$('#mr_start').value;if(!/^\d{2}:\d{2}$/.test(v)||v===(attSet.start||ATT_START_DEFAULT))return;
+  try{await put('settings',{id:'attendance',start:v});attSet={...attSet,start:v};msg('#m_mr',`Office start time saved: ${startLabel(v)}.`,'good')}catch(e){fail('#m_mr',e)}
+});
 $('#ad_prev').onclick=()=>{$('#ad_date').value=dayShift($('#ad_date').value||todayStr(),-1);boardView()};
 $('#ad_next').onclick=()=>{const n=dayShift($('#ad_date').value||todayStr(),1);$('#ad_date').value=n>todayStr()?todayStr():n;boardView()};
 $('#ad_today').onclick=()=>{$('#ad_date').value=todayStr();boardView()};
@@ -1931,7 +1978,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();dupView();logView();dash();attView();boardView();invListView();reqView();custView()};
+const render=()=>{tableStock();dupView();logView();dash();attView();boardView();monthView();invListView();reqView();custView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
@@ -1950,7 +1997,7 @@ function startData(){
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
   watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId&&isAdmin)publishAdmins();if(myId){applyUser();teamView();draw()}});
-  watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
+  watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};attSet=a.find(x=>x.id==='attendance')||{};sellerView();monthView()});
   if(INVOICES_ON)watch('invoices',a=>{invoices=a;draw()});
   if(db)unsubs.push(db.collection('products').onSnapshot(s=>productsIn(s.docs.map(d=>d.data())),()=>productsIn([])));
   if(isAdmin){
