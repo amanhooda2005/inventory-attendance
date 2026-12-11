@@ -237,7 +237,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <label style="flex:1 1 200px">Picture<input type="file" id="p_img" accept="image/png,image/jpeg,image/webp"></label>
       <button class="b del" id="p_img_rm" type="button" hidden>Remove picture</button>
     </div>
-    <label style="flex-basis:100%">Description<textarea id="p_desc" rows="3" maxlength="1500" placeholder="One or two lines about the product"></textarea></label>
+    <label style="flex-basis:100%">Description<textarea id="p_desc" rows="3" maxlength="1500" placeholder="One or two lines about the product"></textarea><span class="note" style="font-weight:400">Admins see it on requests. Partners see it only when the product has no specifications below.</span></label>
     <label style="flex-basis:100%">Features (one per line)<textarea id="p_feat" rows="4" maxlength="2000" placeholder="e.g. Smart IR&#10;IP67 weatherproof&#10;H.265 compression"></textarea></label>
     <label style="flex-basis:100%">Specifications for comparing (one per line, as Name: value)<textarea id="p_specs" rows="5" maxlength="2000" placeholder="Resolution: 6 MP&#10;IR range: 60 m&#10;Lens: 2.8–12 mm motorized"></textarea><span class="note" id="p_specs_h" style="font-weight:400"></span></label>
     <label class="chk" style="flex-basis:100%"><input type="checkbox" id="p_show" checked> Show to partners</label>
@@ -355,7 +355,8 @@ const PINFO=window.PORTFOLIO_INFO||{},pinfoKey=s=>String(s||'').toUpperCase().re
 const PINFO_K={};Object.entries(PINFO).forEach(([k,v])=>{PINFO_K[pinfoKey(k)]=v});
 const infoOf=p=>PINFO[p.sku]||PINFO_K[pinfoKey(p.sku)]||{};
 const ownSpecs=p=>Array.isArray(p.specs)&&p.specs.length?p.specs:null;
-const specsOf=p=>ownSpecs(p)||(Array.isArray(infoOf(p).specs)&&infoOf(p).specs.length?infoOf(p).specs:derivedSpecs(p));
+// typed specs, else the portfolio's; guesses from the name only for products the portfolio doesn't describe
+const specsOf=p=>ownSpecs(p)||(Array.isArray(infoOf(p).specs)&&infoOf(p).specs.length?infoOf(p).specs:infoOf(p).desc?[]:derivedSpecs(p));
 const fromName=p=>!ownSpecs(p)&&!(infoOf(p).specs||[]).length;
 const descOf=p=>p.desc||infoOf(p).desc||'';
 const picOf=p=>p.img||imgCache[p.id]||(!p.hasImg&&!p.noImg&&infoOf(p).img)||'';
@@ -375,9 +376,11 @@ function watchPics(){
   if(!picObs)picObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){picObs.unobserve(e.target);load(e.target)}}),{rootMargin:'300px'});
   els.forEach(el=>picObs.observe(el));
 }
+/* partners see the specification list; the description only for products that have no specifications (software licences) */
+const partnerDesc=p=>specsOf(p).length?'':descOf(p);
 function detHtml(p){
-  const f=featsOf(p),sp=specsOf(p),d=descOf(p);
-  return `${d?`<p>${esc(d)}</p>`:''}${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${sp.length?`<dl>${sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${!d&&!f.length?`<div class="src">${sp.length&&fromName(p)?'From the product name. More details will be added soon.':'More details will be added soon.'}</div>`:''}`;
+  const f=featsOf(p),sp=specsOf(p),d=partnerDesc(p);
+  return `${d?`<p>${esc(d)}</p>`:''}${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${sp.length?`<dl>${sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${sp.length&&fromName(p)?'<div class="src">From the product name. More details will be added soon.</div>':!d&&!f.length&&!sp.length?'<div class="src">More details will be added soon.</div>':''}`;
 }
 const openDet=new Set();
 let cat='',sub='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[],editing=null,mainCart=null,mainLic=false,cmpSet=[],cartAutoLic=false;
@@ -484,7 +487,7 @@ function openCompare(){
     row('Type',ps.map(p=>esc(p.sub)),ps.map(p=>p.sub)),
     ...labels.filter(k=>k!=='Type').map(k=>{const v=ps.map(p=>val(p,k));return row(k,v.map(x=>x?esc(x):'<span class="note">–</span>'),v)}),
     ps.some(p=>featsOf(p).length)?row('Features',ps.map(p=>featsOf(p).length?`<ul>${featsOf(p).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'–'),ps.map(p=>featsOf(p).join('|'))):'',
-    ps.some(p=>descOf(p))?row('Description',ps.map(p=>esc(descOf(p)||'–')),ps.map(p=>descOf(p))):'',
+    ps.some(p=>partnerDesc(p))?row('Description',ps.map(p=>esc(partnerDesc(p)||'–')),ps.map(p=>partnerDesc(p))):'',
     `<tr><td></td>${ps.map(p=>{const q=cart[p.sku]||0,lk=isLic(p)&&cartAutoLic;return `<td>${q?`<span class="tag ok">In cart: ${num.format(q)}</span>`:''}${lk?'':`<button class="b${q?' alt':''}" type="button" data-cadd="${esc(p.sku)}" style="margin-top:6px">${q?'Add one more':'Add to cart'}</button>`}</td>`}).join('')}</tr>`];
   $('#cmp_t').textContent=`Compare ${ps.length} ${ps[0].cat} products`;
   $('#cmp_b').innerHTML=`<table class="ctab">${rows.join('')}</table>`;
@@ -515,7 +518,7 @@ function openEdit(p){
   $('#p_name').value=p?p.name:'';$('#p_sku').value=p?p.sku:'';$('#p_cat').value=p?p.cat:(cat||'');$('#p_sub').value=p?p.sub:(sub||'');$('#p_show').checked=p?!p.hidden:true;
   const isp=p&&!fromName(p)?specsOf(p):[];
   $('#p_desc').value=p?descOf(p):'';$('#p_feat').value=p?featsOf(p).join('\n'):'';$('#p_specs').value=isp.map(([k,v])=>`${k}: ${v}`).join('\n');
-  const dsp=p&&!isp.length?derivedSpecs(p):[];$('#p_specs_h').textContent=dsp.length?`Left empty, comparing uses what the name says: ${dsp.map(([k,v])=>k+' '+v).join(', ')}.`:'';
+  const dsp=p&&!isp.length&&!infoOf(p).desc?derivedSpecs(p):[];$('#p_specs_h').textContent=dsp.length?`Left empty, comparing uses what the name says: ${dsp.map(([k,v])=>k+' '+v).join(', ')}.`:'';
   pPicView(p?picOf(p):'');
   if(p&&!p.img&&p.hasImg&&!imgCache[p.id])db.collection('pimg').doc(p.id).get().then(d=>{if(d.exists&&pEdit===p&&pPic===null){imgCache[p.id]=d.data().img;pPicView(imgCache[p.id])}}).catch(()=>{});
   $('#p_cats').innerHTML=[...new Set(ALL.map(x=>x.cat))].map(c=>`<option value="${esc(c)}">`).join('');subOptions();
