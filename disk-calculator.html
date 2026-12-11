@@ -170,15 +170,16 @@ const RES = {
   '5mp': ['5 MP', 9216], '6mp': ['6 MP', 10240], '8mp': ['4K (8 MP)', 16384], '8mp2': ['8 MP (2 × 4 MP dual-sensor)', 16384],
   '12mp': ['12 MP', 20480], '16mp': ['16 MP (4 × 4 MP multi-sensor)', 32768], '32mp': ['32 MP (4 × 8 MP multi-sensor)', 65536]
 };
-/* share of the 25 fps bitrate at each frame rate (recommended tables keep a floor from 10 fps down) */
-const FPS = {'30': 1, '25': 1, '20': .75, '15': .5, '12.5': .5, '10': .375, '5': .375, '1': .375};
+/* share of the 25 fps bitrate at each frame rate (recommended tables keep a floor from 10 fps down;
+   above 30 fps the bitrate grows with the frame rate: 50/60 fps double, 100/120 fps four times) */
+const FPS = {'120': 4, '100': 4, '60': 2, '50': 2, '30': 1, '25': 1, '20': .75, '15': .5, '12.5': .5, '10': .375, '5': .375, '1': .375};
 /* H.265 needs about half the bitrate of H.264; smart codecs aim at about half of their base codec */
 const CODEC = {h264: ['H.264', 1], h264p: ['H.264+ / Smart Codec', .5], h265: ['H.265', .5], h265p: ['H.265+ / Smart Codec', .25]};
 const DEF = {cams:8,days:30,res:'2mp',fps:'25',codec:'h265p',br:1024,brUnit:'kbps',brAuto:true,mode:'continuous',hours:24,motion:40};
 const KEY = 'amg_disk_calc';
 const FIELDS = ['cams','days','res','fps','codec','br','brUnit','mode','hours','motion'];
 $('res').innerHTML = Object.entries(RES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
-$('fps').innerHTML = ['30', '25', '20', '15', '12.5', '10', '5', '1'].map(k => `<option value="${k}">${k} fps</option>`).join('');
+$('fps').innerHTML = ['120', '100', '60', '50', '30', '25', '20', '15', '12.5', '10', '5', '1'].map(k => `<option value="${k}">${k} fps</option>`).join('');
 $('codec').innerHTML = Object.entries(CODEC).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
 let brAuto = true; // bitrate box follows the estimate until someone types their own bitrate
 const estKbps = s => RES[s.res] && FPS[s.fps] && CODEC[s.codec] ? Math.round(RES[s.res][1] * FPS[s.fps] * CODEC[s.codec][1]) : 0;
