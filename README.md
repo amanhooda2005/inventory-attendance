@@ -57,6 +57,10 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - An admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the partner portal shows an editing view: add a product, edit its name, model no., category, type, picture, description, features and specifications, hide it from partners, or delete it. Admin logins can do the same there. Changes show to partners straight away, and the staff app's **Load product catalog** uses the same list.
 - The first time a product manager or admin signs in on the partner portal, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
 
+## Disk space calculator
+
+`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages (open at `stock.amgsecurities.workers.dev/disk-calculator`). Enter cameras, retention days, bitrate, recording mode, safety margin and RAID; it shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. Inputs and the light/dark choice are remembered on the device.
+
 ## Open and close
 
 - Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Everything starts open; what you close stays closed on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.
