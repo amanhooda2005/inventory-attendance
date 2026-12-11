@@ -75,7 +75,8 @@ service cloud.firestore {
         && request.resource.data.admin in get(/databases/$(database)/documents/directory/admins).data.ids;
       allow read: if (isCustomer() && resource.data.cust == request.auth.uid)
         || (isAdmin() && resource.data.admin == me());
-      // the partner can change their products and project details until it is invoiced or closed
+      // Changes: the partner can change their products and project details until it is invoiced or closed;
+      // the admin it was sent to can add costs, edit, send it back, send the quotation and set the status.
       allow update: if (isCustomer() && resource.data.cust == request.auth.uid
           && !(resource.data.status in ['invoiced', 'closed'])
           && request.resource.data.cust == resource.data.cust
@@ -83,7 +84,6 @@ service cloud.firestore {
           && ((resource.data.status == 'new' && request.resource.data.status == 'new')
               || (resource.data.status != 'new' && request.resource.data.status == 'updated'))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lines', 'project', 'address', 'note', 'status', 'updatedAt', 'updatedBy', 'edited']))
-        // the admin it was sent to: costs, changes, send back, quotation, status
         || (isAdmin() && resource.data.admin == me()
           && request.resource.data.cust == resource.data.cust
           && request.resource.data.admin == resource.data.admin);
