@@ -628,6 +628,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
 <div id="printRoot"></div>
 
 <script src="catalog.js"></script>
+<script src="quote-pdf.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1289,7 +1290,7 @@ function reqCardHtml(q){
     <div class="hint">Sent ${when(q.at)}${q.edited?' · changed by the partner'+(q.updatedBy==='partner'&&q.updatedAt?' '+when(q.updatedAt):''):''}</div>
     ${dups.length?`<div class="dupbox"><b>Another partner entered the same details</b><ul>${dups.map(({k,fields})=>`<li>Same ${fields.map(f=>`${PJ_LAB[f]} (${esc(k.v&&k.v[f==='project'?'name':f]||'')})`).join(' and ')}: <b style="color:inherit">${esc(k.partner)}</b>${k.company?', '+esc(k.company):''} · ${when(k.at)} · sent to ${esc(k.adminName)}</li>`).join('')}</ul></div>`:''}
     ${q.status==='sentback'&&q.sendBack?`<div class="sbbox"><b>You sent this back</b> ${when(q.sendBack.at)}: <span style="white-space:pre-line">${esc(q.sendBack.note)}</span></div>`:''}
-    ${q.quote?`<div class="hint">Quotation sent ${when(q.quote.at)} by ${esc(q.quote.byName||'')}: ${inr2(q.quote.total||0)}${q.status==='updated'&&(q.updatedAt||0)>(q.quote.at||0)?' · <b style="color:var(--warn)">the partner changed the request after it</b>':''}</div>`:''}
+    ${q.quote?`<div class="hint">Quotation sent ${when(q.quote.at)} by ${esc(q.quote.byName||'')}: ${inr2(q.quote.total||0)}${q.status==='updated'&&(q.updatedAt||0)>(q.quote.at||0)?' · <b style="color:var(--warn)">the partner changed the request after it</b>':''}</div><div style="margin-top:6px"><button class="b alt" type="button" data-rpdf style="min-height:36px;padding:4px 12px">Download quotation</button></div>`:''}
     ${ed?`<div class="pjf"><label>Project name<input data-pj="name" value="${esc(pj.name)}"></label><label>Customer name<input data-pj="customer" value="${esc(pj.customer)}"></label><label>Bid number<input data-pj="bid" value="${esc(pj.bid)}"></label><label>Tender number<input data-pj="tender" value="${esc(pj.tender)}"></label></div>`
         :`<dl class="kvg">${pjRows.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="sm">–</span>'}</dd>`).join('')}</dl>`}
     <div class="tw"><table class="rl"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Cost per unit (₹)</th><th class="n">Amount (₹)</th>${ed?'<th></th>':''}</tr></thead><tbody>
@@ -1364,6 +1365,7 @@ $('#reqList').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const q=reqOf(t);if(!q)return;const ds=t.dataset;
   try{
     if(ds.ri!=null)return invFromReq({...q,lines:linesOf(q),project:projOf(q)});
+    if(ds.rpdf!=null){const lab=t.textContent;t.disabled=true;t.textContent='Preparing…';try{await downloadQuotation(q)}catch(err){msg('#m_req',(err&&err.message)||'Could not make the PDF.','err')}finally{t.disabled=false;t.textContent=lab}return}
     if(ds.redit!=null){if(reqEditing.has(q.id))reqEditing.delete(q.id);else{reqEditing.add(q.id);ensureDraft(q)}return reqView()}
     if(ds.lr!=null){const d=ensureDraft(q);if(d.lines.length<=1)return msg('#m_req','A request needs at least one product.','err');d.lines.splice(+ds.lr,1);return reqView()}
     if(ds.addgo!=null){const card=t.closest('[data-rq]'),sku=card.querySelector('[data-addp]').value,qty=Math.max(1,Math.floor(+card.querySelector('[data-addq]').value)||1),d=ensureDraft(q);

@@ -49,6 +49,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - **Requests** in the staff app groups the requests sent to that admin by partner: each partner shows their number of projects, how many are waiting and the total quoted (GST not included), and opens to their projects. **Find** searches partners, projects, customers, bid and tender numbers. **Projects** next to a partner under **Account → Partners** jumps there.
 - Each project lists the requests sent to that admin, with each product's description, quantity, a **Cost per unit** box and the amount (cost × quantity), the total, and a red note that GST is not included.
 - **Edit request** changes quantities, removes or adds products and corrects the project details; the partner sees the changes. **Send back** returns the request with a note saying what needs fixing. **Send quotation** sends the costs to the partner once every product has a cost.
+- **Download quotation** (admin, on a quoted request; partner, under My requests) saves the quotation as a PDF: who quoted it and to whom, the date, project details, products with model numbers, quantity, unit price and amount, the total, "GST is not included in these prices." and the admin's note. It is made in the browser by `quote-pdf.js` (the PDF maker loads from jsDelivr only when the button is pressed).
 - When two different partners enter the same project name, customer name, bid number or tender number, the admins they sent to see a **Possible duplicate** note naming the other partner. Nothing is blocked.
 
 ### Products

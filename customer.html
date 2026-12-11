@@ -281,6 +281,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </div></div>
 
 <script src="catalog.js"></script>
+<script src="quote-pdf.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -664,7 +665,8 @@ function quoteHtml(q){
     ${stale?'<p class="note" style="margin:2px 0 6px">You changed this request after this quotation. A new quotation will follow.</p>':''}
     <table><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Amount</th></tr></thead><tbody>${(qt.lines||[]).map(l=>`<tr><td>${esc(l.name)}<div class="pm">${esc(l.sku)}</div></td><td class="n">${num.format(l.qty)}</td><td class="n">${inr.format(l.cost||0)}</td><td class="n">${inr.format(l.amount||0)}</td></tr>`).join('')}
     <tr><td colspan="3" class="n"><b>Total</b></td><td class="n"><b>${inr.format(qt.total||0)}</b></td></tr></tbody></table>
-    <p class="gstnote">GST is not included in these prices.</p>${qt.note?`<p class="note" style="margin:6px 0 0;white-space:pre-line">${esc(qt.note)}</p>`:''}</div>`;
+    <p class="gstnote">GST is not included in these prices.</p>${qt.note?`<p class="note" style="margin:6px 0 0;white-space:pre-line">${esc(qt.note)}</p>`:''}
+    <div style="margin-top:10px"><button class="b alt" type="button" data-qpdf="${esc(q.id)}">Download quotation</button></div></div>`;
 }
 function reqsView(){
   const r=myReqs.slice().sort((a,b)=>b.at-a.at);
@@ -680,7 +682,11 @@ function reqsView(){
     ${canEdit?`<div class="btns"><button class="b${q.status==='sentback'?'':' alt'}" type="button" data-er="${esc(q.id)}">${q.status==='sentback'?'Fix and resend':'Change this request'}</button></div>`:''}
   </div>`}).join(''):'<p class="empty">You haven’t sent any requests yet.</p>';
 }
-$('#reqs').addEventListener('click',e=>{const t=e.target.closest('[data-er]');if(!t)return;const q=myReqs.find(x=>x.id===t.dataset.er);if(q)startEdit(q)});
+$('#reqs').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-qpdf]');
+  if(p){const q=myReqs.find(x=>x.id===p.dataset.qpdf);if(!q)return;const lab=p.textContent;p.disabled=true;p.textContent='Preparing…';
+    try{await downloadQuotation(q)}catch(err){msg('#m_main',(err&&err.message)||'Could not make the PDF.','err')}finally{p.disabled=false;p.textContent=lab}return}
+  const t=e.target.closest('[data-er]');if(!t)return;const q=myReqs.find(x=>x.id===t.dataset.er);if(q)startEdit(q)});
 function view(v){
   document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $('#v_cat').hidden=v!=='cat';$('#v_req').hidden=v!=='req';
