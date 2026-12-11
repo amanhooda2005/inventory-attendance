@@ -1,0 +1,4 @@
+.git
+.assetsignore
+wrangler.partner.jsonc
+partner-worker.js

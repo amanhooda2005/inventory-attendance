@@ -1,0 +1,14 @@
+// Cloudflare Worker "partner": serves the partner portal at https://partner.amgsecurities.workers.dev/
+// Deploy command in Cloudflare (Workers > partner > Settings > Build): npx wrangler deploy --config wrangler.partner.jsonc
+// The staff app keeps its own Worker ("stock"); this file does not change it.
+{
+  "name": "partner",
+  "main": "partner-worker.js",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}

@@ -34,7 +34,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - **View login** shows a partner's username and password again at any time (only admins can see them). Logins made before this change show the username only; delete and remake those if the password is needed.
 - **Delete** (tap twice) removes the partner and their login. Their past requests stay.
 - Partners can change their own password with **Password** at the top of the partner portal. The new password is saved to their login record, so their admin sees it under **View login** (marked "Changed by the partner").
-- Partners sign in at `customer.html` on the same site. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
+- Partners sign in at **https://partner.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up below). `customer.html` on the staff site keeps working too. The login messages admins copy or send on WhatsApp use the partner address. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
 - The admins a partner can choose from are the ones who have signed in to the staff app at least once.
 
 ### Partner portal
@@ -67,6 +67,17 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - An admin fills these in once under **Requests → Your business details on invoices** (when invoices are switched on): logo, business name, address (with the PIN code line), GSTIN, contact, email, bank name, account number and IFSC.
 - Invoice numbers follow the financial year (`2026-27/01`, `2026-27/02`, …, a new series every April). To carry on from invoices made outside the app, type the next number (e.g. `10`) in **Next invoice number** and save. "My own prefix" keeps the older `INV-0001` style.
 - **Ship to a different contact or address** in the invoice form fills the Ship To column; otherwise it repeats Bill To.
+
+## Partner portal address (Cloudflare)
+
+The staff site runs on the Cloudflare Worker `stock` (stock.amgsecurities.workers.dev). The partner portal runs on a second Worker, `partner`, built from the same repository:
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `amanhooda2005/inventory-attendance`.
+2. **Project name**: `partner` (it must match the name in `wrangler.partner.jsonc`).
+3. **Deploy command**: `npx wrangler deploy --config wrangler.partner.jsonc` (leave the build command empty).
+4. Deploy. The portal is then at https://partner.amgsecurities.workers.dev/ and updates on every push, like the staff site.
+
+`partner-worker.js` makes the partner portal the home page there and keeps the staff app and repository files off that address.
 
 ## Add to home screen
 

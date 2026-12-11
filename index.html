@@ -1411,7 +1411,9 @@ function invFromReq(q){
 
 /* ---------- partner logins (admins) ---------- */
 const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(12);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]);return c.slice(0,4).join('')+'-'+c.slice(4,8).join('')+'-'+c.slice(8).join('')};
-const custPage=()=>new URL('customer.html',location.href).href;
+// partner portal address: its own Cloudflare Worker ("partner"); elsewhere (GitHub Pages, testing) the page next to this one
+const PARTNER_URL='https://partner.amgsecurities.workers.dev/';
+const custPage=()=>/\.workers\.dev$/.test(location.hostname)?PARTNER_URL:new URL('customer.html',location.href).href;
 const makerAuth=()=>(firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker')).auth();
 /* shows a partner's login with copy and WhatsApp buttons */
 let shownCust=null; // partner whose login is open, so a password the partner changes shows straight away
