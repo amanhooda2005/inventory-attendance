@@ -41,7 +41,6 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 - Each product shows its picture, and **View details** after the model number opens its description and main specifications. These come from the AMG product portfolio (PDF): pictures are in `img/p/`, descriptions and specifications in `window.PORTFOLIO_INFO` at the end of `catalog.js`. A picture, description or specifications a product manager enters in the portal replace the portfolio's for that product. Products the portfolio doesn't cover show what can be read from the product name.
 - **Compare**: tick up to 4 products of the same category and press **Compare** to see them side by side; rows that differ are highlighted, and **Show only what is different** hides the rest.
-- Adding a camera adds one **Camera connection licence (G-Core/CamConnect)** per camera automatically, and keeps the count in step as cameras are added or removed.
 - **Review and send** asks for the project name, the customer name, and the bid number or the tender number (at least one). The request can't be sent without them.
 - Under **My requests** a partner can change a request they sent until it is invoiced or closed; the admin sees the changes straight away, marked **Updated by partner**. A request sent back shows the admin's note and a **Fix and resend** button. A quotation shows each product's unit price, amount and total, with GST not included.
 

@@ -1293,7 +1293,7 @@ function reqCardHtml(q){
     ${ed?`<div class="pjf"><label>Project name<input data-pj="name" value="${esc(pj.name)}"></label><label>Customer name<input data-pj="customer" value="${esc(pj.customer)}"></label><label>Bid number<input data-pj="bid" value="${esc(pj.bid)}"></label><label>Tender number<input data-pj="tender" value="${esc(pj.tender)}"></label></div>`
         :`<dl class="kvg">${pjRows.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="sm">–</span>'}</dd>`).join('')}</dl>`}
     <div class="tw"><table class="rl"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Cost per unit (₹)</th><th class="n">Amount (₹)</th>${ed?'<th></th>':''}</tr></thead><tbody>
-      ${ls.map((l,i)=>`<tr><td style="white-space:normal"><b>${esc(l.name)}</b><div class="sm">${esc(l.sku)}${l.auto?' · 1 per camera':''}</div>${prodDesc(l.sku)?`<div class="pdesc">${esc(prodDesc(l.sku))}</div>`:''}</td>
+      ${ls.map((l,i)=>`<tr><td style="white-space:normal"><b>${esc(l.name)}</b><div class="sm">${esc(l.sku)}</div>${prodDesc(l.sku)?`<div class="pdesc">${esc(prodDesc(l.sku))}</div>`:''}</td>
         <td class="n" data-l="Qty">${ed?`<input class="qi" type="number" inputmode="numeric" min="1" step="1" data-lq="${i}" value="${+l.qty||1}">`:num.format(+l.qty||0)}</td>
         <td class="n" data-l="Cost per unit (₹)">${done?(l.cost?inr2(l.cost):'–'):`<input class="ci" type="number" inputmode="decimal" min="0" step="0.01" data-lc="${i}" value="${l.cost?+l.cost:''}" placeholder="0.00">`}</td>
         <td class="n" data-l="Amount" data-la="${i}">${l.cost?inr2(lineAmt(l)):'–'}</td>${ed?`<td><button class="b del" type="button" data-lr="${i}" title="Remove">×</button></td>`:''}</tr>`).join('')}

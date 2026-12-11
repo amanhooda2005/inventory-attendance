@@ -88,7 +88,6 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 .pdet .src{color:var(--mut);font-size:12px;margin-top:6px}
 .cmpchk{flex-direction:row!important;align-items:center;gap:8px!important;font-size:13px!important;color:var(--ink)!important;cursor:pointer;width:max-content}
 .cmpchk input{width:18px;height:18px}
-.lock{font-size:12px;color:var(--mut)}
 .prod.in{border-color:var(--acc)}
 .prod.off{opacity:.6;border-style:dashed}
 .mgr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--accb);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:14px}
@@ -327,7 +326,7 @@ function setProducts(list,db_){
   if(cat&&!CATS.includes(cat)){cat='';sub=''}
   if(sub&&!subsOf(cat).includes(sub))sub='';
   cmpSet=cmpSet.filter(id=>PRODUCTS.some(p=>p.id===id));
-  if(me){if(!editing){Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k))delete cart[k]});syncLic();saveCart()}catsView();listView();cartBar()}
+  if(me){if(!editing){Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k))delete cart[k]});saveCart()}catsView();listView();cartBar()}
 }
 const isWireP=p=>p&&p.cat==='Wire';
 /* Specifications for comparing: the ones a product manager typed in, otherwise what the product name says. */
@@ -396,11 +395,11 @@ function detHtml(p){
   return `${d?`<p>${esc(d)}</p>`:''}${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${sp.length?`<dl>${sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${sp.length&&fromName(p)?'<div class="src">From the product name. More details will be added soon.</div>':!d&&!f.length&&!sp.length?'<div class="src">More details will be added soon.</div>':''}`;
 }
 const openDet=new Set();
-let cat='',sub='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[],editing=null,mainCart=null,mainLic=false,cmpSet=[],cartAutoLic=false;
+let cat='',sub='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[],editing=null,mainCart=null,cmpSet=[];
 setProducts(BUILTIN,false);
 const cartKey=()=>'cust_cart_'+(me?me.uid:'');
-const saveCart=()=>{if(editing)return;try{localStorage.setItem(cartKey(),JSON.stringify(cart));localStorage.setItem(cartKey()+'_lic',cartAutoLic?'1':'')}catch(e){}};
-const loadCart=()=>{try{cart=JSON.parse(localStorage.getItem(cartKey()))||{};cartAutoLic=localStorage.getItem(cartKey()+'_lic')==='1'}catch(e){cart={};cartAutoLic=false}Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k)||!(cart[k]>0))delete cart[k]})};
+const saveCart=()=>{if(editing)return;try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}};
+const loadCart=()=>{try{cart=JSON.parse(localStorage.getItem(cartKey()))||{};localStorage.removeItem(cartKey()+'_lic')}catch(e){cart={}}Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k)||!(cart[k]>0))delete cart[k]})};
 const fmtQ=(q,p)=>isWireP(p)?`${num.format(q)} m`:num.format(q);
 function catsView(){
   $('#cats').innerHTML=[['','All products'],...CATS.map(c=>[c,c])].map(([v,l])=>`<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)}</button>`).join('');
@@ -421,10 +420,10 @@ function prodCard(p){
     ${headHtml(p)}${p.hidden?'<div><span class="tag warn">Hidden from partners</span></div>':''}
     <div class="pedit"><button class="b alt" type="button" data-pe="${esc(p.id)}">Edit</button><button class="b alt" type="button" data-ph="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="b del" type="button" data-pd="${esc(p.id)}">Delete</button></div>
   </div>`;
-  const inCart=cart[p.sku]||0,locked=isLic(p)&&cartAutoLic;return `<div class="prod${inCart?' in':''}">
-    ${headHtml(p)}${inCart?`<div><span class="tag ok">In cart: ${fmtQ(inCart,p)}</span>${locked?' <span class="lock">1 per camera, added for you</span>':''}</div>`:''}
+  const inCart=cart[p.sku]||0;return `<div class="prod${inCart?' in':''}">
+    ${headHtml(p)}${inCart?`<div><span class="tag ok">In cart: ${fmtQ(inCart,p)}</span></div>`:''}
     <label class="cmpchk"><input type="checkbox" data-cmp="${esc(p.id)}"${cmpSet.includes(p.id)?' checked':''}> Compare</label>
-    ${locked?'':`<div class="pact"><div class="qty"><button type="button" data-dec="${esc(p.sku)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${inCart||1}" data-q="${esc(p.sku)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-inc="${esc(p.sku)}" aria-label="More">+</button></div><button class="b${inCart?' alt':''}" type="button" data-add="${esc(p.sku)}">${inCart?'Update':'Add'}</button></div>`}
+    <div class="pact"><div class="qty"><button type="button" data-dec="${esc(p.sku)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${inCart||1}" data-q="${esc(p.sku)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-inc="${esc(p.sku)}" aria-label="More">+</button></div><button class="b${inCart?' alt':''}" type="button" data-add="${esc(p.sku)}">${inCart?'Update':'Add'}</button></div>
   </div>`}
 function listView(){
   const words=norm($('#q').value).split(/\s+/).filter(Boolean);
@@ -458,17 +457,7 @@ function cartBar(){
   $('#cartSub').textContent=editing?'Then save the changes to your request.':'Review, add your project details, then send.';
   cmpBar();
 }
-/* Camera connection licences: one per camera, added and kept in step automatically */
-const LIC_KEY='GCORECAMCONNECT';
-const licProd=()=>PRODUCTS.find(p=>skuKeyC(p.sku)===LIC_KEY);
-const isLic=p=>!!p&&skuKeyC(p.sku)===LIC_KEY;
-function syncLic(){
-  const lp=licProd();if(!lp)return;
-  const cams=Object.entries(cart).reduce((a,[k,q])=>{const p=PRODUCTS.find(x=>x.sku===k);return a+(p&&p.cat==='Camera'?(+q||0):0)},0);
-  if(cams>0){cart[lp.sku]=cams;cartAutoLic=true}
-  else if(cartAutoLic){delete cart[lp.sku];cartAutoLic=false}
-}
-function cartChanged(){syncLic();saveCart();listView();cartBar();if(!$('#cartOv').hidden)cartLines()}
+function cartChanged(){saveCart();listView();cartBar();if(!$('#cartOv').hidden)cartLines()}
 
 /* ---------- compare (products of one category, up to 4) ---------- */
 function cmpToggle(id,on){
@@ -501,7 +490,7 @@ function openCompare(){
     ...labels.filter(k=>k!=='Type').map(k=>{const v=ps.map(p=>val(p,k));return row(k,v.map(x=>x?esc(x):'<span class="note">–</span>'),v)}),
     ps.some(p=>featsOf(p).length)?row('Features',ps.map(p=>featsOf(p).length?`<ul>${featsOf(p).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'–'),ps.map(p=>featsOf(p).join('|'))):'',
     ps.some(p=>partnerDesc(p))?row('Description',ps.map(p=>esc(partnerDesc(p)||'–')),ps.map(p=>partnerDesc(p))):'',
-    `<tr><td></td>${ps.map(p=>{const q=cart[p.sku]||0,lk=isLic(p)&&cartAutoLic;return `<td>${q?`<span class="tag ok">In cart: ${num.format(q)}</span>`:''}${lk?'':`<button class="b${q?' alt':''}" type="button" data-cadd="${esc(p.sku)}" style="margin-top:6px">${q?'Add one more':'Add to cart'}</button>`}</td>`}).join('')}</tr>`];
+    `<tr><td></td>${ps.map(p=>{const q=cart[p.sku]||0;return `<td>${q?`<span class="tag ok">In cart: ${num.format(q)}</span>`:''}<button class="b${q?' alt':''}" type="button" data-cadd="${esc(p.sku)}" style="margin-top:6px">${q?'Add one more':'Add to cart'}</button></td>`}).join('')}</tr>`];
   $('#cmp_t').textContent=`Compare ${ps.length} ${ps[0].cat} products`;
   $('#cmp_b').innerHTML=`<table class="ctab">${rows.join('')}</table>`;
   const guess=ps.some(p=>fromName(p)&&derivedSpecs(p).length);
@@ -588,7 +577,7 @@ async function manageClick(t){
 /* ---------- cart and sending ---------- */
 function openCart(){
   if(!Object.keys(cart).length&&!editing)return;
-  syncLic();cartLines();adminsView();
+  cartLines();adminsView();
   if(!$('#c_addr').value&&profile)$('#c_addr').value=profile.address||'';
   $('#c_t').textContent=editing?'Change your request':'Your requirement';
   $('#c_send').textContent=editing?'Save changes':'Send request';
@@ -601,7 +590,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cartOv').hidde
 function cartLines(){
   const ks=Object.keys(cart);
   $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k};
-    if(isLic(p)&&cartAutoLic)return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div><div class="lock">Added for you: one licence per camera</div></div><b style="min-width:58px;text-align:center">${num.format(cart[k])}</b></div>`;
     return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">No products. Add some from the list.</p>';
 }
 $('#c_lines').addEventListener('click',e=>{
@@ -618,7 +606,7 @@ function adminsView(){
 }
 const projFields=()=>({name:$('#c_proj').value.trim(),customer:$('#c_cust').value.trim(),bid:$('#c_bid').value.trim(),tender:$('#c_tender').value.trim()});
 function setProjFields(pj,addr,note){pj=pj||{};$('#c_proj').value=pj.name||'';$('#c_cust').value=pj.customer||'';$('#c_bid').value=pj.bid||'';$('#c_tender').value=pj.tender||'';$('#c_addr').value=addr||'';$('#c_note').value=note||''}
-const linesFromCart=()=>Object.keys(cart).map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k,cat:'',sub:''};const old=editing&&(editing.q.lines||[]).find(l=>l.sku===k);return{sku:p.sku,name:p.name,cat:p.cat||'',sub:p.sub||'',qty:cart[k],...(isLic(p)&&cartAutoLic?{auto:true}:{}),...(old&&old.cost?{cost:old.cost}:{})}});
+const linesFromCart=()=>Object.keys(cart).map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k,cat:'',sub:''};const old=editing&&(editing.q.lines||[]).find(l=>l.sku===k);return{sku:p.sku,name:p.name,cat:p.cat||'',sub:p.sub||'',qty:cart[k],...(old&&old.cost?{cost:old.cost}:{})}});
 /* project details let admins spot two partners chasing the same job: kept in a small list only admins can read */
 const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const keyDoc=r=>({id:r.id,cust:r.cust,partner:r.custName,company:r.company,admin:r.admin,adminName:r.adminName,at:r.at,updatedAt:Date.now(),k:{project:nk(r.project.name),customer:nk(r.project.customer),bid:nk(r.project.bid),tender:nk(r.project.tender)},v:{...r.project}});
@@ -644,7 +632,7 @@ $('#c_send').onclick=async()=>{
   $('#c_send').disabled=true;msg('#m_cart','Sending…');
   try{
     await db.collection('requests').doc(doc.id).set(doc);db.collection('reqkeys').doc(doc.id).set(keyDoc(doc)).catch(()=>{});
-    cart={};cartAutoLic=false;saveCart();setProjFields({},profile.address||'','');closeCart();listView();cartBar();view('req');
+    cart={};saveCart();setProjFields({},profile.address||'','');closeCart();listView();cartBar();view('req');
     msg('#m_main',`Request sent to ${adm.name}. They will contact you soon.`,'good');
   }catch(e){msg('#m_cart',/permission[-_]denied/.test(e&&e.code||'')?'Your request could not be sent. Please contact us.':'Could not send: '+((e&&e.message)||e),'err')}
   finally{$('#c_send').disabled=false}
@@ -652,14 +640,14 @@ $('#c_send').onclick=async()=>{
 /* changing a request already sent: its products go into the cart until the changes are saved or cancelled */
 function startEdit(q){
   if(editing)stopEdit();
-  mainCart=cart;mainLic=cartAutoLic;editing={id:q.id,q};
-  cart={};(q.lines||[]).forEach(l=>{cart[l.sku]=(cart[l.sku]||0)+(+l.qty||0)});cartAutoLic=(q.lines||[]).some(l=>l.auto);
+  mainCart=cart;editing={id:q.id,q};
+  cart={};(q.lines||[]).forEach(l=>{cart[l.sku]=(cart[l.sku]||0)+(+l.qty||0)});
   setProjFields(q.project,q.address,q.note);
   $('#editTxt').textContent=`Sent to ${q.adminName} on ${when(q.at)}. Add or change products below, then review and save.`;$('#editBar').hidden=false;
   view('cat');listView();cartBar();openCart();
 }
 function stopEdit(){
-  if(!editing)return;cart=mainCart||{};cartAutoLic=mainLic;editing=null;mainCart=null;
+  if(!editing)return;cart=mainCart||{};editing=null;mainCart=null;
   $('#editBar').hidden=true;setProjFields({},profile&&profile.address||'','');listView();cartBar();
 }
 $('#eb_review').onclick=openCart;
@@ -686,7 +674,7 @@ function reqsView(){
     <p class="note" style="margin:4px 0 4px">Sent to ${esc(q.adminName)} on ${when(q.at)}${q.edited?' · changed since':''} · ${plural((q.lines||[]).length,'product')}, ${num.format(n)} in total</p>
     ${projHtml(q.project)}
     ${q.status==='sentback'&&q.sendBack?`<div class="boxb"><b>Sent back by ${esc(q.sendBack.byName||q.adminName)}: please fix and save</b><span style="white-space:pre-line">${esc(q.sendBack.note)}</span></div>`:''}
-    <table><thead><tr><th>Product</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td>${esc(l.name)}${l.auto?'<div class="lock">1 per camera</div>':''}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>Product</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table>
     ${q.note?`<p class="note" style="margin:8px 0 0;white-space:pre-line">Note: ${esc(q.note)}</p>`:''}
     ${quoteHtml(q)}
     ${canEdit?`<div class="btns"><button class="b${q.status==='sentback'?'':' alt'}" type="button" data-er="${esc(q.id)}">${q.status==='sentback'?'Fix and resend':'Change this request'}</button></div>`:''}
@@ -709,7 +697,7 @@ function enter(){
   const mg=mode==='manage';
   $('#whoName').textContent=(profile.name||profile.username)+(mg?' · product manager':'');$('#pwBtn').hidden=mg;
   $('.seg').hidden=mg;$('#mgrBar').hidden=!mg;
-  if(mg){cart={};cartAutoLic=false}else loadCart();setProjFields({},profile.address||'','');
+  if(mg){cart={}}else loadCart();setProjFields({},profile.address||'','');
   cat='';sub='';setProducts(BUILTIN,false);view('cat');
   let seeding=false;
   unsubs.push(db.collection('products').onSnapshot(async s=>{
@@ -723,7 +711,7 @@ function enter(){
   unsubs.push(db.collection('requests').where('cust','==',me.uid).onSnapshot(s=>{myReqs=s.docs.map(d=>d.data());if(editing){const q=myReqs.find(x=>x.id===editing.id);if(q)editing.q=q}reqsView()},()=>{}));
 }
 function leave(note){
-  stop();if(editing){editing=null;mainCart=null;$('#editBar').hidden=true}me=null;profile=null;cart={};cartAutoLic=false;cmpSet=[];openDet.clear();myReqs=[];admins=[];closeCart();closeCmp();closeEdit();mode='customer';$('#mgrBar').hidden=true;$('.seg').hidden=false;setProducts(BUILTIN,false);
+  stop();if(editing){editing=null;mainCart=null;$('#editBar').hidden=true}me=null;profile=null;cart={};cmpSet=[];openDet.clear();myReqs=[];admins=[];closeCart();closeCmp();closeEdit();mode='customer';$('#mgrBar').hidden=true;$('.seg').hidden=false;setProducts(BUILTIN,false);
   $('main').hidden=true;$('#cartbar').hidden=true;$('#logout').hidden=true;$('#whoName').hidden=true;$('#pwBtn').hidden=true;$('#pwOv').hidden=true;msg('#m_main','');$('#login').hidden=false;
   $('#l_pass').value='';msg('#m_login',note||'',note?'err':'');
 }
