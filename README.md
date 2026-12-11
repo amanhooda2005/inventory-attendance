@@ -59,7 +59,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Disk space calculator
 
-`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://disk-calculator.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up like the partner portal below; `stock.amgsecurities.workers.dev/disk-calculator` keeps working too). Enter cameras, retention days, bitrate, recording mode, safety margin and RAID; it shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. Inputs and the light/dark choice are remembered on the device.
+`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://disk-calculator.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up like the partner portal below; `stock.amgsecurities.workers.dev/disk-calculator` keeps working too). Required: cameras, retention days, resolution, frame rate, codec, recording mode and hours per day. These fill in an estimated bitrate per camera (typical recommended camera bitrates: H.264 at 25 fps, H.265 about half of that, smart codecs about half again); type the camera's real bitrate there to use it instead, or press **Use estimate** to go back. Then safety margin and RAID; it shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. Inputs and the light/dark choice are remembered on the device.
 
 ## Open and close
 

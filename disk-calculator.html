@@ -66,6 +66,8 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 .suf{display:flex;align-items:center;gap:8px}
 .suf em{font-style:normal;color:var(--mut);font-weight:600;font-size:14px;flex:none}
 .suf select{flex:0 0 104px;width:104px}
+.req{color:var(--bad);margin-left:2px}
+button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .how{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:2px 0 14px}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .acts .note{margin-left:auto}
@@ -114,21 +116,29 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
     <section class="card" aria-labelledby="inH">
       <h2 id="inH">Inputs</h2>
       <form id="form" novalidate>
+        <p class="note" style="margin:0 0 12px">Fields marked <span class="req">*</span> are required.</p>
         <div class="row2">
-          <label class="f">Number of cameras<input id="cams" type="number" min="1" step="1" inputmode="numeric" value="8"></label>
-          <label class="f">Retention<span class="suf"><input id="days" type="number" min="1" step="1" inputmode="numeric" value="30"><em>days</em></span><small>How many days of footage to keep.</small></label>
+          <label class="f"><span>Number of cameras<span class="req">*</span></span><input id="cams" type="number" min="1" step="1" inputmode="numeric" value="8" required></label>
+          <label class="f"><span>Retention<span class="req">*</span></span><span class="suf"><input id="days" type="number" min="1" step="1" inputmode="numeric" value="30" required><em>days</em></span><small>How many days of footage to keep.</small></label>
         </div>
 
-        <label class="f">Bitrate per camera<span class="suf"><input id="br" type="number" min="1" step="any" inputmode="decimal" value="1024"><select id="brUnit" aria-label="Bitrate unit"><option value="kbps">Kbps</option><option value="mbps">Mbps</option></select></span><small>Read it from the NVR's channel info or the camera's stream (encoding) settings. For variable bitrate, the average gives a realistic figure and the maximum a worst case.</small></label>
+        <div class="row2">
+          <label class="f"><span>Resolution<span class="req">*</span></span><select id="res" required></select></label>
+          <label class="f"><span>Frame rate<span class="req">*</span></span><select id="fps" required></select><small>Higher fps = smoother motion + more storage.</small></label>
+        </div>
+
+        <label class="f"><span>Codec<span class="req">*</span></span><select id="codec" required></select><small>Modern codecs reduce bitrate by 50–75%.</small></label>
 
         <div class="row2">
-          <label class="f">Recording mode<select id="mode">
+          <label class="f"><span>Recording mode<span class="req">*</span></span><select id="mode" required>
             <option value="continuous">24/7 continuous</option><option value="motion">Motion-triggered only</option><option value="scheduled">Scheduled hours</option>
           </select></label>
-          <label class="f">Hours per day<input id="hours" type="number" min="1" max="24" step="1" inputmode="numeric" value="24"><small id="hoursHint">24 for 24/7 recording.</small></label>
+          <label class="f"><span>Hours per day<span class="req">*</span></span><input id="hours" type="number" min="1" max="24" step="1" inputmode="numeric" value="24" required><small id="hoursHint">24 for 24/7 recording.</small></label>
         </div>
 
-        <label class="f" id="motionBox" hidden>Motion activity<span class="suf"><input id="motion" type="number" min="1" max="100" step="1" inputmode="numeric" value="40"><em>%</em></span><small>Share of those hours when motion actually triggers recording. Busy entrances and roads need a higher figure.</small></label>
+        <label class="f" id="motionBox" hidden><span>Motion activity<span class="req">*</span></span><span class="suf"><input id="motion" type="number" min="1" max="100" step="1" inputmode="numeric" value="40"><em>%</em></span><small>Share of those hours when motion actually triggers recording. Busy entrances and roads need a higher figure.</small></label>
+
+        <div class="f"><label for="br"><span>Bitrate per camera<span class="req">*</span></span></label><span class="suf"><input id="br" type="number" min="1" step="any" inputmode="decimal" value="1024" required><select id="brUnit" aria-label="Bitrate unit"><option value="kbps">Kbps</option><option value="mbps">Mbps</option></select></span><small class="note" id="brHint" style="display:block;margin-top:4px;font-size:12.5px"></small></div>
 
         <div class="row2">
           <label class="f">Safety margin<span class="suf"><input id="margin" type="number" min="0" max="100" step="1" inputmode="numeric" value="15"><em>%</em></span><small>Extra room for busy scenes, night noise and disk formatting.</small></label>
@@ -137,7 +147,7 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
           </select><small>Drives used for parity or mirroring are added on top.</small></label>
         </div>
 
-        <div class="how"><b>How it works:</b> storage = bitrate &times; seconds recorded &divide; 8, multiplied by cameras and days. Use the bitrate your camera or NVR actually streams for the most accurate result.</div>
+        <div class="how"><b>How it works:</b> storage = bitrate &times; seconds recorded &divide; 8, multiplied by cameras and days. The bitrate is estimated from resolution, frame rate and codec using typical recommended camera settings; type the bitrate your camera or NVR actually streams for the most accurate result.</div>
 
         <div class="acts">
           <button type="submit" class="b" id="calc">Calculate</button>
@@ -179,9 +189,36 @@ applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 const DRIVES = [2,4,6,8,10,12,14,16,18,20,22,24];
 const RAID = {none:'No RAID',raid1:'RAID 1',raid5:'RAID 5',raid6:'RAID 6',raid10:'RAID 10'};
 const MODE = {continuous:'24/7 continuous',motion:'motion-triggered',scheduled:'scheduled'};
-const DEF = {cams:8,days:30,br:1024,brUnit:'kbps',mode:'continuous',hours:24,motion:40,margin:15,raid:'none'};
+/* Typical main-stream bitrate at 25 fps with H.264 (Kbps), from camera makers' recommended bitrate tables.
+   Multi-sensor cameras count as their sensors added together. */
+const RES = {
+  '1mp': ['720p (1 MP)', 2048], '2mp': ['1080p (2 MP)', 4096], '3mp': ['3 MP', 6144], '4mp': ['4 MP (1440p)', 8192],
+  '5mp': ['5 MP', 9216], '6mp': ['6 MP', 10240], '8mp': ['4K (8 MP)', 16384], '8mp2': ['8 MP (2 × 4 MP dual-sensor)', 16384],
+  '12mp': ['12 MP', 20480], '16mp': ['16 MP (4 × 4 MP multi-sensor)', 32768], '32mp': ['32 MP (4 × 8 MP multi-sensor)', 65536]
+};
+/* share of the 25 fps bitrate at each frame rate (recommended tables keep a floor from 10 fps down) */
+const FPS = {'30': 1, '25': 1, '20': .75, '15': .5, '12.5': .5, '10': .375, '5': .375, '1': .375};
+/* H.265 needs about half the bitrate of H.264; smart codecs aim at about half of their base codec */
+const CODEC = {h264: ['H.264', 1], h264p: ['H.264+ / Smart Codec', .5], h265: ['H.265', .5], h265p: ['H.265+ / Smart Codec', .25]};
+const DEF = {cams:8,days:30,res:'2mp',fps:'25',codec:'h265p',br:1024,brUnit:'kbps',brAuto:true,mode:'continuous',hours:24,motion:40,margin:15,raid:'none'};
 const KEY = 'amg_disk_calc';
-const FIELDS = ['cams','days','br','brUnit','mode','hours','motion','margin','raid'];
+const FIELDS = ['cams','days','res','fps','codec','br','brUnit','mode','hours','motion','margin','raid'];
+$('res').innerHTML = Object.entries(RES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+$('fps').innerHTML = ['30', '25', '20', '15', '12.5', '10', '5', '1'].map(k => `<option value="${k}">${k} fps</option>`).join('');
+$('codec').innerHTML = Object.entries(CODEC).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+let brAuto = true; // bitrate box follows the estimate until someone types their own bitrate
+const estKbps = s => RES[s.res] && FPS[s.fps] && CODEC[s.codec] ? Math.round(RES[s.res][1] * FPS[s.fps] * CODEC[s.codec][1]) : 0;
+const camLine = s => `${RES[s.res][0]}, ${s.fps} fps, ${CODEC[s.codec][0]}`;
+function fillEstimate() {
+  const k = estKbps(read());
+  if (k) $('br').value = $('brUnit').value === 'mbps' ? +(k / 1000).toFixed(3) : k;
+}
+function syncBr() {
+  const s = read(), k = estKbps(s);
+  $('brHint').innerHTML = brAuto
+    ? `Estimated from resolution, frame rate and codec. If you know your camera's actual bitrate (NVR channel info or the camera's stream settings), type it here. For variable bitrate, the average gives a realistic figure and the maximum a worst case.`
+    : `Using the bitrate you entered. The estimate for these settings is ${rate(k)}. <button type="button" class="lnk" id="useEst">Use estimate</button>`;
+}
 
 // ---- maths ----
 function diskSets(need, raid) {
@@ -226,8 +263,8 @@ function read() {
   for (const f of FIELDS) { const el = $(f); s[f] = el.type === 'number' ? parseFloat(el.value) : el.value; }
   return s;
 }
-function write(s) { for (const f of FIELDS) if (s[f] !== undefined) $(f).value = s[f]; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) {} }
+function write(s) { for (const f of FIELDS) if (s[f] !== undefined && (!$(f).options || [...$(f).options].some(o => o.value === String(s[f])))) $(f).value = s[f]; if (s.brAuto !== undefined) brAuto = !!s.brAuto; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({...read(), brAuto})); } catch (e) {} }
 
 function syncMode() {
   const m = $('mode').value, h = $('hours');
@@ -240,10 +277,10 @@ function syncMode() {
 let last = null;
 function render() {
   const s = read();
-  const bad = !(s.cams >= 1) || !(s.days >= 1) || !(s.br > 0) || (s.mode !== 'continuous' && !(s.hours > 0)) || (s.mode === 'motion' && !(s.motion > 0));
+  const bad = !(s.cams >= 1) || !(s.days >= 1) || !RES[s.res] || !FPS[s.fps] || !CODEC[s.codec] || !(s.br > 0) || (s.mode !== 'continuous' && !(s.hours > 0)) || (s.mode === 'motion' && !(s.motion > 0));
   if (bad) {
     for (const id of ['rTotal','rPerCam','rPerDay','rBr','rMar','rDrv']) $(id).textContent = '–';
-    $('rTotalSub').textContent = 'Fill in every field to see results.';
+    $('rTotalSub').textContent = 'Fill in every field marked * to see results.';
     for (const id of ['rBrSub','rMarSub','rDrvSub','rTib']) $(id).textContent = '';
     $('rAlts').innerHTML = ''; last = null; return;
   }
@@ -254,7 +291,7 @@ function render() {
   $('rPerCam').textContent = size(r.perCam);
   $('rPerDay').textContent = size(r.perDay);
   $('rBr').textContent = rate(r.kbps);
-  $('rBrSub').textContent = `Entered as ${n1(s.br, s.br % 1 ? 2 : 0)} ${s.brUnit === 'mbps' ? 'Mbps' : 'Kbps'}`;
+  $('rBrSub').textContent = brAuto ? `Estimated for ${camLine(s)}` : `Entered as ${n1(s.br, s.br % 1 ? 2 : 0)} ${s.brUnit === 'mbps' ? 'Mbps' : 'Kbps'} · ${camLine(s)}`;
   $('rMar').textContent = size(r.need * 1e12);
   $('rMarSub').textContent = `${n1(Math.max(0, s.margin), 0)}% extra on top of the footage.`;
   const b = r.sets.best;
@@ -272,22 +309,24 @@ function render() {
   $('rTib').textContent = n1(r.need * 1e12 / 2 ** 40, 2) + ' TiB';
 }
 
-function update() { syncMode(); render(); save(); }
+function update() { syncMode(); if (brAuto) fillEstimate(); syncBr(); render(); save(); }
 
 // ---- events ----
-$('form').addEventListener('input', update);
+$('form').addEventListener('input', e => { if (e.target.id === 'br') brAuto = false; update(); });
 $('form').addEventListener('change', e => {
   if (e.target.id === 'mode' && e.target.value === 'scheduled' && $('hours').value === '24') $('hours').value = 12;
   update();
 });
+$('form').addEventListener('click', e => { if (e.target.id === 'useEst') { brAuto = true; update(); } });
 $('form').addEventListener('submit', e => { e.preventDefault(); update(); if (innerWidth <= 900) $('resH').scrollIntoView({behavior: 'smooth'}); });
-$('reset').addEventListener('click', () => { write(DEF); update(); });
+$('reset').addEventListener('click', () => { write(DEF); brAuto = true; update(); });
 $('copy').addEventListener('click', async () => {
   if (!last) return;
   const {s, r} = last, b = r.sets.best;
   const txt = [
     'CCTV storage estimate',
     `${s.cams} cameras × ${s.days} days, ${r.hours} h/day ${MODE[s.mode]}` + (s.mode === 'motion' ? ` (${Math.round(r.duty * 100)}% activity)` : ''),
+    `Cameras: ${camLine(s)}`,
     `Bitrate per camera: ${rate(r.kbps)} (${$('rBrSub').textContent})`,
     `Footage: ${size(r.total)} (per camera ${size(r.perCam)}, all cameras ${size(r.perDay)} per day)`,
     `With ${s.margin}% safety margin: ${size(r.need * 1e12)}`,
@@ -302,6 +341,7 @@ $('copy').addEventListener('click', async () => {
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
 write(saved && typeof saved === 'object' ? {...DEF, ...saved} : DEF);
+if (saved && saved.brAuto === undefined) brAuto = true; // saved before the estimate existed
 update();
 }
 </script>
