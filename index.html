@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Michroma&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Michroma&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f6f5f3;--card:#fff;--ink:#1f1f1f;--mut:#6b6762;--line:#e3dfda;--acc:#e4581a;--onacc:#fff;--accb:#fdeadd;--warn:#b26b00;--bad:#c0392b;--ok:#2a7d4f}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141413;--card:#1f1e1d;--ink:#f2efeb;--mut:#a39d95;--line:#34312e;--acc:#ff8a4c;--onacc:#1b1209;--accb:#3b2415;--warn:#e0a03a;--bad:#ef7a6c;--ok:#5cc38a}
@@ -120,25 +120,36 @@ tr.skip td{opacity:.55}
 .creds{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.7}
 textarea.plain{font-family:inherit;font-size:16px}
 .line{background:var(--bg);padding:12px 14px;margin:10px 0}
-.invdoc{background:#fff;color:#111;font:13px/1.45 Manrope,system-ui,sans-serif;padding:28px;border-radius:6px;max-width:840px;margin:0 auto}
-.invdoc table{width:100%;border-collapse:collapse;font-size:12.5px}
-.invdoc th,.invdoc td{border:1px solid #d9d4cc;padding:6px 8px;white-space:normal;color:#111;vertical-align:top;min-width:0}
-.invdoc th{background:#f3efe9;color:#333;font-weight:700;font-size:12px}
-.invdoc td.n,.invdoc th.n{text-align:right;white-space:nowrap}
-.invdoc .ih{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:12px}
-.invdoc .iname{font-size:20px;font-weight:800}
-.invdoc .ititle{text-align:right}.invdoc .ititle .t{font-size:18px;font-weight:800;letter-spacing:1px}
-.invdoc .ilab{font-size:11px;font-weight:700;color:#555;letter-spacing:.4px;margin-bottom:2px}
-.invdoc .iparties{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:12px}
-.invdoc .itot{display:flex;justify-content:flex-end;margin-top:10px}.invdoc .itot table{width:auto;min-width:300px}
-.invdoc .iwords{margin-top:10px;font-weight:700}
-.invdoc .ifoot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;white-space:pre-line}
-.invdoc .isign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;gap:16px}
-.invdoc .sm2{font-size:11px;color:#555}
-.invdoc .pre{white-space:pre-line}
-#printRoot{display:none}
-@media (max-width:600px){.invdoc{padding:16px}.invdoc .iparties,.invdoc .ifoot{grid-template-columns:1fr}.invdoc .itot table{min-width:0;width:100%}}
-@media print{body.printing>*:not(#printRoot){display:none!important}body.printing #printRoot{display:block!important}body.printing{background:#fff!important;padding:0!important}#printRoot .invdoc{padding:0;max-width:none;border-radius:0}@page{size:A4;margin:12mm}}
+/* Invoice: the company's commercial invoice layout (one bordered grid, six columns as in the template) */
+.invdoc{background:#fff;color:#000;font:12px/1.25 Carlito,Calibri,"Segoe UI",Arial,sans-serif;padding:24px;border-radius:6px;max-width:860px;margin:0 auto}
+.invdoc table.tpl{width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000}
+.invdoc .tpl td,.invdoc .tpl th{border:1px solid #000;padding:1px 3px;vertical-align:middle;color:#000;white-space:normal;overflow-wrap:break-word;min-width:0;font-size:12px;font-family:inherit}
+.invdoc .tpl .nb{border-top:0;border-bottom:0}
+.invdoc .tpl td.logo{height:62px;border-bottom:0;padding:4px 12px}
+.invdoc .tpl td.logo img{display:block;max-height:56px;max-width:220px;object-fit:contain}
+.invdoc .tpl td.coname{font-size:25px;font-weight:700;line-height:1.15;padding:6px 12px;border-bottom:1px solid #000}
+.invdoc .tpl td.ttl{background:#000;color:#fff;vertical-align:top;padding:12px 8px;border-color:#000}
+.invdoc .tpl td.ttl .tt{color:#cfcbed;font-size:31px;font-weight:700;line-height:1.1}
+.invdoc .tpl td.ttl .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 40px;margin:54px 0 0 22%;color:#d9d8e6;font-size:12px}
+.invdoc .tpl td.sel{border-bottom:0;padding:2px 3px 8px;line-height:1.35}
+.invdoc .tpl td.kv{padding:1px 3px}
+.invdoc .tpl td.hd{font-weight:700;padding:1px 3px}
+.invdoc .tpl td.lab{font-weight:700;padding:1px 3px;font-size:11.5px}
+.invdoc .tpl td.val{padding:1px 8px}
+.invdoc .tpl td.val a{color:#4b2a7a;text-decoration:none}
+.invdoc .tpl th{background:#000;color:#fff;font-weight:700;text-align:left;padding:3px 4px;font-size:11.5px;border-color:#000;white-space:nowrap;overflow:hidden}
+.invdoc .tpl th.c,.invdoc .tpl td.c{text-align:center}
+.invdoc .tpl td.it{padding:6px 4px}
+.invdoc .tpl td.desc{text-align:left;padding:3px}
+.invdoc .tpl .sm2{font-size:10.5px;color:#333}
+.invdoc .tpl td.wl{font-weight:700;text-align:center;padding:12px 3px}
+.invdoc .tpl td.wv{font-weight:700;padding:12px 4px}
+.invdoc .tpl td.acc{padding:3px 3px 10px;line-height:1.4}
+.invdoc .tpl td.decl{text-align:center;font-weight:700;padding:6px}
+.invdoc .tpl td.foot{background:#000;color:#fff;text-align:center;font-weight:700;padding:3px;border-color:#000}
+.invdoc .tpl .pre{white-space:pre-line}
+@media print{.invdoc .tpl td.ttl,.invdoc .tpl th,.invdoc .tpl td.foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body.printing>*:not(#printRoot){display:none!important}body.printing #printRoot{display:block!important}body.printing{background:#fff!important;padding:0!important}#printRoot .invdoc{padding:0;max-width:none;border-radius:0}@page{size:A4;margin:10mm}}
 th .from{display:block;font-size:11px;font-weight:600;color:var(--acc)}
 @media (min-width:721px){
   header{padding:12px 24px 8px;gap:8px 24px}
@@ -348,17 +359,27 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </div>
   <details class="card" id="sellerCard" hidden>
     <summary>Your business details on invoices</summary>
-    <p class="note" style="margin-top:0">Printed at the top of every invoice. Only the admin can change these.</p>
+    <p class="note" style="margin-top:0">Printed on every invoice. Only the admin can change these.</p>
     <div class="row">
+      <div class="full-w" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <img id="se_logo_img" alt="" style="max-height:56px;max-width:200px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px" hidden>
+        <label style="flex:1 1 220px">Logo on invoices<input type="file" id="se_logo_f" accept="image/png,image/jpeg,image/webp"></label>
+        <button class="b del" id="se_logo_rm" type="button" hidden>Remove logo</button>
+      </div>
       <label class="full-w">Business name<input id="se_name"></label>
-      <label class="full-w">Address<textarea class="plain" id="se_addr" rows="3"></textarea></label>
+      <label class="full-w">Address<textarea class="plain" id="se_addr" rows="3" placeholder="Street, area, city&#10;PIN Code: 110037"></textarea></label>
       <label>GSTIN<input id="se_gstin" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
-      <label>State<input id="se_state" placeholder="e.g. Haryana"></label>
-      <label>Phone<input id="se_phone" inputmode="tel"></label>
+      <label>State<input id="se_state" placeholder="e.g. Delhi"></label>
+      <label>Contact (phone)<input id="se_phone" inputmode="tel"></label>
       <label>Email<input id="se_email" type="email" autocapitalize="none"></label>
-      <label class="full-w">Bank details<textarea class="plain" id="se_bank" rows="3" placeholder="Bank name, account no., IFSC, UPI"></textarea></label>
-      <label class="full-w">Terms and conditions<textarea class="plain" id="se_terms" rows="3" placeholder="Payment due, warranty, returns"></textarea></label>
-      <label>Invoice number prefix<input id="se_prefix" placeholder="INV-" autocapitalize="characters"></label>
+      <label>Name of the bank<input id="se_bankname"></label>
+      <label>Account number<input id="se_acno" inputmode="numeric" autocorrect="off" spellcheck="false"></label>
+      <label>IFSC code<input id="se_ifsc" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+      <label class="full-w">Other payment details<textarea class="plain" id="se_bank" rows="2" placeholder="UPI ID, branch, anything else (optional)"></textarea></label>
+      <label class="full-w">Terms and conditions<textarea class="plain" id="se_terms" rows="2" placeholder="Optional; printed under the account details"></textarea></label>
+      <label>Invoice numbers<select id="se_numfmt"><option value="fy">Financial year (2026-27/01)</option><option value="prefix">My own prefix (INV-0001)</option></select></label>
+      <label id="se_prefix_l">Prefix<input id="se_prefix" placeholder="INV-" autocapitalize="characters"></label>
+      <label>Next invoice number<input id="se_start" type="number" inputmode="numeric" min="1" step="1" placeholder="Carry on automatically"><span class="hint" id="se_start_h"></span></label>
       <button class="b" id="se_save" type="button">Save details</button>
     </div>
     <p class="msg" id="m_se"></p>
@@ -496,6 +517,14 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     <label class="full-w">Address<textarea class="plain" id="in_caddr" rows="2"></textarea></label>
     <label>Customer GSTIN<input id="in_cgstin" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
     <label>State<input id="in_cstate"></label>
+    <label class="chk full-w"><input type="checkbox" id="in_shipdiff"> Ship to a different contact or address</label>
+  </div>
+  <div class="row" id="in_ship" hidden>
+    <label style="flex-basis:220px">Ship to: contact name<input id="in_sname" autocomplete="off"></label>
+    <label style="flex-basis:220px">Company<input id="in_scomp" autocomplete="off"></label>
+    <label>Email<input id="in_semail" type="email" autocapitalize="none" autocomplete="off"></label>
+    <label>GSTIN<input id="in_sgstin" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+    <label class="full-w">Address<textarea class="plain" id="in_saddr" rows="2"></textarea></label>
   </div>
   <h2 style="margin-top:18px">2. Select items</h2>
   <div class="row"><label style="flex-basis:260px">Item from stock<select id="in_pick"></select></label><button class="b alt" id="in_add" type="button">Add item</button></div>
@@ -1301,16 +1330,49 @@ $('#ed_save').onclick=async()=>{
 
 /* ---------- invoices: make one, take its items out of stock, print it ---------- */
 let invoices=[],sellerDoc={},sellerDirty=false,INV=null;
-const SE_F=['name','addr','gstin','state','phone','email','bank','terms','prefix'];
-const seller=()=>({name:'',addr:'',gstin:'',state:'',phone:'',email:'',bank:'',terms:'',prefix:'INV-',...sellerDoc});
-function sellerView(){if(sellerDirty)return;const s=seller();SE_F.forEach(k=>{const e=$('#se_'+k);if(e&&document.activeElement!==e)e.value=s[k]||''})}
-SE_F.forEach(k=>$('#se_'+k).addEventListener('input',()=>{sellerDirty=true}));
+const SE_F=['name','addr','gstin','state','phone','email','bankname','acno','ifsc','bank','terms','numfmt','prefix','start'];
+const seller=()=>{const d={name:'',addr:'',gstin:'',state:'',phone:'',email:'',bankname:'',acno:'',ifsc:'',bank:'',terms:'',prefix:'INV-',start:'',startSeries:'',logo:'',...sellerDoc};
+  // numbering: financial-year style unless a custom prefix was already in use
+  if(!d.numfmt)d.numfmt=sellerDoc.prefix&&sellerDoc.prefix!=='INV-'?'prefix':'fy';return d};
+let seLogo=null; // logo picked but not saved yet ('' = removed)
+function sellerView(){
+  if(sellerDirty)return;const s=seller();SE_F.forEach(k=>{const e=$('#se_'+k);if(e&&document.activeElement!==e)e.value=s[k]||''});
+  seLogo=null;logoView(s.logo);numView();
+}
+function logoView(src){$('#se_logo_img').hidden=!src;if(src)$('#se_logo_img').src=src;else $('#se_logo_img').removeAttribute('src');$('#se_logo_rm').hidden=!src}
+function numView(){
+  const fy=$('#se_numfmt').value==='fy';$('#se_prefix_l').hidden=fy;
+  const ser=fy?fyOf(todayStr()):($('#se_prefix').value.trim()||'INV-'),auto=nextSeq(ser,true),want=Math.floor(+$('#se_start').value)||0,n=Math.max(auto,want);
+  $('#se_start_h').textContent=`Next invoice: ${invNo(ser,n,fy?'fy':'prefix')}.`+(want&&want<auto?` (${want} is already used, so it carries on from the last one.)`:want?'':' Type a number to carry on from invoices made outside the app.');
+}
+SE_F.forEach(k=>$('#se_'+k).addEventListener(k==='numfmt'?'change':'input',()=>{sellerDirty=true;if(k==='numfmt'||k==='prefix'||k==='start')numView()}));
+$('#se_logo_f').addEventListener('change',()=>{
+  const f=$('#se_logo_f').files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const h=Math.min(240,img.naturalHeight),w=Math.round(img.naturalWidth*h/img.naturalHeight),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);seLogo=cv.toDataURL('image/png');sellerDirty=true;logoView(seLogo);msg('#m_se','Logo ready. Tap Save details to use it on invoices.','')};
+  img.onerror=()=>{URL.revokeObjectURL(url);msg('#m_se','That file could not be read as a picture.','err')};
+  img.src=url;
+});
+$('#se_logo_rm').onclick=()=>{seLogo='';$('#se_logo_f').value='';sellerDirty=true;logoView('');msg('#m_se','Logo removed. Tap Save details to keep this change.','')};
 $('#se_save').onclick=async()=>{
-  const o={id:'invoice'};SE_F.forEach(k=>o[k]=$('#se_'+k).value.trim());if(!o.prefix)o.prefix='INV-';
-  try{await put('settings',o);sellerDirty=false;msg('#m_se','Saved. New invoices will use these details.','good')}catch(e){fail('#m_se',e)}
+  const o={...sellerDoc,id:'invoice'};SE_F.forEach(k=>o[k]=$('#se_'+k).value.trim());if(!o.prefix)o.prefix='INV-';
+  o.ifsc=o.ifsc.toUpperCase();o.gstin=o.gstin.toUpperCase();
+  const st=Math.floor(+o.start);o.start=st>0?st:'';o.startSeries=o.start?(o.numfmt==='fy'?fyOf(todayStr()):o.prefix):'';
+  if(seLogo!==null)o.logo=seLogo;
+  try{await put('settings',o);sellerDirty=false;seLogo=null;msg('#m_se','Saved. New invoices will use these details.','good')}catch(e){fail('#m_se',e)}
 };
-const nextSeq=()=>Math.max(0,...invoices.map(x=>x.seq||0))+1;
-const invNo=seq=>(seller().prefix||'INV-')+String(seq).padStart(4,'0');
+/* Invoice numbers run in series: one per financial year (2026-27/01, 2026-27/02, ...; a new series every April),
+   or under a fixed prefix. "Next invoice number" lets the series carry on from invoices made outside the app. */
+const fyOf=date=>{const d=new Date((date||todayStr())+'T00:00:00'),y=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;return `${y}-${String((y+1)%100).padStart(2,'0')}/`};
+const seriesFor=date=>{const s=seller();return s.numfmt==='prefix'?(s.prefix||'INV-'):fyOf(date)};
+const seriesOfDoc=x=>x.series!=null?x.series:String(x.no||'').replace(/\d+$/,'');
+function nextSeq(series,ignoreStart){
+  let n=Math.max(0,...invoices.filter(x=>seriesOfDoc(x)===series).map(x=>x.seq||0))+1;
+  const s=seller();if(!ignoreStart&&+s.start>0&&s.startSeries===series)n=Math.max(n,+s.start);
+  return n;
+}
+const invNo=(series,seq,fmt)=>series+String(seq).padStart((fmt||seller().numfmt)==='prefix'?4:2,'0');
+const nextNo=date=>{const ser=seriesFor(date);return invNo(ser,nextSeq(ser))};
 function inWords(n){
   const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
   const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:''),three=x=>x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' '+two(x%100):''):two(x);
@@ -1324,7 +1386,7 @@ function openInv(){
   ['#in_cname','#in_ccomp','#in_cphone','#in_cemail','#in_caddr','#in_cgstin','#in_cstate','#in_notes'].forEach(s=>$(s).value='');
   $('#in_disc').value=0;$('#in_tax').value='intra';
   const t=todayStr();$('#in_date').max=t;$('#in_date').value=t;
-  $('#in_no').value=invNo(nextSeq())+' (assigned when generated)';
+  $('#in_no').value=nextNo(t)+' (assigned when generated)';$('#in_shipdiff').checked=false;$('#in_ship').hidden=true;['#in_sname','#in_scomp','#in_saddr','#in_sgstin','#in_semail'].forEach(x=>$(x).value='');
   msg('#m_in','');invPickView();invLinesView();invTotView();
   $('#invOv').hidden=false;$('#in_cname').focus();
 }
@@ -1410,18 +1472,21 @@ function invProblems(){
   return out;
 }
 const invWarnings=()=>INV?invCalc().L.filter(l=>!(+l.rate>0)).map(l=>`No price set for ${l.name}.`):[];
+$('#in_shipdiff').addEventListener('change',()=>{$('#in_ship').hidden=!$('#in_shipdiff').checked});
+$('#in_date').addEventListener('change',()=>{if(INV)$('#in_no').value=nextNo($('#in_date').value)+' (assigned when generated)'});
+const invShip=()=>$('#in_shipdiff').checked?{name:$('#in_sname').value.trim(),company:$('#in_scomp').value.trim(),address:$('#in_saddr').value.trim(),gstin:$('#in_sgstin').value.trim().toUpperCase(),email:$('#in_semail').value.trim()}:null;
 const invBuyer=()=>({name:$('#in_cname').value.trim(),company:$('#in_ccomp').value.trim(),phone:$('#in_cphone').value.trim(),email:$('#in_cemail').value.trim(),address:$('#in_caddr').value.trim(),gstin:$('#in_cgstin').value.trim().toUpperCase(),state:$('#in_cstate').value.trim()});
 function invDraft(){
-  const c=invCalc(),s=seller(),sellerSnap={};SE_F.forEach(k=>sellerSnap[k]=s[k]||'');
+  const c=invCalc(),s=seller(),sellerSnap={};SE_F.forEach(k=>sellerSnap[k]=s[k]||''); // the logo stays in settings, not copied into each invoice
   const date=$('#in_date').value&&$('#in_date').value<=todayStr()?$('#in_date').value:todayStr();
   const lines=c.L.map(l=>({item:l.item,name:l.name,sku:l.sku,hsn:String(l.hsn||'').trim(),unit:l.w?'m':'Nos',qty:l.q,serials:l.serials,rate:l.rate,value:l.taxable,gst:l.g,taxable:l.net,tax:l.tax,amount:l.amount}));
-  return{c,lines,base:{id:uid(),date,at:Date.now(),by:myId,byName:myName,seller:sellerSnap,buyer:invBuyer(),taxType:c.tt,lines,subtotal:c.sub,discount:c.disc,cgst:c.cgst,sgst:c.sgst,igst:c.igst,roundOff:c.roundOff,total:c.total,notes:$('#in_notes').value.trim()}};
+  return{c,lines,base:{id:uid(),date,at:Date.now(),by:myId,byName:myName,seller:sellerSnap,buyer:invBuyer(),ship:invShip(),taxType:c.tt,lines,subtotal:c.sub,discount:c.disc,cgst:c.cgst,sgst:c.sgst,igst:c.igst,roundOff:c.roundOff,total:c.total,notes:$('#in_notes').value.trim()}};
 }
 /* Preview: the invoice exactly as it will look, before anything is saved or leaves stock. */
 function openPreview(){
   if(!INV)return;
   const {base}=invDraft(),bad=invProblems(),warn=invWarnings();
-  $('#pv_b').innerHTML=invHtml({...base,no:invNo(nextSeq())});
+  $('#pv_b').innerHTML=invHtml({...base,no:nextNo(base.date)});
   $('#pv_notes').innerHTML=(bad.length?`<ul class="pvlist bad"><b>Fix before generating:</b>${bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+(warn.length?`<ul class="pvlist warn"><b>Check:</b>${warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
   $('#pv_go').disabled=!!bad.length;$('#pv_go').textContent=bad.length?'Generate invoice':`Generate invoice · ${inr.format(base.total)}`;
   msg('#m_pv','');$('#invOv').hidden=true;$('#pvOv').hidden=false;fitDoc($('#pv_b'));$('#pvOv').scrollTop=0;$('#pv_edit').focus();
@@ -1445,17 +1510,17 @@ async function generateInv(m){
     if(db){
       const F=firebase.firestore.FieldValue;
       await db.runTransaction(async t=>{
-        const cRef=db.collection('counters').doc('invoice'),cs=await t.get(cRef),refs=lines.map(l=>db.collection('items').doc(l.item)),snaps=[];
+        const series=seriesFor(base.date),cId='invoice_'+series.replace(/[^A-Za-z0-9]+/g,'_'),cRef=db.collection('counters').doc(cId),cs=await t.get(cRef),refs=lines.map(l=>db.collection('items').doc(l.item)),snaps=[];
         for(const r of refs)snaps.push(await t.get(r));
         snaps.forEach((sn,i)=>{const l=lines[i];if(!sn.exists)throw new Error(`${l.name} is no longer in the stock list.`);const d=sn.data(),have=d.serials||[],miss=l.serials.filter(x=>!have.includes(x)),free=l.unit==='m'?(d.qty||0):(d.qty||0)-have.length,lq=l.qty-l.serials.length;if(miss.length)throw new Error(`Not in stock any more for ${l.name}: ${listOf(miss)}.`);if(lq>free+1e-9)throw new Error(`Only ${fmtQ(Math.max(0,free),l.unit==='m')} of ${l.name} left in stock.`)});
-        const seq=Math.max((cs.exists&&cs.data().next)||1,nextSeq()),no=invNo(seq);
-        doc={...base,no,seq};
-        t.set(cRef,{id:'invoice',next:seq+1});
+        const seq=Math.max((cs.exists&&cs.data().next)||1,nextSeq(series)),no=invNo(series,seq);
+        doc={...base,no,seq,series};
+        t.set(cRef,{id:cId,series,next:seq+1});
         t.set(db.collection('invoices').doc(doc.id),doc);
         lines.forEach((l,i)=>{const upd={qty:F.increment(-l.qty),price:l.rate};if(l.serials.length)upd.serials=F.arrayRemove(...l.serials);if(l.hsn)upd.hsn=l.hsn;t.update(refs[i],upd);const m=move(l,no,i);t.set(db.collection('moves').doc(m.id),m)});
       });
     }else{
-      const seq=nextSeq(),no=invNo(seq);doc={...base,no,seq};
+      const series=seriesFor(base.date),seq=nextSeq(series),no=invNo(series,seq);doc={...base,no,seq,series};
       await put('invoices',doc);
       for(const [i,l] of lines.entries()){const it=items.find(x=>x.id===l.item);await adjust(it,'out',l.qty,l.serials,`Invoice ${no} · ${buyer.name}`,{inv:no});const cur=items.find(x=>x.id===l.item);await put('items',{...cur,price:l.rate,...(l.hsn?{hsn:l.hsn}:{})})}
     }
@@ -1464,23 +1529,54 @@ async function generateInv(m){
   }catch(e){msg(m,e&&/permission[-_]denied/.test(e.code||'')?'The database rules don’t allow invoices yet. Ask the admin to publish the updated Firestore rules.':(e&&e.message)||String(e),'err')}
   finally{$('#in_go').disabled=false;$('#pv_go').disabled=!!invProblems().length}
 }
+/* Amount in words as on the company invoice: "Ninety-eight thousand five hundred eighteen rupees Only." */
+function wordsTpl(n){
+  const a=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],b=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?'-'+a[x%10]:''),three=x=>x>=100?a[Math.floor(x/100)]+' hundred'+(x%100?' '+two(x%100):''):two(x);
+  let r=Math.floor(+n||0);const p=Math.round(((+n||0)-r)*100),out=[];
+  const cr=Math.floor(r/1e7);r%=1e7;const lk=Math.floor(r/1e5);r%=1e5;const th=Math.floor(r/1e3);r%=1e3;
+  if(cr)out.push(three(cr)+' crore');if(lk)out.push(two(lk)+' lakh');if(th)out.push(two(th)+' thousand');if(r)out.push(three(r));
+  let w=out.join(' ')||'zero';w=w[0].toUpperCase()+w.slice(1);
+  return w+' rupees'+(p?' and '+two(p)+' paise':'')+' Only.';
+}
+const f2=v=>(+v||0).toFixed(2),dmy=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?`${m[3]}-${m[2]}-${m[1]}`:esc(iso||'')};
+const pctTxt=v=>`${+(+v).toFixed(2)}%`;
 function invHtml(d){
-  const s=d.seller||{},b=d.buyer||{},gst=d.taxType!=='none';
-  const line=v=>v?`<div>${esc(v)}</div>`:'';
-  return `<div class="invdoc">
-    <div class="ih"><div><div class="iname">${esc(s.name)||'Your business name'}</div>${s.addr?`<div class="pre">${esc(s.addr)}</div>`:''}${s.gstin?`<div>GSTIN: <b>${esc(s.gstin)}</b></div>`:''}${s.state?`<div>State: ${esc(s.state)}</div>`:''}${s.phone||s.email?`<div>${esc([s.phone,s.email].filter(Boolean).join(' · '))}</div>`:''}</div>
-      <div class="ititle"><div class="t">${gst?'TAX INVOICE':'INVOICE'}</div><div>Invoice no. <b>${esc(d.no)}</b></div><div>Date: <b>${esc(d.date)}</b></div></div></div>
-    <div class="iparties"><div><div class="ilab">BILL TO</div><div><b>${esc(b.name)}</b></div>${line(b.company)}${b.address?`<div class="pre">${esc(b.address)}</div>`:''}${line([b.phone,b.email].filter(Boolean).join(' · '))}${b.gstin?`<div>GSTIN: <b>${esc(b.gstin)}</b></div>`:''}</div>
-      <div><div class="ilab">PLACE OF SUPPLY</div><div>${esc(b.state||s.state)||'–'}</div>${gst?`<div class="ilab" style="margin-top:8px">GST</div><div>${d.taxType==='inter'?'IGST':'CGST + SGST'}</div>`:''}</div></div>
-    <table><thead><tr><th>#</th><th>Item</th><th>HSN/SAC</th><th class="n">Qty</th><th class="n">Rate</th>${gst?'<th class="n">GST</th>':''}<th class="n">Amount</th></tr></thead><tbody>
-    ${(d.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td><b>${esc(l.name)}</b>${l.sku?`<div class="sm2">Model: ${esc(l.sku)}</div>`:''}${l.serials&&l.serials.length?`<div class="sm2">Serial no.: ${esc(l.serials.join(', '))}</div>`:''}</td><td>${esc(l.hsn)||'–'}</td><td class="n">${num.format(l.qty)} ${l.unit==='m'?'m':'Nos'}</td><td class="n">${inr2(l.rate)}</td>${gst?`<td class="n">${l.gst}%</td>`:''}<td class="n">${inr2(l.value!=null?l.value:r2(l.qty*l.rate))}</td></tr>`).join('')}
-    </tbody></table>
-    <div class="itot"><table><tbody>${totRows({tt:d.taxType,sub:d.subtotal,disc:d.discount,cgst:d.cgst,sgst:d.sgst,igst:d.igst,roundOff:d.roundOff}).map(([k,v])=>`<tr><td>${k}</td><td class="n">${inr2(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${inr2(d.total)}</b></td></tr></tbody></table></div>
-    <div class="iwords">${esc(inWords(d.total))}</div>
-    ${d.notes?`<div style="margin-top:10px"><div class="ilab">NOTES</div><div class="pre">${esc(d.notes)}</div></div>`:''}
-    <div class="ifoot"><div>${s.bank?`<div class="ilab">BANK DETAILS</div>${esc(s.bank)}`:''}</div><div>${s.terms?`<div class="ilab">TERMS AND CONDITIONS</div>${esc(s.terms)}`:''}</div></div>
-    <div class="isign"><div class="sm2">Prepared by ${esc(d.byName||nameOf(d.by))} on ${esc(when(d.at))}</div><div style="text-align:center">For ${esc(s.name)||'the seller'}<br><br><br>Authorised signatory</div></div>
-  </div>`;
+  const s=d.seller||{},b=d.buyer||{},sh=d.ship&&Object.values(d.ship).some(Boolean)?d.ship:b,logo=seller().logo,L=d.lines||[];
+  // tax rows: one pair per GST rate (CGST and SGST at half the rate each), or IGST
+  const byRate=new Map();L.forEach(l=>{const g=+l.gst||0,t=+l.tax||0;if(g>0&&t>0)byRate.set(g,r2((byRate.get(g)||0)+t))});
+  const taxRows=[];
+  if(d.taxType==='intra'){if(byRate.size)[...byRate].sort((x,y)=>x[0]-y[0]).forEach(([g,t])=>{const c=r2(t/2);taxRows.push([`CGST @ ${pctTxt(g/2)}`,c],[`SGST @ ${pctTxt(g/2)}`,r2(t-c)])});else if(d.cgst||d.sgst)taxRows.push(['CGST',d.cgst],['SGST',d.sgst])}
+  else if(d.taxType==='inter'){if(byRate.size)[...byRate].sort((x,y)=>x[0]-y[0]).forEach(([g,t])=>taxRows.push([`IGST @ ${pctTxt(g)}`,t]));else if(d.igst)taxRows.push(['IGST',d.igst])}
+  const rows=[...(d.discount?[['Discount',-d.discount],['Taxable value',r2((d.subtotal||0)-d.discount)]]:[]),...taxRows];
+  const party=(lab,x,y)=>`<tr><td colspan="2" class="lab">${lab}</td><td class="val${lab==='Address'?' pre':''}">${x}</td><td colspan="2" class="lab">${lab}</td><td class="val${lab==='Address'?' pre':''}">${y}</td></tr>`;
+  const mail=e=>e?`<a href="mailto:${esc(e)}">${esc(e)}</a>`:'';
+  const acc=[s.bankname||s.acno||s.ifsc?`Name of the Company:&nbsp; ${esc(s.name)}`:'',s.bankname?`Name of the bank:&nbsp; ${esc(s.bankname)}`:'',s.acno?`Ac Number : ${esc(s.acno)}`:'',s.ifsc?`IFSC CODE -${esc(s.ifsc)}`:''].filter(Boolean);
+  return `<div class="invdoc"><table class="tpl">
+    <colgroup><col style="width:6%"><col style="width:10.3%"><col style="width:27%"><col style="width:11.3%"><col style="width:17.2%"><col style="width:28.2%"></colgroup>
+    ${logo?`<tr><td colspan="6" class="logo"><img src="${esc(logo)}" alt=""></td></tr>`:''}
+    <tr><td colspan="3" class="coname">${esc(s.name)||'Your business name'}</td>
+      <td colspan="3" rowspan="4" class="ttl"><div class="tt">COMMERCIAL INVOICE</div><div class="meta"><span>Invoice No.:</span><span>${esc(d.no)}</span><span>Invoice Date:</span><span>${dmy(d.date)}</span></div></td></tr>
+    <tr><td colspan="3" class="sel"><b>${esc(s.name)}</b>${s.addr?`<div class="pre">${esc(s.addr)}</div>`:''}${s.email?`<div>Email : ${esc(s.email)}</div>`:''}</td></tr>
+    <tr><td colspan="3" class="kv"><b>GSTIN</b>: ${esc(s.gstin)}</td></tr>
+    <tr><td colspan="3" class="kv"><b>Contact</b>: ${esc(s.phone)}</td></tr>
+    <tr><td colspan="3" class="hd">Bill To</td><td colspan="3" class="hd">Ship to</td></tr>
+    ${party('Contact Name',esc(b.name),esc(sh.name))}
+    ${party('Client Company Name',esc(b.company),esc(sh.company))}
+    ${party('Address',esc(b.address),esc(sh.address))}
+    ${party('GST IN',esc(b.gstin),esc(sh.gstin))}
+    ${party('Email Id',mail(b.email),mail(sh.email))}
+    <tr><th class="c">S.No</th><th class="c">QUANTITY</th><th>DESCRIPTION</th><th class="c">HSN/SAC</th><th class="c">UNIT PRICE</th><th class="c">AMOUNT</th></tr>
+    ${L.map((l,i)=>`<tr><td class="c it">${i+1}</td><td class="c it">${num.format(l.qty)}${l.unit==='m'?' m':''}</td><td class="desc">${esc(l.name)}${l.sku?`<div class="sm2">Model: ${esc(l.sku)}</div>`:''}${l.serials&&l.serials.length?`<div class="sm2">Serial no.: ${esc(l.serials.join(', '))}</div>`:''}</td><td class="c">${esc(l.hsn)}</td><td class="c">${f2(l.rate)}</td><td class="c">${f2(l.value!=null?l.value:r2(l.qty*l.rate))}</td></tr>`).join('')}
+    ${rows.map(([k,v])=>`<tr><td></td><td></td><td></td><td></td><td class="c it">${esc(k)}</td><td class="c it">${f2(v)}</td></tr>`).join('')}
+    <tr><td></td><td></td><td></td><td></td><td class="c it"><b>TOTAL(Round -Off)</b></td><td class="c it">${Math.round(d.total||0)}</td></tr>
+    <tr><td colspan="2" class="wl">Amount Chargeable (in words):</td><td colspan="4" class="wv">${esc(wordsTpl(Math.round(d.total||0)))}</td></tr>
+    ${d.notes?`<tr><td colspan="6" class="acc pre"><b>Notes:</b> ${esc(d.notes)}</td></tr>`:''}
+    <tr><td colspan="6" class="acc">Account Details:${acc.map(x=>`<br>${x}`).join('')}${s.bank?`<div class="pre">${esc(s.bank)}</div>`:''}</td></tr>
+    ${s.terms?`<tr><td colspan="6" class="acc pre"><b>Terms and conditions:</b>\n${esc(s.terms)}</td></tr>`:''}
+    <tr><td colspan="6" class="decl">I declare all the information contained in this invoice to be true and correct.</td></tr>
+    <tr><td colspan="6" class="foot">System Generated Invoice,Signature not Required</td></tr>
+  </table></div>`;
 }
 const inr2v=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}),inr2=v=>inr2v.format(+v||0);
 let ivDoc=null;
@@ -1495,7 +1591,7 @@ $('#iv_print').onclick=()=>{if(!ivDoc)return;$('#printRoot').innerHTML=invHtml(i
 function invListView(){
   const q=norm($('#inv_q').value),r=invoices.filter(d=>!q||norm([d.no,d.buyer&&d.buyer.name,d.buyer&&d.buyer.company,(d.lines||[]).map(l=>l.name+' '+l.sku+' '+(l.serials||[]).join(' ')).join(' ')].join(' ')).includes(q)).sort((a,b)=>(b.seq||0)-(a.seq||0)||b.at-a.at);
   $('#invList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Invoice no.</th><th>Date</th><th>Customer</th><th class="n">Items</th><th class="n">Total</th><th>Made by</th><th></th></tr></thead><tbody>${r.slice(0,200).map(d=>`<tr><td>${esc(d.no)}</td><td class="nw">${esc(d.date)}</td><td class="full">${esc(d.buyer&&d.buyer.name)}${d.buyer&&d.buyer.company?` <span class="sm">${esc(d.buyer.company)}</span>`:''}</td><td class="n">${num.format((d.lines||[]).length)}</td><td class="n">${inr.format(d.total||0)}</td><td>${esc(nameOf(d.by))}</td><td><button class="b lnk" type="button" data-iv="${esc(d.id)}">View</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${invoices.length?'No invoices match.':'No invoices yet. Tap Make invoice to bill a customer; the items go out of stock automatically.'}</p>`;
-  stackify($('#invList'));
+  stackify($('#invList'));if(isAdmin&&!sellerDirty)numView();
   $('#invList').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const d=invoices.find(x=>x.id===b.dataset.iv);if(d)openIv(d)});
 }
 $('#inv_q').addEventListener('input',invListView);

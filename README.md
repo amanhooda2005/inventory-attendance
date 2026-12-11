@@ -37,6 +37,13 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - The first time a product manager or admin signs in on the product page, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
 - The admins a customer can choose from are the ones who have signed in to the staff app at least once.
 
+## Invoices
+
+- Invoices use the company's commercial invoice layout: logo, business name and details, a black **COMMERCIAL INVOICE** panel with the invoice number and date, Bill To and Ship To, items (S.No, quantity, description, HSN/SAC, unit price, amount), CGST/SGST (or IGST) rows, the rounded total, the amount in words, account details, the declaration and the *System Generated Invoice* footer.
+- An admin fills these in once under **Invoices → Your business details on invoices**: logo, business name, address (with the PIN code line), GSTIN, contact, email, bank name, account number and IFSC.
+- Invoice numbers follow the financial year (`2026-27/01`, `2026-27/02`, …, a new series every April). To carry on from invoices made outside the app, type the next number (e.g. `10`) in **Next invoice number** and save. "My own prefix" keeps the older `INV-0001` style.
+- **Ship to a different contact or address** in the invoice form fills the Ship To column; otherwise it repeats Bill To.
+
 ## Add to home screen
 
 Tap **Install** at the top of the app. On Android (Chrome) and on a computer (Chrome or Edge) this installs it straight away; on iPhone it shows the steps (**Share → Add to Home Screen**). The app then opens from its own icon, full screen. The button is hidden when the app is already opened from the home screen.
