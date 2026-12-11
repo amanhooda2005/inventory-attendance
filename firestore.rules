@@ -47,10 +47,13 @@ service cloud.firestore {
     // Running invoice and customer numbers.
     match /counters/{id} { allow read, write: if isStaff(); }
 
-    // Customer logins: admins make and switch them; a customer can read only their own.
+    // Partner logins: admins make and delete them; a partner can read only their own,
+    // and can save only their own new password there (so their admin can see it).
     match /customers/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow write: if isAdmin();
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.active == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pw', 'pwAt', 'pwBy']);
     }
     // The admins a customer can send a request to (written by the staff app when an admin signs in).
     match /directory/{id} {

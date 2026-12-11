@@ -1344,19 +1344,22 @@ const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz2345678
 const custPage=()=>new URL('customer.html',location.href).href;
 const makerAuth=()=>(firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker')).auth();
 /* shows a partner's login with copy and WhatsApp buttons */
-function showLogin(c,fresh){
+let shownCust=null; // partner whose login is open, so a password the partner changes shows straight away
+function showLogin(c,fresh,quiet){
+  shownCust={id:c.id,pw:c.pw||''};
   const pw=c.pw||'',text=`Hello ${c.name},\nYou can now see our products and send us your requirement on our partner portal:\n${custPage()}\nUsername: ${c.username}`+(pw?`\nPassword: ${pw}`:'');
   $('#cu_head').textContent=fresh?'Login created. Share it with the partner.':`Login for ${c.name}`;
-  $('#cu_creds').innerHTML=`Username: <b>${esc(c.username)}</b><br>Password: ${pw?`<b>${esc(pw)}</b>`:'<span class="sm" style="font-family:inherit">not kept for logins made before this update. Delete this partner and add them again to get a new one.</span>'}`;
+  $('#cu_creds').innerHTML=`Username: <b>${esc(c.username)}</b><br>Password: ${pw?`<b>${esc(pw)}</b>`:'<span class="sm" style="font-family:inherit">not kept for logins made before this update. Delete this partner and add them again to get a new one.</span>'}${pw&&c.pwBy==='partner'&&c.pwAt?`<br><span class="sm" style="font-family:inherit">Changed by the partner on ${esc(when(c.pwAt))}</span>`:''}`;
   $('#cu_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#cu_copy').textContent='Copied'},()=>{$('#cu_copy').textContent='Could not copy'});$('#cu_copy').textContent='Copy login details';
   const ph=String(c.phone||'').replace(/\D/g,''),to=ph.length===10?'91'+ph:ph;$('#cu_wa').href=`https://wa.me/${to}?text=${encodeURIComponent(text)}`;
-  $('#cu_new').hidden=false;$('#cu_new').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#cu_new').hidden=false;if(!quiet)$('#cu_new').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function custView(){
   if(!isAdmin)return;
   const r=customers.slice().sort((a,b)=>(b.at||0)-(a.at||0));
   $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}${c.active===false?' <span class="tag bad">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
   stackify($('#custList'));
+  if(shownCust&&!$('#cu_new').hidden){const c=customers.find(x=>x.id===shownCust.id);if(c&&(c.pw||'')!==shownCust.pw)showLogin(c,false,true)}
 }
 $('#custList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const c=customers.find(x=>x.id===(b.dataset.cv||b.dataset.cdel));if(!c)return;

@@ -168,6 +168,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <div class="brandrow"><h1 class="brandline"><img class="lm" src="logo-mark.png" alt="" width="80" height="50"></h1><span class="brandtxt">Product Catalogue</span></div>
   <div class="hdr-r">
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light theme"></button>
+    <button class="iconbtn" id="pwBtn" type="button" hidden title="Change your password"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/></svg><span class="tl2">Password</span></button>
     <span class="who" id="whoName" hidden></span>
     <button class="b alt" id="logout" type="button" hidden style="min-height:38px;padding:4px 12px;font-size:13px">Sign out</button>
   </div>
@@ -245,6 +246,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <datalist id="p_cats"></datalist><datalist id="p_subs"></datalist>
   <p class="msg" id="m_p"></p>
   <div class="sheetbar"><button class="b" id="p_save" type="button">Save</button><button class="b alt" id="p_cancel" type="button">Cancel</button></div>
+</div></div>
+
+<div class="ov" id="pwOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pw_t" style="width:min(460px,100%)">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="pw_t" style="margin:0;flex:1 1 auto">Change your password</h2><button class="b alt" id="pw_x" type="button">Close</button></div>
+  <div class="row">
+    <label style="flex-basis:100%">Current password<input id="pw_cur" type="password" autocomplete="current-password"></label>
+    <label style="flex-basis:100%">New password<input id="pw_new" type="password" autocomplete="new-password"></label>
+    <label style="flex-basis:100%">Repeat new password<input id="pw_new2" type="password" autocomplete="new-password"></label>
+  </div>
+  <p class="note">At least 8 characters. Your admin can see this password, so don't use one you use anywhere else.</p>
+  <p class="msg" id="m_pwc"></p>
+  <div class="sheetbar"><button class="b" id="pw_save" type="button">Change password</button><button class="b alt" id="pw_cancel" type="button">Cancel</button></div>
 </div></div>
 
 <div class="ov" id="cartOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="c_t">
@@ -694,7 +707,7 @@ const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 function enter(){
   $('#login').hidden=true;$('main').hidden=false;msg('#m_login','');$('#logout').hidden=false;$('#whoName').hidden=false;
   const mg=mode==='manage';
-  $('#whoName').textContent=(profile.name||profile.username)+(mg?' · product manager':'');
+  $('#whoName').textContent=(profile.name||profile.username)+(mg?' · product manager':'');$('#pwBtn').hidden=mg;
   $('.seg').hidden=mg;$('#mgrBar').hidden=!mg;
   if(mg){cart={};cartAutoLic=false}else loadCart();setProjFields({},profile.address||'','');
   cat='';sub='';setProducts(BUILTIN,false);view('cat');
@@ -711,7 +724,7 @@ function enter(){
 }
 function leave(note){
   stop();if(editing){editing=null;mainCart=null;$('#editBar').hidden=true}me=null;profile=null;cart={};cartAutoLic=false;cmpSet=[];openDet.clear();myReqs=[];admins=[];closeCart();closeCmp();closeEdit();mode='customer';$('#mgrBar').hidden=true;$('.seg').hidden=false;setProducts(BUILTIN,false);
-  $('main').hidden=true;$('#cartbar').hidden=true;$('#logout').hidden=true;$('#whoName').hidden=true;$('#login').hidden=false;
+  $('main').hidden=true;$('#cartbar').hidden=true;$('#logout').hidden=true;$('#whoName').hidden=true;$('#pwBtn').hidden=true;$('#pwOv').hidden=true;msg('#m_main','');$('#login').hidden=false;
   $('#l_pass').value='';msg('#m_login',note||'',note?'err':'');
 }
 const authErr=e=>{const c=e&&e.code||'';return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.':/too-many-requests/.test(c)?'Too many wrong tries. Wait a few minutes, then try again.':/network/.test(c)?'No internet connection. Check it and try again.':/user-disabled/.test(c)?'This login is turned off. Please contact us.':'Could not sign in: '+((e&&e.message)||c)};
@@ -727,6 +740,30 @@ async function doLogin(){
 $('#l_btn').onclick=doLogin;
 ['#l_user','#l_pass'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}}));
 $('#logout').onclick=()=>{auth.signOut().catch(()=>{});leave()};
+
+/* ---------- partner changes their password; the new one is saved for their admin to see ---------- */
+const closePw=()=>{$('#pwOv').hidden=true;['#pw_cur','#pw_new','#pw_new2'].forEach(s=>$(s).value='')};
+$('#pwBtn').onclick=()=>{closePw();msg('#m_pwc','');$('#pwOv').hidden=false;setTimeout(()=>$('#pw_cur').focus(),50)};
+$('#pw_x').onclick=$('#pw_cancel').onclick=closePw;$('#pwOv').onclick=e=>{if(e.target.id==='pwOv')closePw()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pwOv').hidden)closePw()});
+['#pw_cur','#pw_new','#pw_new2'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pw_save').click()}}));
+$('#pw_save').onclick=async()=>{
+  const cur=$('#pw_cur').value,nw=$('#pw_new').value,nw2=$('#pw_new2').value,user=auth&&auth.currentUser;
+  if(!cur||!nw||!nw2)return msg('#m_pwc','Fill in all three boxes.','err');
+  if(nw.length<8)return msg('#m_pwc','Use at least 8 characters for the new password.','err');
+  if(nw!==nw2)return msg('#m_pwc','The two new passwords do not match.','err');
+  if(nw===cur)return msg('#m_pwc','The new password is the same as the current one.','err');
+  if(!user||!me)return msg('#m_pwc','Sign in again first.','err');
+  $('#pw_save').disabled=true;msg('#m_pwc','Saving…');
+  try{
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,cur));
+    await user.updatePassword(nw);
+    let kept=true;try{await db.collection('customers').doc(me.uid).update({pw:nw,pwAt:Date.now(),pwBy:'partner'})}catch(e){kept=false}
+    closePw();
+    msg('#m_main',kept?'Password changed. Use the new one next time you sign in.':'Password changed. Use the new one next time you sign in. It could not be saved for your admin to see, so tell them your new password.',kept?'good':'err');
+  }catch(e){const c=e&&e.code||'';msg('#m_pwc',/wrong-password|invalid-credential|invalid-login/.test(c)?'Your current password is wrong.':/too-many/.test(c)?'Too many tries. Wait a few minutes, then try again.':/weak-password/.test(c)?'That password is too weak. Try a longer one.':/requires-recent-login/.test(c)?'Sign out, sign in again, then change your password.':'Could not change the password: '+(e&&e.message||c),'err')}
+  finally{$('#pw_save').disabled=false}
+};
 (async()=>{
   msg('#m_login','Connecting…');$('#l_btn').disabled=true;
   try{

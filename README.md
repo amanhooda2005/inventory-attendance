@@ -33,6 +33,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - An admin adds a partner under **Account → Partners**. The app makes a login from the partner's name plus 4 random digits (Test → `test4821`, Ravi Kumar → `ravikumar0537`; you can change it before creating) with a random password, to copy or send on WhatsApp. A partner with the same name or phone number as an existing one isn't added twice; the app shows the existing login instead.
 - **View login** shows a partner's username and password again at any time (only admins can see them). Logins made before this change show the username only; delete and remake those if the password is needed.
 - **Delete** (tap twice) removes the partner and their login. Their past requests stay.
+- Partners can change their own password with **Password** at the top of the partner portal. The new password is saved to their login record, so their admin sees it under **View login** (marked "Changed by the partner").
 - Partners sign in at `customer.html` on the same site. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
 - The admins a partner can choose from are the ones who have signed in to the staff app at least once.
 
