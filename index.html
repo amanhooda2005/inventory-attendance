@@ -118,6 +118,37 @@ a.loc{color:var(--acc);font-weight:600;text-decoration:none}a.loc:hover{text-dec
 tr.skip td{opacity:.55}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
 .creds{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.7}
+/* partner requests */
+.rq .kvg{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:8px 0}
+.rq .kvg dt{color:var(--mut);font-weight:600}.rq .kvg dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.rq .pjf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.rq table.rl{width:100%;font-size:14px}
+.rq table.rl td,.rq table.rl th{vertical-align:middle}
+.rq table.rl input{min-height:38px;padding:6px 8px}
+.rq .ci{width:120px;text-align:right}.rq .qi{width:80px;text-align:right}
+.rq .pdesc{font-size:12.5px;color:var(--mut);margin-top:2px;white-space:normal}
+.rq .tot td{font-weight:800;border-bottom:0}
+.gstnote{color:var(--bad);font-weight:800;font-size:13px;margin:4px 0 0}
+.dupbox{border:1px solid var(--bad);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.dupbox b{color:var(--bad)}
+.dupbox ul{margin:4px 0 0;padding-left:18px}
+.sbbox{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.rq .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.rq .panel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.rq .dirty{color:var(--warn);font-weight:700;font-size:13px}
+.rq .addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.rq .addrow select{flex:1 1 260px;min-width:0}
+@media (max-width:720px){.rq .pjf{grid-template-columns:minmax(0,1fr)}.rq .ci{width:96px}.rq .qi{width:64px}}
+@media (max-width:600px){ /* phone: each product line as a block, with qty, cost and amount side by side under the name */
+  .rq table.rl,.rq table.rl tbody{display:block}.rq table.rl thead{display:none}
+  .rq table.rl tr{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+  .rq table.rl td{display:block;border:0;padding:0;text-align:left;white-space:normal}
+  .rq table.rl td:first-child{grid-column:1/-1}
+  .rq table.rl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:2px}
+  .rq table.rl td[data-la]{text-align:right;font-weight:700}
+  .rq table.rl .ci,.rq table.rl .qi{width:100%}
+  .rq table.rl tr.tot{display:flex;justify-content:space-between;border-bottom:0}
+}
 textarea.plain{font-family:inherit;font-size:16px}
 .line{background:var(--bg);padding:12px 14px;margin:10px 0}
 /* Invoice: the company's commercial invoice layout (one bordered grid, six columns as in the template) */
@@ -246,7 +277,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   <nav role="tablist" hidden>
     <button role="tab" data-t="dash" aria-selected="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span class="tl">Analytics</span></button>
     <button role="tab" data-t="stock" aria-selected="false" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></svg><span class="tl">Stock</span></button>
-    <button role="tab" data-t="inv" aria-selected="false" type="button" id="tabInv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Invoices <span class="badge" id="invBadge" hidden></span></span></button>
+    <button role="tab" data-t="inv" aria-selected="false" type="button" id="tabInv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Requests <span class="badge" id="invBadge" hidden></span></span></button>
     <button role="tab" data-t="att" aria-selected="false" type="button" id="tabAtt"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="tl">Attendance</span></button>
     <button role="tab" data-t="team" aria-selected="false" type="button" id="tabTeam"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg><span class="tl">Account</span></button>
   </nav>
@@ -279,7 +310,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
 <section id="stock" hidden>
   <div class="card">
     <h2>Record stock in</h2>
-    <p class="note" style="margin-top:0">Stock goes out automatically when an invoice is made in the Invoices tab.</p>
+    <p class="note" id="stockOutNote" style="margin-top:0" hidden>Stock goes out automatically when an invoice is made in the Requests tab.</p>
     <div class="row">
       <label class="full-w">Find item<input id="mv_find" type="search" placeholder="Type a name, model no. or serial number" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="hint" id="mv_findh"></span></label>
       <label class="full-w">Item<select id="mv_item"></select></label>
@@ -346,12 +377,13 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
 
 <section id="inv" hidden>
   <div class="card" id="reqCard" hidden>
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Customer requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 190px">Show<select id="req_f"><option value="open">New and seen</option><option value="">All</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option></select></label></div>
-    <p class="note" style="margin-top:0">Requests that customers sent to you from the product page. Only you can see these.</p>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Partner requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 220px">Show<select id="req_f"><option value="open">Open</option><option value="todo">Waiting for you</option><option value="quoted">Quotation sent</option><option value="sentback">Sent back</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option><option value="">All</option></select></label></div>
+    <p class="note" style="margin-top:0">Requests partners sent to you. Only you can see these. Add your cost for each product, then send the quotation, or send the request back with a note.</p>
+    <div id="dupSum"></div>
     <div id="reqList"></div>
     <p class="msg" id="m_req"></p>
   </div>
-  <div class="card">
+  <div class="card" id="invCard" hidden>
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 160px">Invoices</h2><button class="b" id="invNew" type="button">Make invoice</button></div>
     <p class="note" style="margin-top:0">Making an invoice takes the selected items out of stock automatically, recorded under your name.</p>
     <div class="row" style="margin-bottom:10px"><label style="flex-basis:220px">Search<input id="inv_q" type="search" placeholder="Invoice no., customer or item"></label></div>
@@ -441,11 +473,10 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
       <p class="msg" id="m_pw"></p>
     </div>
     <div class="card" id="custCard" hidden>
-      <h2>Customers</h2>
-      <p class="note" style="margin-top:0">Make a login for each customer. They sign in on the product page: <a class="loc" id="custLink" target="_blank" rel="noopener"></a></p>
-      <details id="custAdd"><summary style="cursor:pointer;font-weight:700;color:var(--acc);min-height:32px">Add a customer</summary>
+      <h2>Partners</h2>
+      <details id="custAdd"><summary style="cursor:pointer;font-weight:700;color:var(--acc);min-height:32px">Add a partner</summary>
         <div class="cuform">
-          <label>Customer name *<input id="cu_name" autocomplete="off"></label>
+          <label>Partner name *<input id="cu_name" autocomplete="off"></label>
           <label>Username<input id="cu_user" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Name + 4 digits, e.g. test4821"></label>
           <label>Company<input id="cu_comp" autocomplete="off"></label>
           <label>Phone<input id="cu_phone" inputmode="tel" autocomplete="off"></label>
@@ -455,16 +486,16 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
       </details>
       <p class="msg" id="m_cu"></p>
       <div class="card line" id="cu_new" hidden>
-        <b>Login created. Share it with the customer now; the password is shown only this once.</b>
+        <b id="cu_head">Login created. Share it with the partner.</b>
         <div class="creds" id="cu_creds" style="margin:8px 0"></div>
         <div class="row"><button class="b" id="cu_copy" type="button">Copy login details</button><a class="b alt" id="cu_wa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Send on WhatsApp</a><button class="b alt" id="cu_done" type="button">Done</button></div>
       </div>
       <div class="tw" id="custList" style="margin-top:8px"></div>
-      <p class="note">If a customer loses their password, switch that login off and create a new one.</p>
+      <p class="note">Tap View login to see a partner’s username and password again. Deleting a partner ends their access; their past requests stay.</p>
     </div>
     <div class="card" id="mgrCard" hidden>
       <h2>Product managers</h2>
-      <p class="note" style="margin-top:0">A product manager login can add, edit, hide and delete the products customers see. It signs in on the product page; it can’t open this staff app or see stock, customers or requests. Admin logins can manage products there too.</p>
+      <p class="note" style="margin-top:0">A product manager login can add, edit, hide and delete the products partners see, with pictures, details and specifications. It signs in on the partner portal; it can’t open this staff app or see stock, partners or requests. Admin logins can manage products there too.</p>
       <div class="row"><label style="flex:1 1 200px">Name *<input id="pm_name" autocomplete="off" maxlength="60" placeholder="Who will use it"></label><button class="b" id="pm_go" type="button">Create login</button></div>
       <p class="msg" id="m_pm"></p>
       <div class="card line" id="pm_new" hidden>
@@ -593,6 +624,7 @@ const L={},subs={};
 /* ---------- connection ----------
    Firebase web config (Firebase console > Project settings > Your apps).
    With it empty, the app runs in demo mode and keeps records in this browser only. */
+const INVOICES_ON=false; // invoices are switched off for now; set to true to bring them back
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyDfJGpQjixjhJ0Ap4A42npyBUFFpAHIbC0",
   authDomain:"inventory-attendance-2fc0a.firebaseapp.com",
@@ -958,7 +990,10 @@ $('#expAtt').onclick=$('#expAtt2').onclick=()=>exportCsv('attendance.csv',csv([[
 // the product portfolio: the list product managers edit (database), or the built-in catalog.js until there is one
 let CATALOG=[],CAT_BY_SKU={};
 function setCatalog(rows){CATALOG=rows;CAT_BY_SKU={};CATALOG.forEach(([cat,rs])=>rs.forEach(r=>{const [sku,name]=r.split('|');CAT_BY_SKU[skuKey(sku)]={cat,name}}))}
+let PROD_BY_SKU={}; // product details (description, features) by model no., for partner requests
 function productsIn(list){
+  PROD_BY_SKU={};list.forEach(p=>{PROD_BY_SKU[skuKey(p.sku)]=p});
+  if(isAdmin&&requests.length&&!reqBusy())reqView();
   if(!list.length)return setCatalog(window.PORTFOLIO||[]);
   const by=new Map();list.slice().sort((a,b)=>(+a.ord||0)-(+b.ord||0)).forEach(p=>{if(!by.has(p.cat))by.set(p.cat,[]);by.get(p.cat).push(p.sku+'|'+p.name+'|'+(p.sub||''))});
   setCatalog([...by.entries()]);
@@ -1161,9 +1196,9 @@ $('#imp_go').onclick=async()=>{
   finally{$('#imp_go').disabled=false;$('#imp_clear').disabled=false}
 };
 
-/* ---------- customer requests: each admin sees only the requests sent to them ---------- */
-let requests=[],customers=[],dirSent='';
-const REQ_ST={new:['New','warn'],seen:['Seen',''],invoiced:['Invoiced','ok'],closed:['Closed','']};
+/* ---------- partner requests: each admin sees only the requests sent to them ---------- */
+let requests=[],customers=[],dirSent='',reqKeys=[];
+const REQ_ST={new:['New','warn'],seen:['Seen',''],updated:['Updated by partner','warn'],sentback:['Sent back','bad'],quoted:['Quotation sent','ok'],invoiced:['Invoiced','ok'],closed:['Closed','']};
 function publishAdmins(){
   if(!db||!isAdmin)return;
   // only admins who have signed in at least once; if two logins carry the same name, the first one (admin, admin1, admin2, ...) is used
@@ -1172,54 +1207,170 @@ function publishAdmins(){
   put('directory',{id:'admins',ids:list.map(a=>a.id),list}).catch(()=>{dirSent=''});
 }
 async function setReq(r,o){const upd={...o,updatedAt:Date.now(),updatedBy:myId};if(db)return db.collection('requests').doc(r.id).update(upd);return put('requests',{...r,...upd})}
+/* unsaved changes per request (costs, quantities, products, project details), so live updates don't wipe what the admin is typing */
+const reqDraft={},reqEditing=new Set(),reqPanel={};
+const draftOf=q=>reqDraft[q.id]||null;
+const linesOf=q=>(draftOf(q)||{lines:q.lines||[]}).lines;
+const projOf=q=>(draftOf(q)||{}).project||q.project||{};
+function ensureDraft(q){if(!reqDraft[q.id])reqDraft[q.id]={lines:(q.lines||[]).map(l=>({...l})),project:{...(q.project||{})},base:q.updatedAt||q.at};return reqDraft[q.id]}
+const lineAmt=l=>Math.round((+l.qty||0)*(+l.cost||0)*100)/100;
+const linesTotal=ls=>Math.round(ls.reduce((a,l)=>a+lineAmt(l),0)*100)/100;
+const reqBusy=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#reqList')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
+const nkey=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const PJ_LAB={project:'project name',customer:'customer name',bid:'bid number',tender:'tender number'};
+/* other partners' requests that share the project name, customer name, bid number or tender number */
+function dupsOf(q){
+  const pj=projOf(q),mine={project:nkey(pj.name),customer:nkey(pj.customer),bid:nkey(pj.bid),tender:nkey(pj.tender)},hits=new Map();
+  reqKeys.forEach(k=>{if(k.id===q.id||k.cust===q.cust||!k.k)return;
+    Object.keys(mine).forEach(f=>{if(mine[f]&&k.k[f]===mine[f]){if(!hits.has(k.id))hits.set(k.id,{k,fields:[]});hits.get(k.id).fields.push(f)}})});
+  return [...hits.values()];
+}
+const prodDesc=sku=>{const p=PROD_BY_SKU[skuKey(sku)];if(!p)return '';const f=Array.isArray(p.feat)?p.feat.filter(Boolean).slice(0,4):[];return [p.desc,f.join(' · ')].filter(Boolean).join(' — ')};
+function catOptions(){return CATALOG.map(([c,rs])=>`<optgroup label="${esc(c)}">${rs.map(r=>{const [sku,name]=r.split('|');return `<option value="${esc(sku)}">${esc(name)} · ${esc(sku)}</option>`}).join('')}</optgroup>`).join('')}
+function reqCardHtml(q){
+  const st=REQ_ST[q.status]||[q.status,''],d=draftOf(q),ed=reqEditing.has(q.id),ls=linesOf(q),pj=projOf(q),done=['invoiced','closed'].includes(q.status),dups=dupsOf(q),pn=reqPanel[q.id]||'';
+  const pjRows=[['Project',pj.name],['Customer',pj.customer],['Bid no.',pj.bid],['Tender no.',pj.tender]];
+  return `<div class="card line rq" data-rq="${esc(q.id)}">
+    <div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1 1 200px;min-width:0"><b>${esc(q.custName)}</b>${q.company?` <span class="sm">${esc(q.company)}</span>`:''}</div><span>${dups.length?'<span class="tag bad">Possible duplicate</span> ':''}<span class="tag ${st[1]}">${st[0]}${q.invoiceNo?' · '+esc(q.invoiceNo):''}</span></span></div>
+    <div class="hint" style="margin-top:2px">${when(q.at)}${q.edited?' · changed by the partner'+(q.updatedBy==='partner'&&q.updatedAt?' '+when(q.updatedAt):''):''}${q.phone?' · '+esc(q.phone):''} · login ${esc(q.custUser)}</div>
+    ${dups.length?`<div class="dupbox"><b>Another partner entered the same details</b><ul>${dups.map(({k,fields})=>`<li>Same ${fields.map(f=>`${PJ_LAB[f]} (${esc(k.v&&k.v[f==='project'?'name':f]||'')})`).join(' and ')}: <b style="color:inherit">${esc(k.partner)}</b>${k.company?', '+esc(k.company):''} · ${when(k.at)} · sent to ${esc(k.adminName)}</li>`).join('')}</ul></div>`:''}
+    ${q.status==='sentback'&&q.sendBack?`<div class="sbbox"><b>You sent this back</b> ${when(q.sendBack.at)}: <span style="white-space:pre-line">${esc(q.sendBack.note)}</span></div>`:''}
+    ${q.quote?`<div class="hint">Quotation sent ${when(q.quote.at)} by ${esc(q.quote.byName||'')}: ${inr2(q.quote.total||0)}${q.status==='updated'&&(q.updatedAt||0)>(q.quote.at||0)?' · <b style="color:var(--warn)">the partner changed the request after it</b>':''}</div>`:''}
+    ${ed?`<div class="pjf"><label>Project name<input data-pj="name" value="${esc(pj.name)}"></label><label>Customer name<input data-pj="customer" value="${esc(pj.customer)}"></label><label>Bid number<input data-pj="bid" value="${esc(pj.bid)}"></label><label>Tender number<input data-pj="tender" value="${esc(pj.tender)}"></label></div>`
+        :`<dl class="kvg">${pjRows.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="sm">–</span>'}</dd>`).join('')}</dl>`}
+    <div class="tw"><table class="rl"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Cost per unit (₹)</th><th class="n">Amount (₹)</th>${ed?'<th></th>':''}</tr></thead><tbody>
+      ${ls.map((l,i)=>`<tr><td style="white-space:normal"><b>${esc(l.name)}</b><div class="sm">${esc(l.sku)}${l.auto?' · 1 per camera':''}</div>${prodDesc(l.sku)?`<div class="pdesc">${esc(prodDesc(l.sku))}</div>`:''}</td>
+        <td class="n" data-l="Qty">${ed?`<input class="qi" type="number" inputmode="numeric" min="1" step="1" data-lq="${i}" value="${+l.qty||1}">`:num.format(+l.qty||0)}</td>
+        <td class="n" data-l="Cost per unit (₹)">${done?(l.cost?inr2(l.cost):'–'):`<input class="ci" type="number" inputmode="decimal" min="0" step="0.01" data-lc="${i}" value="${l.cost?+l.cost:''}" placeholder="0.00">`}</td>
+        <td class="n" data-l="Amount" data-la="${i}">${l.cost?inr2(lineAmt(l)):'–'}</td>${ed?`<td><button class="b del" type="button" data-lr="${i}" title="Remove">×</button></td>`:''}</tr>`).join('')}
+      <tr class="tot"><td colspan="3" class="n">Total</td><td class="n" data-lt="1">${inr2(linesTotal(ls))}</td>${ed?'<td></td>':''}</tr>
+    </tbody></table></div>
+    <p class="gstnote">GST is not included in this cost.</p>
+    ${ed?`<div class="addrow"><label style="flex:1 1 260px">Add a product<select data-addp>${catOptions()}</select></label><label style="flex:0 0 90px">Qty<input type="number" inputmode="numeric" min="1" value="1" data-addq></label><button class="b alt" type="button" data-addgo>Add</button></div>`:''}
+    ${q.address?`<p class="note" style="margin:8px 0 0;white-space:pre-line"><b>Deliver to:</b> ${esc(q.address)}</p>`:''}${q.note?`<p class="note" style="margin:4px 0 0;white-space:pre-line"><b>Partner’s note:</b> ${esc(q.note)}</p>`:''}
+    ${d?'<p class="dirty" style="margin:8px 0 0">Changes not saved yet.</p>':''}
+    ${done?'':`<div class="acts">
+      <button class="b" type="button" data-rsave ${d?'':'disabled'}>Save changes</button>
+      <button class="b alt" type="button" data-redit>${ed?'Done editing':'Edit request'}</button>
+      <button class="b alt" type="button" data-rquote>${q.quote?'Send updated quotation':'Send quotation'}</button>
+      <button class="b alt" type="button" data-rback>Send back</button>
+      ${INVOICES_ON?'<button class="b alt" type="button" data-ri>Make invoice from this request</button>':''}
+    </div>`}
+    ${pn==='back'?`<div class="panel"><label>What needs to be fixed? The partner sees this note.<textarea class="plain" rows="3" data-bnote placeholder="e.g. Please add the tender number and check the camera count"></textarea></label><div class="acts"><button class="b" type="button" data-bgo>Send back to partner</button><button class="b alt" type="button" data-pclose>Cancel</button></div></div>`:''}
+    ${pn==='quote'?`<div class="panel"><b>Send the quotation: ${inr2(linesTotal(ls))}</b> <span class="gstnote" style="display:inline">GST not included.</span><label style="margin-top:6px">Message to the partner (optional)<textarea class="plain" rows="2" data-qnote placeholder="e.g. Prices valid for 15 days"></textarea></label><div class="acts"><button class="b" type="button" data-qgo>Send to partner</button><button class="b alt" type="button" data-pclose>Cancel</button></div></div>`:''}
+    <div class="row" style="margin-top:10px"><label style="flex:0 1 220px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label></div>
+  </div>`;
+}
 function reqView(){
   if(!isAdmin){$('#invBadge').hidden=true;return}
-  const mine=requests.filter(r=>r.admin===myId),nNew=mine.filter(r=>r.status==='new').length,f=$('#req_f').value;
-  $('#invBadge').textContent=nNew;$('#invBadge').hidden=!nNew;$('#reqCount').textContent=nNew+' new';$('#reqCount').hidden=!nNew;
-  const r=mine.filter(x=>f==='open'?(x.status==='new'||x.status==='seen'):(!f||x.status===f)).sort((a,b)=>b.at-a.at);
-  $('#reqList').innerHTML=r.length?r.map(q=>{const st=REQ_ST[q.status]||[q.status,''],n=(q.lines||[]).reduce((a,l)=>a+(+l.qty||0),0);return `<div class="card line">
-    <div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1 1 200px;min-width:0"><b>${esc(q.custName)}</b>${q.company?` <span class="sm">${esc(q.company)}</span>`:''}</div><span class="tag ${st[1]}">${st[0]}${q.invoiceNo?' · '+esc(q.invoiceNo):''}</span></div>
-    <div class="hint" style="margin-top:2px">${when(q.at)}${q.phone?' · '+esc(q.phone):''} · ${plural((q.lines||[]).length,'device')}, ${num.format(n)} in total · login ${esc(q.custUser)}</div>
-    <div class="tw" style="margin-top:8px"><table><thead><tr><th>Device</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td style="white-space:normal">${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table></div>
-    ${q.address?`<p class="note" style="margin:8px 0 0;white-space:pre-line"><b>Deliver to:</b> ${esc(q.address)}</p>`:''}${q.note?`<p class="note" style="margin:4px 0 0;white-space:pre-line"><b>Note:</b> ${esc(q.note)}</p>`:''}
-    <div class="row" style="margin-top:10px"><label style="flex:0 1 180px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label><button class="b" type="button" data-ri="${esc(q.id)}">Make invoice from this request</button></div>
-  </div>`}).join(''):`<p class="empty">${mine.length?'No requests with this status.':'No customer requests yet.'}</p>`;
-  $('#reqList').querySelectorAll('[data-rs]').forEach(sel=>sel.onchange=()=>{const q=requests.find(x=>x.id===sel.dataset.rs);if(q)setReq(q,{status:sel.value}).catch(e=>alertMsg(e))});
-  $('#reqList').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const q=requests.find(x=>x.id===b.dataset.ri);if(q)invFromReq(q)});
+  const mine=requests.filter(r=>r.admin===myId),todo=mine.filter(r=>r.status==='new'||r.status==='updated').length,f=$('#req_f').value;
+  $('#invBadge').textContent=todo;$('#invBadge').hidden=!todo;$('#reqCount').textContent=todo+' waiting';$('#reqCount').hidden=!todo;
+  const r=mine.filter(x=>f==='open'?!['invoiced','closed'].includes(x.status):f==='todo'?(x.status==='new'||x.status==='updated'):(!f||x.status===f)).sort((a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at));
+  const nd=mine.filter(q=>!['invoiced','closed'].includes(q.status)&&dupsOf(q).length).length;
+  $('#dupSum').innerHTML=nd?`<div class="dupbox" style="margin-top:0"><b>${plural(nd,'request')} ${nd===1?'shares':'share'} a project name, customer name, bid number or tender number with another partner’s request.</b> Look for “Possible duplicate” below.</div>`:'';
+  $('#reqList').innerHTML=r.length?r.map(reqCardHtml).join(''):`<p class="empty">${mine.length?'No requests with this status.':'No partner requests yet.'}</p>`;
 }
+const reqOf=el=>{const c=el.closest('[data-rq]');return c?requests.find(x=>x.id===c.dataset.rq):null};
+function liveTotals(card,q){const ls=linesOf(q);ls.forEach((l,i)=>{const td=card.querySelector(`[data-la="${i}"]`);if(td)td.textContent=l.cost?inr2(lineAmt(l)):'–'});const t=card.querySelector('[data-lt]');if(t)t.textContent=inr2(linesTotal(ls));const sv=card.querySelector('[data-rsave]');if(sv)sv.disabled=false;if(!card.querySelector('.dirty')){const pz=document.createElement('p');pz.className='dirty';pz.style.margin='8px 0 0';pz.textContent='Changes not saved yet.';card.querySelector('.acts')?.before(pz)}}
+$('#reqList').addEventListener('input',e=>{
+  const t=e.target,q=reqOf(t);if(!q)return;const d=ensureDraft(q);
+  if(t.dataset.lc!=null){d.lines[+t.dataset.lc].cost=Math.max(0,+t.value||0);liveTotals(t.closest('[data-rq]'),q)}
+  else if(t.dataset.lq!=null){d.lines[+t.dataset.lq].qty=Math.max(1,Math.floor(+t.value)||1);liveTotals(t.closest('[data-rq]'),q)}
+  else if(t.dataset.pj){d.project[t.dataset.pj]=t.value;liveTotals(t.closest('[data-rq]'),q)}
+});
+$('#reqList').addEventListener('focusout',()=>setTimeout(()=>{if(reqPending&&!reqBusy()){reqPending=false;reqView()}},0));
+let reqPending=false;
+const refreshReqs=()=>{if(reqBusy())reqPending=true;else reqView()};
+async function saveReq(q,extra){
+  const d=draftOf(q),ls=linesOf(q).map(l=>{const o={...l};if(!(+o.cost>0))delete o.cost;return o}),pj={...projOf(q)};
+  Object.keys(pj).forEach(k=>pj[k]=String(pj[k]||'').trim());
+  const upd={lines:ls,project:pj,...(q.status==='new'&&!extra?{status:'seen'}:{}),...(extra||{})};
+  await setReq(q,upd);
+  if(d&&db&&JSON.stringify(pj)!==JSON.stringify(q.project||{}))db.collection('reqkeys').doc(q.id).set({id:q.id,cust:q.cust,partner:q.custName,company:q.company||'',admin:q.admin,adminName:q.adminName,at:q.at,updatedAt:Date.now(),k:{project:nkey(pj.name),customer:nkey(pj.customer),bid:nkey(pj.bid),tender:nkey(pj.tender)},v:pj}).catch(()=>{});
+  delete reqDraft[q.id];
+}
+$('#reqList').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const q=reqOf(t);if(!q)return;const ds=t.dataset;
+  try{
+    if(ds.ri!=null)return invFromReq({...q,lines:linesOf(q),project:projOf(q)});
+    if(ds.redit!=null){if(reqEditing.has(q.id))reqEditing.delete(q.id);else{reqEditing.add(q.id);ensureDraft(q)}return reqView()}
+    if(ds.lr!=null){const d=ensureDraft(q);if(d.lines.length<=1)return msg('#m_req','A request needs at least one product.','err');d.lines.splice(+ds.lr,1);return reqView()}
+    if(ds.addgo!=null){const card=t.closest('[data-rq]'),sku=card.querySelector('[data-addp]').value,qty=Math.max(1,Math.floor(+card.querySelector('[data-addq]').value)||1),d=ensureDraft(q);
+      const k=skuKey(sku),ex=d.lines.find(l=>skuKey(l.sku)===k);
+      if(ex)ex.qty=(+ex.qty||0)+qty;else{const c=CATALOG.find(([,rs])=>rs.some(r=>skuKey(r.split('|')[0])===k)),row=c&&c[1].find(r=>skuKey(r.split('|')[0])===k).split('|');d.lines.push({sku,name:row?row[1]:sku,cat:c?c[0]:'',sub:row&&row[2]||'',qty})}
+      return reqView()}
+    if(ds.pclose!=null){delete reqPanel[q.id];return reqView()}
+    if(ds.rsave!=null){t.disabled=true;await saveReq(q);msg('#m_req',`Saved the changes to ${q.custName}’s request.`,'good');reqEditing.delete(q.id);return reqView()}
+    if(ds.rback!=null){reqPanel[q.id]='back';reqView();return document.querySelector(`[data-rq="${q.id}"] [data-bnote]`)?.focus()}
+    if(ds.rquote!=null){
+      const ls=linesOf(q),miss=ls.filter(l=>!(+l.cost>0));
+      if(miss.length)return msg('#m_req',`Add the cost per unit for ${miss.map(l=>l.name).slice(0,3).join(', ')}${miss.length>3?' and others':''} first.`,'err');
+      reqPanel[q.id]='quote';reqView();return document.querySelector(`[data-rq="${q.id}"] [data-qnote]`)?.focus()}
+    if(ds.bgo!=null){
+      const note=(t.closest('.panel').querySelector('[data-bnote]').value||'').trim();if(!note)return msg('#m_req','Write what the partner needs to fix.','err');
+      t.disabled=true;await saveReq(q,{status:'sentback',sendBack:{note,at:Date.now(),by:myId,byName:myName}});delete reqPanel[q.id];reqEditing.delete(q.id);
+      msg('#m_req',`Sent back to ${q.custName} with your note.`,'good');return reqView()}
+    if(ds.qgo!=null){
+      const ls=linesOf(q),note=(t.closest('.panel').querySelector('[data-qnote]').value||'').trim(),qlines=ls.map(l=>({sku:l.sku,name:l.name,qty:+l.qty||0,cost:+l.cost||0,amount:lineAmt(l)}));
+      t.disabled=true;await saveReq(q,{status:'quoted',quote:{at:Date.now(),by:myId,byName:myName,lines:qlines,total:linesTotal(ls),note,gst:'excluded'}});delete reqPanel[q.id];reqEditing.delete(q.id);
+      msg('#m_req',`Quotation sent to ${q.custName}. They can see it in their requests now.`,'good');return reqView()}
+  }catch(err){t.disabled=false;alertMsg(err)}
+});
+$('#reqList').addEventListener('change',e=>{const sel=e.target.closest('[data-rs]');if(!sel)return;const q=requests.find(x=>x.id===sel.dataset.rs);if(q)setReq(q,{status:sel.value}).catch(err=>alertMsg(err))});
 const alertMsg=e=>fail('#m_req',e);
 $('#req_f').onchange=reqView;
 function invFromReq(q){
   openInv();INV.fromReq=q.id;
   const c=customers.find(x=>x.id===q.cust)||{};
   $('#in_cname').value=q.custName||c.name||'';$('#in_ccomp').value=q.company||c.company||'';$('#in_cphone').value=q.phone||c.phone||'';$('#in_caddr').value=q.address||c.address||'';
+  const pj=q.project||{};$('#in_notes').value=[pj.name&&'Project: '+pj.name,pj.customer&&'Customer: '+pj.customer,pj.bid&&'Bid no.: '+pj.bid,pj.tender&&'Tender no.: '+pj.tender].filter(Boolean).join(' · ');
   const g=$('#in_tax').value==='none'?0:18;
   (q.lines||[]).forEach(l=>{
     const want=+l.qty||0,it=items.find(i=>skuKey(i.sku)&&skuKey(i.sku)===skuKey(l.sku));
-    if(!it){INV.lines.push({item:'',name:l.name,sku:l.sku||'',w:false,serials:[],loose:want,rate:0,gst:g,hsn:'',f:'',want});return}
+    if(!it){INV.lines.push({item:'',name:l.name,sku:l.sku||'',w:false,serials:[],loose:want,rate:+l.cost||0,gst:g,hsn:'',f:'',want});return}
     const w=isWire(it),ser=w?[]:serOf(it).slice(0,want); // the first serial numbers in stock
-    INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:ser,loose:w?want:want-ser.length,rate:it.price||it.cost||0,gst:g,hsn:it.hsn||'',f:'',want});
+    INV.lines.push({item:it.id,name:it.name,sku:it.sku||'',w,serials:ser,loose:w?want:want-ser.length,rate:+l.cost||it.price||it.cost||0,gst:g,hsn:it.hsn||'',f:'',want});
   });
   invPickView();invLinesView();invTotView();
-  if(q.status==='new')setReq(q,{status:'seen'}).catch(()=>{});
+  const live=requests.find(x=>x.id===q.id)||q;if(live.status==='new')setReq(live,{status:'seen'}).catch(()=>{});
   msg('#m_in','');
   openPreview();
 }
 
-/* ---------- customer logins (admins) ---------- */
+/* ---------- partner logins (admins) ---------- */
 const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(12);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]);return c.slice(0,4).join('')+'-'+c.slice(4,8).join('')+'-'+c.slice(8).join('')};
 const custPage=()=>new URL('customer.html',location.href).href;
+const makerAuth=()=>(firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker')).auth();
+/* shows a partner's login with copy and WhatsApp buttons */
+function showLogin(c,fresh){
+  const pw=c.pw||'',text=`Hello ${c.name},\nYou can now see our products and send us your requirement on our partner portal:\n${custPage()}\nUsername: ${c.username}`+(pw?`\nPassword: ${pw}`:'');
+  $('#cu_head').textContent=fresh?'Login created. Share it with the partner.':`Login for ${c.name}`;
+  $('#cu_creds').innerHTML=`Username: <b>${esc(c.username)}</b><br>Password: ${pw?`<b>${esc(pw)}</b>`:'<span class="sm" style="font-family:inherit">not kept for logins made before this update. Delete this partner and add them again to get a new one.</span>'}`;
+  $('#cu_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#cu_copy').textContent='Copied'},()=>{$('#cu_copy').textContent='Could not copy'});$('#cu_copy').textContent='Copy login details';
+  const ph=String(c.phone||'').replace(/\D/g,''),to=ph.length===10?'91'+ph:ph;$('#cu_wa').href=`https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+  $('#cu_new').hidden=false;$('#cu_new').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function custView(){
   if(!isAdmin)return;
-  $('#custLink').href=custPage();$('#custLink').textContent=custPage().replace(/^https?:\/\//,'');
   const r=customers.slice().sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Customer</th><th>Login</th><th>Company</th><th>Phone</th><th>Access</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td>${c.active?'<span class="tag ok">On</span>':'<span class="tag bad">Off</span>'}</td><td><button class="b ${c.active?'del':'lnk'}" type="button" data-ca="${esc(c.id)}">${c.active?'Switch off':'Switch on'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No customer logins yet.</p>';
+  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}${c.active===false?' <span class="tag bad">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
   stackify($('#custList'));
-  $('#custList').querySelectorAll('[data-ca]').forEach(b=>b.onclick=async()=>{const c=customers.find(x=>x.id===b.dataset.ca);if(!c)return;
-    if(c.active&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to switch off';return}
-    try{await put('customers',{...c,active:!c.active});msg('#m_cu',`${c.name} can ${c.active?'no longer':'now'} sign in.`,'good')}catch(e){fail('#m_cu',e)}});
 }
-/* Customer usernames: the customer's name followed by 4 random digits, e.g. "Test" -> test4821, "Ravi Kumar" -> ravikumar0537. */
+$('#custList').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const c=customers.find(x=>x.id===(b.dataset.cv||b.dataset.cdel));if(!c)return;
+  if(b.dataset.cv)return showLogin(c,false);
+  if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Delete'}},4000);return}
+  b.disabled=true;msg('#m_cu',`Deleting ${c.name}…`);
+  let gone=false;
+  try{
+    // with the kept password the login itself can be removed; without it, removing the partner record still ends their access
+    if(db&&c.pw){try{const a2=makerAuth();await a2.signInWithEmailAndPassword(c.username+'@'+EMAIL_DOMAIN,c.pw);await a2.currentUser.delete();gone=true}catch(x){try{await makerAuth().signOut()}catch(y){}}}
+    if(db)await db.collection('customers').doc(c.id).delete();else await del('customers',c.id);
+    if($('#cu_creds').textContent.includes(c.username)){$('#cu_new').hidden=true;$('#cu_creds').textContent=''}
+    msg('#m_cu',`${c.name} is deleted${gone?' and their login removed':''}. They can no longer sign in; their past requests stay.`,'good');
+  }catch(x){b.disabled=false;fail('#m_cu',x)}
+});
+/* Partner usernames: the partner's name followed by 4 random digits, e.g. "Test" -> test4821, "Ravi Kumar" -> ravikumar0537. */
 const userFromName=n=>String(n||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24);
 const RESERVED=/^(admin\d*|user\d+|products\d+)$/;
 const rand4=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0');
@@ -1228,17 +1379,20 @@ $('#cu_name').addEventListener('input',()=>{if(!cuUserEdited){const b=userFromNa
 $('#cu_user').addEventListener('input',()=>{const v=$('#cu_user').value,c=v.toLowerCase().replace(/[^a-z0-9]/g,'');if(c!==v)$('#cu_user').value=c;cuUserEdited=!!c});
 $('#cu_go').onclick=async()=>{
   const name=$('#cu_name').value.trim(),company=$('#cu_comp').value.trim(),phone=$('#cu_phone').value.trim(),address=$('#cu_addr').value.trim();
-  if(!name) return msg('#m_cu','Enter the customer name.','err');
-  if(!db) return msg('#m_cu','Customer logins need the shared database.','err');
+  if(!name) return msg('#m_cu','Enter the partner name.','err');
+  if(!db) return msg('#m_cu','Partner logins need the shared database.','err');
+  // no duplicate partners: same name, or same phone number
+  const nmK=userFromName(name),phK=phone.replace(/\D/g,'').slice(-10),twin=customers.find(c=>userFromName(c.name)===nmK||(phK.length===10&&String(c.phone||'').replace(/\D/g,'').slice(-10)===phK));
+  if(twin){msg('#m_cu',`${twin.name}${twin.company?' ('+twin.company+')':''} is already a partner, login ${twin.username}. Use View login to see it again.`,'err');return showLogin(twin,false)}
   const typed=$('#cu_user').value.trim().toLowerCase(),nameBase=userFromName(name);
   let base=typed||(nameBase?nameBase+cuDigits:'');
-  if(!base) return msg('#m_cu','Type a username for this customer: English letters and numbers.','err');
+  if(!base) return msg('#m_cu','Type a username for this partner: English letters and numbers.','err');
   if(base.length<2)base+=rand4();
   if(RESERVED.test(base)) return msg('#m_cu',`${base} is kept for staff logins. Choose another username.`,'err');
   const stem=base.replace(/\d{4}$/,'')||base; // if taken, the same name with other random digits
   $('#cu_go').disabled=true;msg('#m_cu','Creating the login…');
   try{
-    const pw=genPw(),used=new Set(customers.map(c=>c.username)),app2=firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker'),a2=app2.auth();
+    const pw=genPw(),used=new Set(customers.map(c=>c.username)),a2=makerAuth();
     let username='',cred=null;
     for(let n=1;n<=30&&!cred;n++){
       const u=n===1?base:stem+rand4();if(used.has(u)||RESERVED.test(u))continue;
@@ -1247,14 +1401,11 @@ $('#cu_go').onclick=async()=>{
     }
     if(!cred) throw new Error('Could not find a free username. Type a different one.');
     const cuid=cred.user.uid;await a2.signOut();
-    await put('customers',{id:cuid,username,name,company,phone,address,active:true,createdBy:myId,at:Date.now()});
-    const text=`Hello ${name},\nYou can now see our products and send us your requirement here:\n${custPage()}\nUsername: ${username}\nPassword: ${pw}`;
-    $('#cu_creds').innerHTML=`Username: <b>${esc(username)}</b><br>Password: <b>${esc(pw)}</b>`;
-    $('#cu_copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{$('#cu_copy').textContent='Copied'},()=>{$('#cu_copy').textContent='Could not copy'});$('#cu_copy').textContent='Copy login details';
-    const ph=phone.replace(/\D/g,''),to=ph.length===10?'91'+ph:ph;$('#cu_wa').href=`https://wa.me/${to}?text=${encodeURIComponent(text)}`;
-    $('#cu_new').hidden=false;['#cu_name','#cu_user','#cu_comp','#cu_phone','#cu_addr'].forEach(s=>$(s).value='');cuUserEdited=false;cuDigits=rand4();
+    const rec={id:cuid,username,pw,name,company,phone,address,active:true,createdBy:myId,at:Date.now()}; // pw: kept so admins can see the login again (only admins and the partner can read it)
+    await put('customers',rec);showLogin(rec,true);
+    ['#cu_name','#cu_user','#cu_comp','#cu_phone','#cu_addr'].forEach(s=>$(s).value='');cuUserEdited=false;cuDigits=rand4();
     msg('#m_cu',username!==base?`${base} was already taken, so this login is ${username}.`:'',username!==base?'good':'');
-  }catch(e){const c=e&&e.code||'';msg('#m_cu',/permission[-_]denied/.test(c)?'The database rules don’t allow customer logins yet. Publish the updated Firestore rules first.':/operation-not-allowed|admin-restricted/.test(c)?'Firebase is not allowing new sign-ups. In Firebase console › Authentication › Settings, allow creating users.':'Could not create the login: '+((e&&e.message)||c),'err')}
+  }catch(e){const c=e&&e.code||'';msg('#m_cu',/permission[-_]denied/.test(c)?'The database rules don’t allow partner logins yet. Publish the updated Firestore rules first.':/operation-not-allowed|admin-restricted/.test(c)?'Firebase is not allowing new sign-ups. In Firebase console › Authentication › Settings, allow creating users.':'Could not create the login: '+((e&&e.message)||c),'err')}
   finally{$('#cu_go').disabled=false}
 };
 $('#cu_done').onclick=()=>{$('#cu_new').hidden=true;$('#cu_creds').textContent=''};
@@ -1717,10 +1868,11 @@ function startData(){
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
   watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId&&isAdmin)publishAdmins();if(myId){applyUser();teamView();draw()}});
   watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};sellerView()});
-  watch('invoices',a=>{invoices=a;draw()});
+  if(INVOICES_ON)watch('invoices',a=>{invoices=a;draw()});
   if(db)unsubs.push(db.collection('products').onSnapshot(s=>productsIn(s.docs.map(d=>d.data())),()=>productsIn([])));
   if(isAdmin){
-    watch('requests',a=>{requests=a;reqView()},db?r=>r.where('admin','==',myId):r=>r);
+    watch('requests',a=>{requests=a;refreshReqs()},db?r=>r.where('admin','==',myId):r=>r);
+    if(db)unsubs.push(db.collection('reqkeys').onSnapshot(sn=>{reqKeys=sn.docs.map(x=>x.data());refreshReqs()},()=>{reqKeys=[]}));
     watch('customers',a=>{customers=a;custView()});
     if(db)unsubs.push(db.collection('managers').onSnapshot(s=>{managers=s.docs.map(d=>d.data());mgrErr='';mgrView()},e=>{managers=[];mgrErr=/permission/.test(e&&e.code||'')?'Publish the updated Firestore rules to use product manager logins.':'Could not load product managers.';mgrView()}));
   }
@@ -1731,12 +1883,12 @@ function enter(u){
   $('#tabAtt .tl').textContent='Attendance';
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
   $('#ad_date').value=todayStr();
-  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;$('#mgrCard').hidden=!isAdmin;mgrView();sellerView();
+  startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin||!INVOICES_ON;$('#invCard').hidden=!INVOICES_ON;$('#stockOutNote').hidden=!INVOICES_ON;$('#tabInv').hidden=!isAdmin&&!INVOICES_ON;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;$('#mgrCard').hidden=!isAdmin;mgrView();sellerView();
   $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
-  stopWatches();closeOv();impClear();$('#mv_find').value='';closePreview();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
+  stopWatches();closeOv();impClear();$('#mv_find').value='';closePreview();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];reqKeys=[];Object.keys(reqDraft).forEach(k=>delete reqDraft[k]);reqEditing.clear();Object.keys(reqPanel).forEach(k=>delete reqPanel[k]);managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
   $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
@@ -1835,7 +1987,7 @@ async function bootFirebase(){
     if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
     if(user){
       const u=(user.email||'').split('@')[0].toLowerCase();
-      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the staff app. Customers and product managers sign in on the product page.','err')}
+      if(!acct(u)){auth.signOut();return msg('#m_login','This account is not set up in the staff app. Partners and product managers sign in on the partner portal.','err')}
       net('');if(myId!==u)enter(u);
     }else if(myId) leave();
   });

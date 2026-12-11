@@ -67,7 +67,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow write: if isAdmin();
     }
-    // Customer requests: only the customer who sent it and the admin it was sent to can see it.
+    // Partner requests: only the partner who sent it and the admin it was sent to can see it.
     match /requests/{id} {
       allow create: if isCustomer()
         && request.resource.data.cust == request.auth.uid
@@ -75,9 +75,31 @@ service cloud.firestore {
         && request.resource.data.admin in get(/databases/$(database)/documents/directory/admins).data.ids;
       allow read: if (isCustomer() && resource.data.cust == request.auth.uid)
         || (isAdmin() && resource.data.admin == me());
-      allow update: if isAdmin() && resource.data.admin == me()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'invoiceNo', 'updatedAt', 'updatedBy']);
+      // the partner can change their products and project details until it is invoiced or closed
+      allow update: if (isCustomer() && resource.data.cust == request.auth.uid
+          && !(resource.data.status in ['invoiced', 'closed'])
+          && request.resource.data.cust == resource.data.cust
+          && request.resource.data.admin == resource.data.admin
+          && ((resource.data.status == 'new' && request.resource.data.status == 'new')
+              || (resource.data.status != 'new' && request.resource.data.status == 'updated'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lines', 'project', 'address', 'note', 'status', 'updatedAt', 'updatedBy', 'edited']))
+        // the admin it was sent to: costs, changes, send back, quotation, status
+        || (isAdmin() && resource.data.admin == me()
+          && request.resource.data.cust == resource.data.cust
+          && request.resource.data.admin == resource.data.admin);
       allow delete: if false;
+    }
+    // Project name, customer name, bid and tender numbers of each request, so admins are told when two partners enter the same ones.
+    match /reqkeys/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (isCustomer() && request.resource.data.cust == request.auth.uid);
+      allow update: if isAdmin() || (isCustomer() && resource.data.cust == request.auth.uid && request.resource.data.cust == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+    // Product pictures uploaded in the partner portal, kept apart from the product list.
+    match /pimg/{id} {
+      allow read: if isStaff() || isCustomer() || isManager();
+      allow write: if isAdmin() || isManager();
     }
   }
 }

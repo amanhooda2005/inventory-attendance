@@ -4,9 +4,9 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 - Stock in and out with serial numbers: paste or scan many serial numbers at once, tap serial numbers to issue them, search by serial number, and see each unit's history.
 - Import stock lists from Excel (.xlsx, .xls), CSV, PDF (with selectable text), Word (.docx) or JSON. Columns are detected automatically and can be adjusted before importing.
-- Invoices: make a GST invoice for a customer from items in stock; generating it takes those items (and serial numbers) out of stock in one step, logged under the person who made it. Print or save as PDF.
+- Invoices (switched off for now): make a GST invoice from items in stock; generating it takes those items (and serial numbers) out of stock in one step. To bring them back, set `INVOICES_ON` to `true` near the top of the script in `index.html`.
 - Wire is a separate category counted in metres, kept out of unit counts.
-- Customer page (`customer.html`): customers sign in with a login an admin made for them, browse the product portfolio (name and model number), add quantities, and send the request to the admin they choose. Only that admin sees it, under **Invoices**, and can turn it into an invoice.
+- Partner portal (`customer.html`): partners sign in with a login an admin made for them, browse the product portfolio with pictures and details, compare products, and send a request with the project details to the admin they choose. Only that admin sees it, under **Requests**, adds the cost of each product and sends back a quotation.
 - Staff check in and out from their phones; each check-in and check-out records where they were, with an address and a map link in the attendance log.
 
 - One admin and four user accounts.
@@ -28,19 +28,37 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - `user1` to `user4` see analytics and stock, check in and out, and see only their own attendance.
 - Anyone can change their own password under **Account**. To reset a forgotten one, delete that user in Firebase Authentication and add them again with the same email; their records are kept.
 
-## Customers
+## Partners
 
-- An admin adds a customer under **Account → Customers**. The app makes a login from the customer's name plus 4 random digits (Test → `test4821`, Ravi Kumar → `ravikumar0537`; you can change it before creating) with a random password, shown once, to copy or send on WhatsApp.
-- Customers sign in at `customer.html` on the same site. They can't open the staff app, and staff logins can't open the customer page.
-- Switching a customer off stops them signing in. If a customer forgets their password, switch that login off and make a new one.
-- Products: an admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the product page shows an editing view: add a product, edit its name, model no., category or type, hide it from customers, or delete it. Admin logins can do the same there. Changes show to customers straight away, and the staff app's **Load product catalog** uses the same list.
-- The first time a product manager or admin signs in on the product page, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
-- The admins a customer can choose from are the ones who have signed in to the staff app at least once.
+- An admin adds a partner under **Account → Partners**. The app makes a login from the partner's name plus 4 random digits (Test → `test4821`, Ravi Kumar → `ravikumar0537`; you can change it before creating) with a random password, to copy or send on WhatsApp. A partner with the same name or phone number as an existing one isn't added twice; the app shows the existing login instead.
+- **View login** shows a partner's username and password again at any time (only admins can see them). Logins made before this change show the username only; delete and remake those if the password is needed.
+- **Delete** (tap twice) removes the partner and their login. Their past requests stay.
+- Partners sign in at `customer.html` on the same site. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
+- The admins a partner can choose from are the ones who have signed in to the staff app at least once.
 
-## Invoices
+### Partner portal
+
+- Each product has a picture area and **View details** after the model number, which opens its description, features and specifications. Until details are entered, the portal shows what can be read from the product name (resolution, lens, IR range, zoom, ports and so on).
+- **Compare**: tick up to 4 products of the same category and press **Compare** to see them side by side; rows that differ are highlighted, and **Show only what is different** hides the rest.
+- Adding a camera adds one **Camera connection licence (G-Core/CamConnect)** per camera automatically, and keeps the count in step as cameras are added or removed.
+- **Review and send** asks for the project name, the customer name, and the bid number or the tender number (at least one). The request can't be sent without them.
+- Under **My requests** a partner can change a request they sent until it is invoiced or closed; the admin sees the changes straight away, marked **Updated by partner**. A request sent back shows the admin's note and a **Fix and resend** button. A quotation shows each product's unit price, amount and total, with GST not included.
+
+### Requests (admin)
+
+- **Requests** in the staff app lists the requests sent to that admin, with each product's description, quantity, a **Cost per unit** box and the amount (cost × quantity), the total, and a red note that GST is not included.
+- **Edit request** changes quantities, removes or adds products and corrects the project details; the partner sees the changes. **Send back** returns the request with a note saying what needs fixing. **Send quotation** sends the costs to the partner once every product has a cost.
+- When two different partners enter the same project name, customer name, bid number or tender number, the admins they sent to see a **Possible duplicate** note naming the other partner. Nothing is blocked.
+
+### Products
+
+- An admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the partner portal shows an editing view: add a product, edit its name, model no., category, type, picture, description, features and specifications, hide it from partners, or delete it. Admin logins can do the same there. Changes show to partners straight away, and the staff app's **Load product catalog** uses the same list.
+- The first time a product manager or admin signs in on the partner portal, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
+
+## Invoices (switched off for now)
 
 - Invoices use the company's commercial invoice layout: logo, business name and details, a black **COMMERCIAL INVOICE** panel with the invoice number and date, Bill To and Ship To, items (S.No, quantity, description, HSN/SAC, unit price, amount), CGST/SGST (or IGST) rows, the rounded total, the amount in words, account details, the declaration and the *System Generated Invoice* footer.
-- An admin fills these in once under **Invoices → Your business details on invoices**: logo, business name, address (with the PIN code line), GSTIN, contact, email, bank name, account number and IFSC.
+- An admin fills these in once under **Requests → Your business details on invoices** (when invoices are switched on): logo, business name, address (with the PIN code line), GSTIN, contact, email, bank name, account number and IFSC.
 - Invoice numbers follow the financial year (`2026-27/01`, `2026-27/02`, …, a new series every April). To carry on from invoices made outside the app, type the next number (e.g. `10`) in **Next invoice number** and save. "My own prefix" keeps the older `INV-0001` style.
 - **Ship to a different contact or address** in the invoice form fills the Ship To column; otherwise it repeats Bill To.
 

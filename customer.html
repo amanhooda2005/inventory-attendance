@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Product catalogue</title>
-<meta name="description" content="Browse our products and send a requirement.">
+<meta name="description" content="Partner portal: browse products and send a requirement.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff9000">
 <meta name="robots" content="noindex">
@@ -71,7 +71,24 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 .grp{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-size:15px;font-weight:800}
 .grp:first-child{margin-top:4px}
 .grp .c{color:var(--mut);font-weight:600}.grp .n{color:var(--mut);font-size:13px;font-weight:600}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pimg{aspect-ratio:4/3;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:4px}
+.pimg img{width:100%;height:100%;object-fit:contain;display:block}
+.pimg .ph{color:#b9b3ab;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.pimg .ph svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.pmrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.vd{border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--acc);cursor:pointer;min-height:28px;display:inline-flex;align-items:center;gap:4px}
+.vd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .15s}
+.vd[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pdet{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px;font-size:13.5px}
+.pdet p{margin:0 0 6px}
+.pdet ul{margin:0 0 8px;padding-left:18px}.pdet li{margin:2px 0}
+.pdet dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+.pdet dt{color:var(--mut);font-weight:600}.pdet dd{margin:0;font-weight:600}
+.pdet .src{color:var(--mut);font-size:12px;margin-top:6px}
+.cmpchk{flex-direction:row!important;align-items:center;gap:8px!important;font-size:13px!important;color:var(--ink)!important;cursor:pointer;width:max-content}
+.cmpchk input{width:18px;height:18px}
+.lock{font-size:12px;color:var(--mut)}
 .prod.in{border-color:var(--acc)}
 .prod.off{opacity:.6;border-style:dashed}
 .mgr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--accb);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:14px}
@@ -89,6 +106,30 @@ button.b.del{background:none;color:var(--bad);border:1px solid var(--bad)}
 .pact .b{flex:1 1 auto}
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(0,0,0,.12);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cartbar b{font-size:15px}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:31;background:var(--ink);color:var(--bg);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px)}
+.cmpbar.up{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.cmpbar b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmpbar button{min-height:40px}
+.cmpbar .x{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
+.sheet.wide{width:min(1100px,100%)}
+.ctw{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.ctab{min-width:100%;font-size:13.5px}
+table.ctab th,table.ctab td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top;min-width:170px}
+table.ctab th:first-child,table.ctab td:first-child{position:sticky;left:0;background:var(--card);min-width:120px;max-width:140px;color:var(--mut);font-weight:700;z-index:1}
+table.ctab tr.diff td{background:var(--accb)}
+table.ctab tr.diff td:first-child{color:var(--acc)}
+table.ctab .pimg{width:150px;margin:0}
+table.ctab ul{margin:0;padding-left:16px}
+.editbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--warn);background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.editbar b{font-size:15px}
+.req label.req::after{content:" *";color:var(--bad)}
+.boxw{border:1px solid var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0}
+.boxb{border:1px solid var(--bad);border-radius:10px;padding:10px 12px;margin:8px 0;color:var(--ink)}
+.boxb b,.boxw b{display:block;margin-bottom:2px}
+.gstnote{color:var(--bad);font-weight:700;font-size:13px;margin:6px 0 0}
+.kvg{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0 8px}
+.kvg dt{color:var(--mut);font-weight:600}.kvg dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:16px;padding:18px 18px 0}
 .sheetbar{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:14px;border-top:1px solid var(--line)}
@@ -111,7 +152,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
   .cl{flex-wrap:wrap;gap:8px 12px}.cl .t{flex:1 1 100%}.cl .rm{margin-left:auto}
   .iconbtn .tl2{display:none}.iconbtn{padding:6px 10px}
   main{padding:12px 12px 110px}
-  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .prod{padding:10px}.pn{font-size:14px}.pact{flex-wrap:wrap}.pact .qty{flex:1 1 100%;justify-content:space-between}.pact .qty input{flex:1 1 auto}
+  .cmpbar{bottom:12px;left:12px;right:12px;transform:none;max-width:none}
   .ov{align-items:flex-end;padding:0}
   .sheet{border-radius:16px 16px 0 0;max-height:92vh;padding:16px 14px 0}
   #login{margin:24px auto;padding:0 14px}
@@ -147,8 +190,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
   <section id="v_cat">
     <div class="mgr" id="mgrBar" hidden>
-      <div><b>Managing products</b><p class="note" id="mgrNote">Changes show to customers straight away.</p></div>
+      <div><b>Managing products</b><p class="note" id="mgrNote">Changes show to partners straight away.</p></div>
       <button class="b" id="p_new" type="button">Add a product</button>
+    </div>
+    <div class="editbar" id="editBar" hidden>
+      <div><b>Changing a request you sent</b><div class="note" id="editTxt" style="margin:2px 0 0"></div></div>
+      <div class="btns" style="margin:0"><button class="b" id="eb_review" type="button">Review changes</button><button class="b alt" id="eb_cancel" type="button">Cancel changes</button></div>
     </div>
     <div class="row" style="margin-bottom:10px"><label style="flex:1 1 260px">Search by name or model no.<input id="q" type="search" placeholder="e.g. dome, NVR, AMG-EHR"></label></div>
     <div class="cats" id="cats" role="toolbar" aria-label="Categories"></div>
@@ -162,10 +209,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
   </section>
 </main>
 
+<div class="cmpbar" id="cmpbar" hidden><b id="cmpTxt"></b><button class="b" id="cmpOpen" type="button">Compare</button><button class="x" id="cmpClear" type="button">Clear</button></div>
 <div class="cartbar" id="cartbar" hidden>
-  <div><b id="cartTxt"></b><div class="note" style="margin:0">Review, choose who to send it to, then send.</div></div>
+  <div><b id="cartTxt"></b><div class="note" id="cartSub" style="margin:0">Review, add your project details, then send.</div></div>
   <button class="b" id="cartOpen" type="button">Review and send</button>
 </div>
+
+<div class="ov" id="cmpOv" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="cmp_t">
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:8px"><h2 id="cmp_t" style="margin:0;flex:1 1 auto">Compare</h2><button class="b alt" id="cmp_x" type="button">Close</button></div>
+  <label class="cmpchk" style="margin-bottom:10px"><input type="checkbox" id="cmp_diff"> Show only what is different</label>
+  <div class="ctw" id="cmp_b"></div>
+  <p class="note" id="cmp_note"></p>
+  <div class="sheetbar"><button class="b alt" id="cmp_x2" type="button">Close</button></div>
+</div></div>
 
 <div class="ov" id="pOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="p_t">
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="p_t" style="margin:0;flex:1 1 auto">Add a product</h2><button class="b alt" id="p_x" type="button">Close</button></div>
@@ -174,7 +230,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <label style="flex-basis:100%">Model no. *<input id="p_sku" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="e.g. AMG-UKFLBC-630IP"></label>
     <label>Category *<input id="p_cat" list="p_cats" autocomplete="off" maxlength="40" placeholder="Pick or type a new one"></label>
     <label>Type<input id="p_sub" list="p_subs" autocomplete="off" maxlength="40" placeholder="Pick or type a new one"></label>
-    <label class="chk" style="flex-basis:100%"><input type="checkbox" id="p_show" checked> Show to customers</label>
+    <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <div class="pimg" id="p_pic" style="width:120px;margin:0"></div>
+      <label style="flex:1 1 200px">Picture<input type="file" id="p_img" accept="image/png,image/jpeg,image/webp"></label>
+      <button class="b del" id="p_img_rm" type="button" hidden>Remove picture</button>
+    </div>
+    <label style="flex-basis:100%">Description<textarea id="p_desc" rows="2" maxlength="600" placeholder="One or two lines about the product"></textarea></label>
+    <label style="flex-basis:100%">Features (one per line)<textarea id="p_feat" rows="4" maxlength="2000" placeholder="e.g. Smart IR&#10;IP67 weatherproof&#10;H.265 compression"></textarea></label>
+    <label style="flex-basis:100%">Specifications for comparing (one per line, as Name: value)<textarea id="p_specs" rows="5" maxlength="2000" placeholder="Resolution: 6 MP&#10;IR range: 60 m&#10;Lens: 2.8–12 mm motorized"></textarea><span class="note" id="p_specs_h" style="font-weight:400"></span></label>
+    <label class="chk" style="flex-basis:100%"><input type="checkbox" id="p_show" checked> Show to partners</label>
   </div>
   <datalist id="p_cats"></datalist><datalist id="p_subs"></datalist>
   <p class="msg" id="m_p"></p>
@@ -184,6 +248,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <div class="ov" id="cartOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="c_t">
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="c_t" style="margin:0;flex:1 1 auto">Your requirement</h2><button class="b alt" id="c_x" type="button">Close</button></div>
   <div id="c_lines"></div>
+  <h2 style="margin-top:18px">Project details</h2>
+  <div class="row req">
+    <label class="req" style="flex-basis:100%">Project name<input id="c_proj" maxlength="120" autocomplete="off"></label>
+    <label class="req" style="flex-basis:100%">Customer name<input id="c_cust" maxlength="120" autocomplete="off" placeholder="Who the project is for"></label>
+    <label>Bid number<input id="c_bid" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <label>Tender number<input id="c_tender" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <p class="note" style="flex-basis:100%;margin:0">Fill in the bid number or the tender number (at least one).</p>
+  </div>
   <h2 style="margin-top:18px">Send to</h2>
   <div id="c_admins" style="display:grid;gap:8px"></div>
   <div class="row" style="margin-top:14px">
@@ -239,14 +311,70 @@ function setProducts(list,db_){
   ALL=r;PRODUCTS=mode==='manage'?ALL:ALL.filter(p=>!p.hidden);CATS=[...new Set(PRODUCTS.map(p=>p.cat))];
   if(cat&&!CATS.includes(cat)){cat='';sub=''}
   if(sub&&!subsOf(cat).includes(sub))sub='';
-  if(me){Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k))delete cart[k]});saveCart();catsView();listView();cartBar()}
+  cmpSet=cmpSet.filter(id=>PRODUCTS.some(p=>p.id===id));
+  if(me){if(!editing){Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k))delete cart[k]});syncLic();saveCart()}catsView();listView();cartBar()}
 }
 const isWireP=p=>p&&p.cat==='Wire';
-let cat='',sub='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[];
+/* Specifications for comparing: the ones a product manager typed in, otherwise what the product name says. */
+function derivedSpecs(p){
+  const n=String(p.name||''),o=[],add=(k,v)=>{if(v)o.push([k,String(v)])},g=re=>{const m=re.exec(n);return m?m[1]:''};
+  const c=p.cat||'';
+  if(c==='Camera'){
+    add('Resolution',g(/(\d+)\s*MP/i)&&g(/(\d+)\s*MP/i)+' MP');add('Type',p.sub);
+    const ss=/\((\d+)\s*x\s*(\d+)\s*MP\)/i.exec(n);if(ss)add('Sensors',`${ss[1]} × ${ss[2]} MP`);
+    add('Lens',/motori[sz]ed/i.test(n)?'Motorized':/fixed/i.test(n)?'Fixed':/lens not included/i.test(n)?'Not included':/fisheye/i.test(n)?'Fisheye':'');
+    add('Optical zoom',g(/(\d+)\s*x zoom/i)&&g(/(\d+)\s*x zoom/i)+'x');
+    add('IR range',g(/(\d+)\s*m IR/i)&&g(/(\d+)\s*m IR/i)+' m');
+    if(/indoor/i.test(n))add('Placement','Indoor');if(/explosion/i.test(n))add('Housing','Explosion-proof');
+  }else if(c==='NVR'){
+    add('Channels',g(/(\d+)-channel/i));add('Drive bays (SATA)',g(/(\d+)\s*SATA/i));if(/RAID/i.test(n))add('RAID','Yes');
+  }else if(c==='Server'){
+    add('Range',p.sub);add('Rack size',g(/\b(\dU)\b/));add('Drive bays',g(/(\d+)\s*bay/i)||g(/up to (\d+) disks/i));
+    add('Channels',g(/(\d+)\s*channels/i));add('Processor',/dual socket/i.test(n)?'Dual socket':/single socket/i.test(n)?'Single socket':'');
+    add('SKU',g(/SKU ([\d.]+)/i));
+  }else if(c==='Client station'){
+    add('Processor',g(/(i\d(?:\/i\d)+)/i));if(/external GPU/i.test(n))add('Graphics','External GPU');add('Display ports',g(/(\d+)\s*display ports/i));
+  }else if(c==='Network switch'){
+    add('Ports',g(/(\d+)-port/i)||g(/(\d+)\s*(?:x\s*)?(?:RJ45|port)/i)||g(/(\d+)x[\d.]+G/i));
+    add('Speed',/2\.5G/.test(n)?'2.5 Gbps':/100M/.test(n)?'100 Mbps':/gigabit/i.test(n)?'1 Gbps':'');
+    add('PoE',/PoE/i.test(n)?'Yes':'');
+    add('Management',/web-managed/i.test(n)?'Web managed':/\bL3\b/.test(n)?'Managed (L3)':/L2\+/.test(n)?'Managed (L2+)':/\bL2\b/.test(n)?'Managed (L2)':/unmanaged/i.test(n)?'Unmanaged':/managed/i.test(n)?'Managed':'');
+    add('SFP / uplinks',(n.match(/\d+\s*(?:x\s*)?(?:10G|100G|gigabit)?\s*SFP\+?|\d+x10G|\d+x100G|\d+\s*combo/gi)||[]).join(', '));
+    if(/industrial/i.test(n))add('Grade','Industrial');if(/\brack\b/i.test(n))add('Mounting','Rack');
+  }else{
+    add('Licensed',/per camera/i.test(n)?'Per camera':/per channel|\d+\s*channels?/i.test(n)?'Per channel':/per lane/i.test(n)?'Per lane':'');
+    add('SKU',g(/SKU ([\d.]+)/i));
+  }
+  return o;
+}
+const specsOf=p=>Array.isArray(p.specs)&&p.specs.length?p.specs:derivedSpecs(p);
+const featsOf=p=>Array.isArray(p.feat)?p.feat.filter(Boolean):[];
+const CAT_ICON={Camera:'<path d="M3 8h11l4-3v12l-4-3H3z"/><circle cx="8" cy="11" r="2"/>',NVR:'<rect x="3" y="7" width="18" height="9" rx="1.5"/><path d="M7 12h4M16 12h1"/>',Server:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h3"/>','Client station':'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>','Software / licence':'<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l2 2M14 8l2 2"/>','Network switch':'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/>'};
+const catIcon=c=>`<svg viewBox="0 0 24 24" aria-hidden="true">${CAT_ICON[c]||'<rect x="4" y="4" width="16" height="16" rx="2"/>'}</svg>`;
+const imgCache={};
+function picHtml(p){const src=p.img||imgCache[p.id];return `<div class="pimg"${!p.img&&p.hasImg&&!imgCache[p.id]?` data-pi="${esc(p.id)}"`:''}>${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="ph">${catIcon(p.cat)}<span>Picture coming soon</span></span>`}</div>`}
+/* pictures uploaded in the app are kept apart from the product list and loaded only when a card comes into view */
+let picObs=null;
+function watchPics(){
+  if(!db)return;
+  const els=[...document.querySelectorAll('.pimg[data-pi]')];if(!els.length)return;
+  const load=el=>{const id=el.dataset.pi;el.removeAttribute('data-pi');
+    if(imgCache[id])return void(el.innerHTML=`<img src="${esc(imgCache[id])}" alt="">`);
+    db.collection('pimg').doc(id).get().then(d=>{if(d.exists&&d.data().img){imgCache[id]=d.data().img;el.innerHTML=`<img src="${esc(imgCache[id])}" alt="">`}}).catch(()=>{})};
+  if(!('IntersectionObserver' in window))return els.forEach(load);
+  if(!picObs)picObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){picObs.unobserve(e.target);load(e.target)}}),{rootMargin:'300px'});
+  els.forEach(el=>picObs.observe(el));
+}
+function detHtml(p){
+  const f=featsOf(p),sp=specsOf(p),own=Array.isArray(p.specs)&&p.specs.length;
+  return `${p.desc?`<p>${esc(p.desc)}</p>`:''}${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${sp.length?`<dl>${sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${!p.desc&&!f.length?`<div class="src">${sp.length&&!own?'From the product name. More details will be added soon.':'More details will be added soon.'}</div>`:''}`;
+}
+const openDet=new Set();
+let cat='',sub='',auth=null,db=null,me=null,profile=null,admins=[],myReqs=[],cart={},unsubs=[],editing=null,mainCart=null,mainLic=false,cmpSet=[],cartAutoLic=false;
 setProducts(BUILTIN,false);
 const cartKey=()=>'cust_cart_'+(me?me.uid:'');
-const saveCart=()=>{try{localStorage.setItem(cartKey(),JSON.stringify(cart))}catch(e){}};
-const loadCart=()=>{try{cart=JSON.parse(localStorage.getItem(cartKey()))||{}}catch(e){cart={}}Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k)||!(cart[k]>0))delete cart[k]})};
+const saveCart=()=>{if(editing)return;try{localStorage.setItem(cartKey(),JSON.stringify(cart));localStorage.setItem(cartKey()+'_lic',cartAutoLic?'1':'')}catch(e){}};
+const loadCart=()=>{try{cart=JSON.parse(localStorage.getItem(cartKey()))||{};cartAutoLic=localStorage.getItem(cartKey()+'_lic')==='1'}catch(e){cart={};cartAutoLic=false}Object.keys(cart).forEach(k=>{if(!PRODUCTS.some(p=>p.sku===k)||!(cart[k]>0))delete cart[k]})};
 const fmtQ=(q,p)=>isWireP(p)?`${num.format(q)} m`:num.format(q);
 function catsView(){
   $('#cats').innerHTML=[['','All products'],...CATS.map(c=>[c,c])].map(([v,l])=>`<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)}</button>`).join('');
@@ -260,14 +388,17 @@ function subsView(){
   $('#subs').innerHTML=ss.length<2?'':[['','All types',PRODUCTS.filter(p=>p.cat===cat).length],...ss.map(x=>[x,x,PRODUCTS.filter(p=>p.cat===cat&&p.sub===x).length])].map(([v,l,n])=>`<button type="button" class="chip" data-s="${esc(v)}" aria-pressed="${sub===v}">${esc(l)}<span class="n">${n}</span></button>`).join('');
   $('#subs').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sub=b.dataset.s;subsView();listView()});
 }
+const VD_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function headHtml(p){const o=openDet.has(p.id);return `${picHtml(p)}<div class="pn">${esc(p.name)}</div><div class="pmrow"><span class="pm">${esc(p.sku)}</span><button class="vd" type="button" data-vd="${esc(p.id)}" aria-expanded="${o}">View details ${VD_ICON}</button></div><div class="pdet" data-det="${esc(p.id)}"${o?'':' hidden'}>${o?detHtml(p):''}</div>`}
 function prodCard(p){
   if(mode==='manage')return `<div class="prod${p.hidden?' off':''}">
-    <div class="pn">${esc(p.name)}</div><div class="pm">${esc(p.sku)}</div>${p.hidden?'<div><span class="tag warn">Hidden from customers</span></div>':''}
+    ${headHtml(p)}${p.hidden?'<div><span class="tag warn">Hidden from partners</span></div>':''}
     <div class="pedit"><button class="b alt" type="button" data-pe="${esc(p.id)}">Edit</button><button class="b alt" type="button" data-ph="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="b del" type="button" data-pd="${esc(p.id)}">Delete</button></div>
   </div>`;
-  const inCart=cart[p.sku]||0;return `<div class="prod${inCart?' in':''}">
-    <div class="pn">${esc(p.name)}</div><div class="pm">${esc(p.sku)}</div>${inCart?`<div><span class="tag ok">In cart: ${fmtQ(inCart,p)}</span></div>`:''}
-    <div class="pact"><div class="qty"><button type="button" data-dec="${esc(p.sku)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${inCart||1}" data-q="${esc(p.sku)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-inc="${esc(p.sku)}" aria-label="More">+</button></div><button class="b${inCart?' alt':''}" type="button" data-add="${esc(p.sku)}">${inCart?'Update':'Add'}</button></div>
+  const inCart=cart[p.sku]||0,locked=isLic(p)&&cartAutoLic;return `<div class="prod${inCart?' in':''}">
+    ${headHtml(p)}${inCart?`<div><span class="tag ok">In cart: ${fmtQ(inCart,p)}</span>${locked?' <span class="lock">1 per camera, added for you</span>':''}</div>`:''}
+    <label class="cmpchk"><input type="checkbox" data-cmp="${esc(p.id)}"${cmpSet.includes(p.id)?' checked':''}> Compare</label>
+    ${locked?'':`<div class="pact"><div class="qty"><button type="button" data-dec="${esc(p.sku)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${inCart||1}" data-q="${esc(p.sku)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-inc="${esc(p.sku)}" aria-label="More">+</button></div><button class="b${inCart?' alt':''}" type="button" data-add="${esc(p.sku)}">${inCart?'Update':'Add'}</button></div>`}
   </div>`}
 function listView(){
   const words=norm($('#q').value).split(/\s+/).filter(Boolean);
@@ -276,22 +407,87 @@ function listView(){
   // grouped under a heading per type, in portfolio order
   const groups=[];r.forEach(p=>{const g=groups[groups.length-1];if(g&&g.cat===p.cat&&g.sub===p.sub)g.items.push(p);else groups.push({cat:p.cat,sub:p.sub,items:[p]})});
   $('#list').innerHTML=r.length?groups.map(g=>`<h3 class="grp">${cat?'':`<span class="c">${esc(g.cat)} ›</span>`}${esc(g.sub)}<span class="n">${g.items.length}</span></h3><div class="grid">${g.items.map(prodCard).join('')}</div>`).join(''):'<p class="empty">No products match. Try another word, category or type.</p>';
+  watchPics();
 }
 $('#list').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.vd){ // View details: opens under the model number and scrolls it into view
+    const p=ALL.find(x=>x.id===d.vd),box=t.closest('.prod').querySelector('.pdet');if(!p||!box)return;
+    const o=!openDet.has(p.id);o?openDet.add(p.id):openDet.delete(p.id);t.setAttribute('aria-expanded',o);box.hidden=!o;if(o){box.innerHTML=detHtml(p);box.scrollIntoView({behavior:'smooth',block:'nearest'})}return;
+  }
   if(d.pe||d.ph||d.pd)return manageClick(t);
   const k=d.dec||d.inc||d.add;if(!k)return;
   const inp=[...document.querySelectorAll('#list [data-q]')].find(x=>x.dataset.q===k);
   if(d.dec||d.inc){inp.value=Math.max(1,(Math.floor(+inp.value)||1)+(d.inc?1:-1));return}
   const q=Math.floor(+inp.value);if(!(q>0))return msg('#m_main','Enter a quantity of 1 or more.','err');
-  cart[k]=q;saveCart();msg('#m_main','');listView();cartBar();
+  cart[k]=q;cartChanged();msg('#m_main','');
 });
+$('#list').addEventListener('change',e=>{const id=e.target.dataset.cmp;if(id)cmpToggle(id,e.target.checked)});
 $('#q').addEventListener('input',listView);
 function cartBar(){
   const ks=Object.keys(cart),units=ks.reduce((a,k)=>a+cart[k],0);
-  $('#cartbar').hidden=mode==='manage'||!ks.length||$('#v_cat').hidden;
+  $('#cartbar').hidden=mode==='manage'||(!ks.length&&!editing)||$('#v_cat').hidden;
   $('#cartTxt').textContent=`${plural(ks.length,'product')} · ${num.format(units)} in total`;
+  $('#cartOpen').textContent=editing?'Review changes':'Review and send';
+  $('#cartSub').textContent=editing?'Then save the changes to your request.':'Review, add your project details, then send.';
+  cmpBar();
 }
+/* Camera connection licences: one per camera, added and kept in step automatically */
+const LIC_KEY='GCORECAMCONNECT';
+const licProd=()=>PRODUCTS.find(p=>skuKeyC(p.sku)===LIC_KEY);
+const isLic=p=>!!p&&skuKeyC(p.sku)===LIC_KEY;
+function syncLic(){
+  const lp=licProd();if(!lp)return;
+  const cams=Object.entries(cart).reduce((a,[k,q])=>{const p=PRODUCTS.find(x=>x.sku===k);return a+(p&&p.cat==='Camera'?(+q||0):0)},0);
+  if(cams>0){cart[lp.sku]=cams;cartAutoLic=true}
+  else if(cartAutoLic){delete cart[lp.sku];cartAutoLic=false}
+}
+function cartChanged(){syncLic();saveCart();listView();cartBar();if(!$('#cartOv').hidden)cartLines()}
+
+/* ---------- compare (products of one category, up to 4) ---------- */
+function cmpToggle(id,on){
+  const p=ALL.find(x=>x.id===id);if(!p)return;
+  if(on&&!cmpSet.includes(id)){
+    const first=ALL.find(x=>x.id===cmpSet[0]);
+    if(first&&first.cat!==p.cat){msg('#m_main',`You can compare products of one category at a time. Clear the ${first.cat} comparison first.`,'err');listView();return}
+    if(cmpSet.length>=4){msg('#m_main','Compare up to 4 products at a time.','err');listView();return}
+    cmpSet.push(id);msg('#m_main','');
+  }else if(!on)cmpSet=cmpSet.filter(x=>x!==id);
+  cmpBar();
+}
+function cmpBar(){
+  const ps=cmpSet.map(id=>ALL.find(x=>x.id===id)).filter(Boolean);
+  $('#cmpbar').hidden=mode==='manage'||!ps.length||$('#v_cat').hidden;
+  $('#cmpbar').classList.toggle('up',!$('#cartbar').hidden);
+  $('#cmpTxt').textContent=ps.length?`${ps.length} ${ps[0].cat} product${ps.length>1?'s':''} picked`:'';
+  $('#cmpOpen').disabled=ps.length<2;$('#cmpOpen').textContent=ps.length<2?'Pick one more':'Compare';
+}
+function openCompare(){
+  const ps=cmpSet.map(id=>ALL.find(x=>x.id===id)).filter(Boolean);if(ps.length<2)return;
+  const labels=[];ps.forEach(p=>specsOf(p).forEach(([k])=>{if(!labels.includes(k))labels.push(k)}));
+  const val=(p,k)=>{const x=specsOf(p).find(([a])=>a===k);return x?x[1]:''};
+  const same=arr=>arr.every(v=>norm(v)===norm(arr[0]));
+  const row=(lab,cells,raw)=>`<tr class="${raw&&!same(raw)?'diff':''}${raw&&same(raw)?' same':''}"><td>${esc(lab)}</td>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+  const rows=[
+    `<tr><td></td>${ps.map(p=>`<td>${picHtml(p)}<div class="pn" style="margin-top:6px">${esc(p.name)}</div></td>`).join('')}</tr>`,
+    row('Model no.',ps.map(p=>`<span class="pm">${esc(p.sku)}</span>`),ps.map(p=>p.sku)),
+    row('Type',ps.map(p=>esc(p.sub)),ps.map(p=>p.sub)),
+    ...labels.filter(k=>k!=='Type').map(k=>{const v=ps.map(p=>val(p,k));return row(k,v.map(x=>x?esc(x):'<span class="note">–</span>'),v)}),
+    ps.some(p=>featsOf(p).length)?row('Features',ps.map(p=>featsOf(p).length?`<ul>${featsOf(p).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'–'),ps.map(p=>featsOf(p).join('|'))):'',
+    ps.some(p=>p.desc)?row('Description',ps.map(p=>esc(p.desc||'–')),ps.map(p=>p.desc||'')):'',
+    `<tr><td></td>${ps.map(p=>{const q=cart[p.sku]||0,lk=isLic(p)&&cartAutoLic;return `<td>${q?`<span class="tag ok">In cart: ${num.format(q)}</span>`:''}${lk?'':`<button class="b${q?' alt':''}" type="button" data-cadd="${esc(p.sku)}" style="margin-top:6px">${q?'Add one more':'Add to cart'}</button>`}</td>`}).join('')}</tr>`];
+  $('#cmp_t').textContent=`Compare ${ps.length} ${ps[0].cat} products`;
+  $('#cmp_b').innerHTML=`<table class="ctab">${rows.join('')}</table>`;
+  const own=ps.every(p=>Array.isArray(p.specs)&&p.specs.length);
+  $('#cmp_note').textContent=`Rows that differ are highlighted.${own?'':' Some details come from the product names; full specifications will be added.'}`;
+  $('#cmp_diff').checked=false;$('#cmpOv').hidden=false;watchPics();
+}
+$('#cmp_diff').onchange=()=>$('#cmp_b').querySelectorAll('tr.same').forEach(r=>r.hidden=$('#cmp_diff').checked);
+$('#cmp_b').addEventListener('click',e=>{const t=e.target.closest('[data-cadd]');if(!t)return;cart[t.dataset.cadd]=(cart[t.dataset.cadd]||0)+1;cartChanged();openCompare()});
+const closeCmp=()=>{$('#cmpOv').hidden=true};
+$('#cmpOpen').onclick=openCompare;$('#cmp_x').onclick=$('#cmp_x2').onclick=closeCmp;$('#cmpOv').onclick=e=>{if(e.target.id==='cmpOv')closeCmp()};
+$('#cmpClear').onclick=()=>{cmpSet=[];listView();cmpBar()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cmpOv').hidden)closeCmp()});
 
 /* ---------- managing products (product managers and admins) ---------- */
 let pEdit=null;
@@ -301,15 +497,27 @@ async function seedProducts(){
   const now=Date.now(),by=profile.username||'';
   for(let i=0;i<BUILTIN.length;i+=400){const b=db.batch();BUILTIN.slice(i,i+400).forEach(p=>b.set(db.collection('products').doc(p.id),{...p,at:now,by}));await b.commit()}
 }
+let pPic=null; // new picture picked (data URL), '' = remove
+function pPicView(src){$('#p_pic').innerHTML=src?`<img src="${esc(src)}" alt="">`:`<span class="ph">${catIcon($('#p_cat').value.trim())}</span>`;$('#p_img_rm').hidden=!src}
 function openEdit(p){
-  pEdit=p||null;
+  pEdit=p||null;pPic=null;$('#p_img').value='';
   $('#p_t').textContent=p?'Edit product':'Add a product';
   $('#p_name').value=p?p.name:'';$('#p_sku').value=p?p.sku:'';$('#p_cat').value=p?p.cat:(cat||'');$('#p_sub').value=p?p.sub:(sub||'');$('#p_show').checked=p?!p.hidden:true;
+  $('#p_desc').value=p&&p.desc||'';$('#p_feat').value=p?featsOf(p).join('\n'):'';$('#p_specs').value=p&&Array.isArray(p.specs)?p.specs.map(([k,v])=>`${k}: ${v}`).join('\n'):'';
+  const dsp=p?derivedSpecs(p):[];$('#p_specs_h').textContent=dsp.length&&!(p&&p.specs&&p.specs.length)?`Left empty, comparing uses what the name says: ${dsp.map(([k,v])=>k+' '+v).join(', ')}.`:'';
+  pPicView(p?(p.img||imgCache[p.id]||''):'');
+  if(p&&!p.img&&p.hasImg&&!imgCache[p.id])db.collection('pimg').doc(p.id).get().then(d=>{if(d.exists&&pEdit===p&&pPic===null){imgCache[p.id]=d.data().img;pPicView(imgCache[p.id])}}).catch(()=>{});
   $('#p_cats').innerHTML=[...new Set(ALL.map(x=>x.cat))].map(c=>`<option value="${esc(c)}">`).join('');subOptions();
   msg('#m_p','');$('#pOv').hidden=false;setTimeout(()=>$('#p_name').focus(),50);
 }
 function subOptions(){const c=$('#p_cat').value.trim();$('#p_subs').innerHTML=[...new Set(ALL.filter(x=>!c||x.cat===c).map(x=>x.sub))].map(v=>`<option value="${esc(v)}">`).join('')}
 $('#p_cat').addEventListener('input',subOptions);
+$('#p_img').addEventListener('change',()=>{
+  const f=$('#p_img').files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const k=Math.min(1,560/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);pPic=cv.toDataURL('image/jpeg',.82);pPicView(pPic)};
+  img.onerror=()=>{URL.revokeObjectURL(url);msg('#m_p','That file could not be read as a picture.','err')};img.src=url;
+});
+$('#p_img_rm').onclick=()=>{pPic='';$('#p_img').value='';pPicView('')};
 const closeEdit=()=>{$('#pOv').hidden=true;pEdit=null};
 $('#p_new').onclick=()=>openEdit(null);$('#p_x').onclick=$('#p_cancel').onclick=closeEdit;$('#pOv').onclick=e=>{if(e.target.id==='pOv')closeEdit()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pOv').hidden)closeEdit()});
@@ -330,8 +538,12 @@ $('#p_save').onclick=async()=>{
   let id=pEdit?pEdit.id:prodId(sku);if(!pEdit&&ALL.some(x=>x.id===id))id+='-'+uid().slice(-4);
   $('#p_save').disabled=true;msg('#m_p','Saving…');
   try{
-    await db.collection('products').doc(id).set({id,sku,name,cat:c,sub:sb,ord,hidden,at:pEdit&&pEdit.at||Date.now(),by:pEdit&&pEdit.by||profile.username||'',updatedAt:Date.now(),updatedBy:profile.username||''});
-    closeEdit();msg('#m_main',`${pEdit?'Saved':'Added'}: ${name}.`,'good');
+    const desc=$('#p_desc').value.trim(),feat=$('#p_feat').value.split('\n').map(x=>x.trim()).filter(Boolean),specs=$('#p_specs').value.split('\n').map(x=>{const i=x.indexOf(':');return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:null}).filter(x=>x&&x[0]&&x[1]);
+    let img=pEdit&&pEdit.img||'',hasImg=!!(pEdit&&pEdit.hasImg),imgV=pEdit&&pEdit.imgV||0;
+    if(pPic){await db.collection('pimg').doc(id).set({id,img:pPic,at:Date.now()});imgCache[id]=pPic;img='';hasImg=true;imgV=Date.now()}
+    else if(pPic===''){img='';hasImg=false;delete imgCache[id];await db.collection('pimg').doc(id).delete().catch(()=>{})}
+    await db.collection('products').doc(id).set({id,sku,name,cat:c,sub:sb,ord,hidden,desc,feat,specs,img,hasImg,imgV,at:pEdit&&pEdit.at||Date.now(),by:pEdit&&pEdit.by||profile.username||'',updatedAt:Date.now(),updatedBy:profile.username||''});
+    const was=!!pEdit;closeEdit();msg('#m_main',`${was?'Saved':'Added'}: ${name}.`,'good');
   }catch(e){msg('#m_p',pErr(e),'err')}finally{$('#p_save').disabled=false}
 };
 async function manageClick(t){
@@ -341,16 +553,19 @@ async function manageClick(t){
   if(d.pd&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Delete'}},4000);return}
   t.disabled=true;
   try{
-    if(d.ph){await db.collection('products').doc(p.id).update({hidden:!p.hidden,updatedAt:Date.now(),updatedBy:profile.username||''});msg('#m_main',`${p.name} is ${p.hidden?'shown to':'hidden from'} customers now.`,'good')}
+    if(d.ph){await db.collection('products').doc(p.id).update({hidden:!p.hidden,updatedAt:Date.now(),updatedBy:profile.username||''});msg('#m_main',`${p.name} is ${p.hidden?'shown to':'hidden from'} partners now.`,'good')}
     else{await db.collection('products').doc(p.id).delete();msg('#m_main',`Deleted: ${p.name}.`,'good')}
   }catch(e){t.disabled=false;msg('#m_main',pErr(e),'err')}
 }
 
 /* ---------- cart and sending ---------- */
 function openCart(){
-  if(!Object.keys(cart).length)return;
-  cartLines();adminsView();
+  if(!Object.keys(cart).length&&!editing)return;
+  syncLic();cartLines();adminsView();
   if(!$('#c_addr').value&&profile)$('#c_addr').value=profile.address||'';
+  $('#c_t').textContent=editing?'Change your request':'Your requirement';
+  $('#c_send').textContent=editing?'Save changes':'Send request';
+  $('#c_more').textContent=editing?'Add or change products':'Add more products';
   msg('#m_cart','');$('#cartOv').hidden=false;
 }
 const closeCart=()=>{$('#cartOv').hidden=true};
@@ -358,50 +573,103 @@ $('#cartOpen').onclick=openCart;$('#c_x').onclick=$('#c_more').onclick=closeCart
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cartOv').hidden)closeCart()});
 function cartLines(){
   const ks=Object.keys(cart);
-  $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||{name:k,sku:k};return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">Your cart is empty.</p>';
+  $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k};
+    if(isLic(p)&&cartAutoLic)return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div><div class="lock">Added for you: one licence per camera</div></div><b style="min-width:58px;text-align:center">${num.format(cart[k])}</b></div>`;
+    return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">No products. Add some from the list.</p>';
 }
 $('#c_lines').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.cr){delete cart[d.cr];saveCart();cartLines();listView();cartBar();if(!Object.keys(cart).length)closeCart();return}
-  const k=d.cd||d.ci;if(!k)return;cart[k]=Math.max(1,(cart[k]||1)+(d.ci?1:-1));saveCart();cartLines();listView();cartBar();
+  if(d.cr){delete cart[d.cr];cartChanged();if(!Object.keys(cart).length&&!editing)closeCart();return}
+  const k=d.cd||d.ci;if(!k)return;cart[k]=Math.max(1,(cart[k]||1)+(d.ci?1:-1));cartChanged();
 });
 $('#c_admins').addEventListener('change',()=>msg('#m_cart',''));
-$('#c_lines').addEventListener('change',e=>{const k=e.target.dataset.cq;if(!k)return;const q=Math.floor(+e.target.value);cart[k]=q>0?q:1;saveCart();cartLines();listView();cartBar()});
+$('#c_lines').addEventListener('change',e=>{const k=e.target.dataset.cq;if(!k)return;const q=Math.floor(+e.target.value);cart[k]=q>0?q:1;cartChanged()});
 function adminsView(){
+  if(editing)return void($('#c_admins').innerHTML=`<p class="note" style="margin:0">Sent to <b>${esc(editing.q.adminName)}</b>. Your changes go to them.</p>`);
   const cur=(document.querySelector('input[name="adm"]:checked')||{}).value;
   $('#c_admins').innerHTML=admins.length?admins.map((a,i)=>`<label class="adm"><input type="radio" name="adm" value="${esc(a.id)}"${(cur?cur===a.id:admins.length===1)?' checked':''}> ${esc(a.name)}</label>`).join(''):'<p class="note">No one is available to receive requests yet. Please try again later.</p>';
 }
+const projFields=()=>({name:$('#c_proj').value.trim(),customer:$('#c_cust').value.trim(),bid:$('#c_bid').value.trim(),tender:$('#c_tender').value.trim()});
+function setProjFields(pj,addr,note){pj=pj||{};$('#c_proj').value=pj.name||'';$('#c_cust').value=pj.customer||'';$('#c_bid').value=pj.bid||'';$('#c_tender').value=pj.tender||'';$('#c_addr').value=addr||'';$('#c_note').value=note||''}
+const linesFromCart=()=>Object.keys(cart).map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k,cat:'',sub:''};const old=editing&&(editing.q.lines||[]).find(l=>l.sku===k);return{sku:p.sku,name:p.name,cat:p.cat||'',sub:p.sub||'',qty:cart[k],...(isLic(p)&&cartAutoLic?{auto:true}:{}),...(old&&old.cost?{cost:old.cost}:{})}});
+/* project details let admins spot two partners chasing the same job: kept in a small list only admins can read */
+const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const keyDoc=r=>({id:r.id,cust:r.cust,partner:r.custName,company:r.company,admin:r.admin,adminName:r.adminName,at:r.at,updatedAt:Date.now(),k:{project:nk(r.project.name),customer:nk(r.project.customer),bid:nk(r.project.bid),tender:nk(r.project.tender)},v:{...r.project}});
 $('#c_send').onclick=async()=>{
-  const ks=Object.keys(cart);if(!ks.length)return msg('#m_cart','Your cart is empty.','err');
+  const ks=Object.keys(cart);if(!ks.length)return msg('#m_cart',editing?'Add at least one product.':'Your cart is empty.','err');
+  const pj=projFields();
+  if(!pj.name)return msg('#m_cart','Enter the project name.','err');
+  if(!pj.customer)return msg('#m_cart','Enter the customer name.','err');
+  if(!pj.bid&&!pj.tender)return msg('#m_cart','Enter the bid number or the tender number.','err');
+  const address=$('#c_addr').value.trim(),note=$('#c_note').value.trim(),lines=linesFromCart();
+  if(editing){
+    const q=editing.q,upd={lines,project:pj,address,note,status:q.status==='new'?'new':'updated',updatedAt:Date.now(),updatedBy:'partner',edited:true};
+    $('#c_send').disabled=true;msg('#m_cart','Saving…');
+    try{await db.collection('requests').doc(q.id).update(upd);db.collection('reqkeys').doc(q.id).set(keyDoc({...q,...upd})).catch(()=>{});
+      const who=q.adminName;stopEdit();closeCart();view('req');msg('#m_main',`Your request is updated. ${who} sees the changes now.`,'good')}
+    catch(e){msg('#m_cart',/permission[-_]denied/.test(e&&e.code||'')?'This request can’t be changed any more. Please contact us.':'Could not save: '+((e&&e.message)||e),'err')}
+    finally{$('#c_send').disabled=false}
+    return;
+  }
   const a=(document.querySelector('input[name="adm"]:checked')||{}).value,adm=admins.find(x=>x.id===a);
   if(!adm)return msg('#m_cart','Choose who to send your request to.','err');
-  const lines=ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||{name:k,sku:k,cat:'',sub:''};return{sku:p.sku,name:p.name,cat:p.cat,sub:p.sub,qty:cart[k]}});
-  const doc={id:uid(),cust:me.uid,custUser:profile.username||'',custName:profile.name||'',company:profile.company||'',phone:profile.phone||'',admin:adm.id,adminName:adm.name,lines,address:$('#c_addr').value.trim(),note:$('#c_note').value.trim(),status:'new',at:Date.now()};
+  const doc={id:uid(),cust:me.uid,custUser:profile.username||'',custName:profile.name||'',company:profile.company||'',phone:profile.phone||'',admin:adm.id,adminName:adm.name,lines,project:pj,address,note,status:'new',at:Date.now()};
   $('#c_send').disabled=true;msg('#m_cart','Sending…');
   try{
-    await db.collection('requests').doc(doc.id).set(doc);
-    cart={};saveCart();$('#c_note').value='';closeCart();listView();cartBar();view('req');
+    await db.collection('requests').doc(doc.id).set(doc);db.collection('reqkeys').doc(doc.id).set(keyDoc(doc)).catch(()=>{});
+    cart={};cartAutoLic=false;saveCart();setProjFields({},profile.address||'','');closeCart();listView();cartBar();view('req');
     msg('#m_main',`Request sent to ${adm.name}. They will contact you soon.`,'good');
   }catch(e){msg('#m_cart',/permission[-_]denied/.test(e&&e.code||'')?'Your request could not be sent. Please contact us.':'Could not send: '+((e&&e.message)||e),'err')}
   finally{$('#c_send').disabled=false}
 };
+/* changing a request already sent: its products go into the cart until the changes are saved or cancelled */
+function startEdit(q){
+  if(editing)stopEdit();
+  mainCart=cart;mainLic=cartAutoLic;editing={id:q.id,q};
+  cart={};(q.lines||[]).forEach(l=>{cart[l.sku]=(cart[l.sku]||0)+(+l.qty||0)});cartAutoLic=(q.lines||[]).some(l=>l.auto);
+  setProjFields(q.project,q.address,q.note);
+  $('#editTxt').textContent=`Sent to ${q.adminName} on ${when(q.at)}. Add or change products below, then review and save.`;$('#editBar').hidden=false;
+  view('cat');listView();cartBar();openCart();
+}
+function stopEdit(){
+  if(!editing)return;cart=mainCart||{};cartAutoLic=mainLic;editing=null;mainCart=null;
+  $('#editBar').hidden=true;setProjFields({},profile&&profile.address||'','');listView();cartBar();
+}
+$('#eb_review').onclick=openCart;
+$('#eb_cancel').onclick=()=>{stopEdit();closeCart();view('req');msg('#m_main','Changes cancelled. Your request is as it was.','')};
 
 /* ---------- my requests ---------- */
-const ST={new:['Sent','warn'],seen:['Seen',''],invoiced:['Invoiced','ok'],closed:['Closed','']};
+const ST={new:['Sent','warn'],seen:['Seen',''],sentback:['Sent back to you','bad'],updated:['Updated','warn'],quoted:['Quotation received','ok'],invoiced:['Invoiced','ok'],closed:['Closed','']};
+const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+function projHtml(pj){pj=pj||{};const r=[['Project',pj.name],['Customer',pj.customer],['Bid no.',pj.bid],['Tender no.',pj.tender]].filter(x=>x[1]);return r.length?`<dl class="kvg">${r.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+function quoteHtml(q){
+  const qt=q.quote;if(!qt)return '';
+  const stale=q.status==='updated'&&(q.updatedAt||0)>(qt.at||0);
+  return `<div class="${stale?'boxw':'boxw'}" style="border-color:var(--ok)"><b>Quotation from ${esc(qt.byName||q.adminName)} · ${when(qt.at)}</b>
+    ${stale?'<p class="note" style="margin:2px 0 6px">You changed this request after this quotation. A new quotation will follow.</p>':''}
+    <table><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Amount</th></tr></thead><tbody>${(qt.lines||[]).map(l=>`<tr><td>${esc(l.name)}<div class="pm">${esc(l.sku)}</div></td><td class="n">${num.format(l.qty)}</td><td class="n">${inr.format(l.cost||0)}</td><td class="n">${inr.format(l.amount||0)}</td></tr>`).join('')}
+    <tr><td colspan="3" class="n"><b>Total</b></td><td class="n"><b>${inr.format(qt.total||0)}</b></td></tr></tbody></table>
+    <p class="gstnote">GST is not included in these prices.</p>${qt.note?`<p class="note" style="margin:6px 0 0;white-space:pre-line">${esc(qt.note)}</p>`:''}</div>`;
+}
 function reqsView(){
   const r=myReqs.slice().sort((a,b)=>b.at-a.at);
   $('#reqN').textContent=r.length?`(${r.length})`:'';
-  $('#reqs').innerHTML=r.length?r.map(q=>{const st=ST[q.status]||[q.status,''],n=(q.lines||[]).reduce((s,l)=>s+(+l.qty||0),0);return `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 200px">${when(q.at)}</b><span class="tag ${st[1]}">${st[0]}</span></div>
-    <p class="note" style="margin:4px 0 8px">Sent to ${esc(q.adminName)} · ${plural((q.lines||[]).length,'product')}, ${num.format(n)} in total</p>
-    <table><thead><tr><th>Product</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table>
+  $('#reqs').innerHTML=r.length?r.map(q=>{const st=ST[q.status]||[q.status,''],n=(q.lines||[]).reduce((s,l)=>s+(+l.qty||0),0),canEdit=!['invoiced','closed'].includes(q.status);return `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 200px">${esc(q.project&&q.project.name||when(q.at))}</b><span class="tag ${st[1]}">${st[0]}</span></div>
+    <p class="note" style="margin:4px 0 4px">Sent to ${esc(q.adminName)} on ${when(q.at)}${q.edited?' · changed since':''} · ${plural((q.lines||[]).length,'product')}, ${num.format(n)} in total</p>
+    ${projHtml(q.project)}
+    ${q.status==='sentback'&&q.sendBack?`<div class="boxb"><b>Sent back by ${esc(q.sendBack.byName||q.adminName)}: please fix and save</b><span style="white-space:pre-line">${esc(q.sendBack.note)}</span></div>`:''}
+    <table><thead><tr><th>Product</th><th>Model no.</th><th class="n">Qty</th></tr></thead><tbody>${(q.lines||[]).map(l=>`<tr><td>${esc(l.name)}${l.auto?'<div class="lock">1 per camera</div>':''}</td><td>${esc(l.sku)}</td><td class="n">${num.format(l.qty)}</td></tr>`).join('')}</tbody></table>
     ${q.note?`<p class="note" style="margin:8px 0 0;white-space:pre-line">Note: ${esc(q.note)}</p>`:''}
+    ${quoteHtml(q)}
+    ${canEdit?`<div class="btns"><button class="b${q.status==='sentback'?'':' alt'}" type="button" data-er="${esc(q.id)}">${q.status==='sentback'?'Fix and resend':'Change this request'}</button></div>`:''}
   </div>`}).join(''):'<p class="empty">You haven’t sent any requests yet.</p>';
 }
+$('#reqs').addEventListener('click',e=>{const t=e.target.closest('[data-er]');if(!t)return;const q=myReqs.find(x=>x.id===t.dataset.er);if(q)startEdit(q)});
 function view(v){
   document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $('#v_cat').hidden=v!=='cat';$('#v_req').hidden=v!=='req';
-  $('#cartbar').hidden=mode==='manage'||v!=='cat'||!Object.keys(cart).length;
+  $('#cartbar').hidden=mode==='manage'||v!=='cat'||(!Object.keys(cart).length&&!editing);cmpBar();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{msg('#m_main','');view(b.dataset.v)});
@@ -414,21 +682,21 @@ function enter(){
   const mg=mode==='manage';
   $('#whoName').textContent=(profile.name||profile.username)+(mg?' · product manager':'');
   $('.seg').hidden=mg;$('#mgrBar').hidden=!mg;
-  if(mg)cart={};else loadCart();
+  if(mg){cart={};cartAutoLic=false}else loadCart();setProjFields({},profile.address||'','');
   cat='';sub='';setProducts(BUILTIN,false);view('cat');
   let seeding=false;
   unsubs.push(db.collection('products').onSnapshot(async s=>{
     const list=s.docs.map(d=>d.data());
-    if(list.length){setProducts(list,true);if(mg)$('#mgrNote').textContent=`${plural(ALL.filter(p=>!p.hidden).length,'product')} shown to customers${ALL.some(p=>p.hidden)?`, ${ALL.filter(p=>p.hidden).length} hidden`:''}. Changes show to customers straight away.`;return}
+    if(list.length){setProducts(list,true);if(mg)$('#mgrNote').textContent=`${plural(ALL.filter(p=>!p.hidden).length,'product')} shown to partners${ALL.some(p=>p.hidden)?`, ${ALL.filter(p=>p.hidden).length} hidden`:''}. Changes show to partners straight away.`;return}
     setProducts(BUILTIN,false);
     if(mg&&!seeding){seeding=true;$('#mgrNote').textContent='Setting up the product list for editing…';try{await seedProducts()}catch(e){$('#mgrNote').textContent=pErr(e)}}
   },e=>{setProducts(BUILTIN,false);if(mg)$('#mgrNote').textContent=pErr(e)}));
   if(mg)return;
   unsubs.push(db.collection('directory').doc('admins').onSnapshot(s=>{admins=s.exists?(s.data().list||[]):[];if(!$('#cartOv').hidden)adminsView()},()=>{admins=[]}));
-  unsubs.push(db.collection('requests').where('cust','==',me.uid).onSnapshot(s=>{myReqs=s.docs.map(d=>d.data());reqsView()},()=>{}));
+  unsubs.push(db.collection('requests').where('cust','==',me.uid).onSnapshot(s=>{myReqs=s.docs.map(d=>d.data());if(editing){const q=myReqs.find(x=>x.id===editing.id);if(q)editing.q=q}reqsView()},()=>{}));
 }
 function leave(note){
-  stop();me=null;profile=null;cart={};myReqs=[];admins=[];closeCart();closeEdit();mode='customer';$('#mgrBar').hidden=true;$('.seg').hidden=false;setProducts(BUILTIN,false);
+  stop();if(editing){editing=null;mainCart=null;$('#editBar').hidden=true}me=null;profile=null;cart={};cartAutoLic=false;cmpSet=[];openDet.clear();myReqs=[];admins=[];closeCart();closeCmp();closeEdit();mode='customer';$('#mgrBar').hidden=true;$('.seg').hidden=false;setProducts(BUILTIN,false);
   $('main').hidden=true;$('#cartbar').hidden=true;$('#logout').hidden=true;$('#whoName').hidden=true;$('#login').hidden=false;
   $('#l_pass').value='';msg('#m_login',note||'',note?'err':'');
 }
@@ -449,14 +717,14 @@ $('#logout').onclick=()=>{auth.signOut().catch(()=>{});leave()};
   msg('#m_login','Connecting…');$('#l_btn').disabled=true;
   try{
     if(!window.firebase){await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js')}
-    // its own app name, so a customer's sign-in is kept apart from a staff sign-in in another tab of the same site
+    // its own app name, so a partner's sign-in is kept apart from a staff sign-in in another tab of the same site
     const app=firebase.initializeApp(FIREBASE_CONFIG,'customer-page');auth=app.auth();db=app.firestore();
   }catch(e){$('#l_btn').disabled=false;return msg('#m_login','Could not connect. Check your internet connection and reload the page.','err')}
   let first=true;
   auth.onAuthStateChanged(async user=>{
     if(first){first=false;$('#l_btn').disabled=false;msg('#m_login','')}
     if(!user){if(me)leave();return}
-    const NOT='This login can’t open this page. Customers and product managers sign in here; staff use the staff app.';
+    const NOT='This login can’t open this page. Partners and product managers sign in here; staff use the staff app.';
     const getOr=ref=>ref.get().then(d=>d.exists?d.data():null,e=>{if(/permission[-_]denied/.test(e&&e.code||''))return null;throw e});
     try{
       const pr=await getOr(db.collection('customers').doc(user.uid));
