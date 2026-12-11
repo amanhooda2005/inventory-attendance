@@ -1225,7 +1225,9 @@ function dupsOf(q){
     Object.keys(mine).forEach(f=>{if(mine[f]&&k.k[f]===mine[f]){if(!hits.has(k.id))hits.set(k.id,{k,fields:[]});hits.get(k.id).fields.push(f)}})});
   return [...hits.values()];
 }
-const prodDesc=sku=>{const p=PROD_BY_SKU[skuKey(sku)];if(!p)return '';const f=Array.isArray(p.feat)?p.feat.filter(Boolean).slice(0,4):[];return [p.desc,f.join(' · ')].filter(Boolean).join(' — ')};
+const PINFO=window.PORTFOLIO_INFO||{},pinfoKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9+]/g,''),PINFO_K={};Object.entries(PINFO).forEach(([k,v])=>{PINFO_K[pinfoKey(k)]=v});
+// description of a requested product: what the product manager typed, else the portfolio's
+const prodDesc=sku=>{const p=PROD_BY_SKU[skuKey(sku)]||{},inf=PINFO[sku]||PINFO_K[pinfoKey(sku)]||{};const f=Array.isArray(p.feat)?p.feat.filter(Boolean).slice(0,4):[];return [p.desc||inf.desc,f.join(' · ')].filter(Boolean).join(' — ')};
 function catOptions(){return CATALOG.map(([c,rs])=>`<optgroup label="${esc(c)}">${rs.map(r=>{const [sku,name]=r.split('|');return `<option value="${esc(sku)}">${esc(name)} · ${esc(sku)}</option>`}).join('')}</optgroup>`).join('')}
 function reqCardHtml(q){
   const st=REQ_ST[q.status]||[q.status,''],d=draftOf(q),ed=reqEditing.has(q.id),ls=linesOf(q),pj=projOf(q),done=['invoiced','closed'].includes(q.status),dups=dupsOf(q),pn=reqPanel[q.id]||'';
