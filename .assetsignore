@@ -2,3 +2,5 @@
 .assetsignore
 wrangler.partner.jsonc
 partner-worker.js
+wrangler.calculator.jsonc
+calculator-worker.js

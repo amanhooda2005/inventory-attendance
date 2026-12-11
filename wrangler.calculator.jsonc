@@ -1,0 +1,14 @@
+// Cloudflare Worker "disk-calculator": serves the disk space calculator at https://disk-calculator.amgsecurities.workers.dev/
+// Deploy command in Cloudflare (Workers > disk-calculator > Settings > Build): npx wrangler deploy --config wrangler.calculator.jsonc
+// The staff site ("stock") and the partner portal ("partner") keep their own Workers; this file does not change them.
+{
+  "name": "disk-calculator",
+  "main": "calculator-worker.js",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}

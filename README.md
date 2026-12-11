@@ -59,7 +59,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Disk space calculator
 
-`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages (open at `stock.amgsecurities.workers.dev/disk-calculator`). Enter cameras, retention days, bitrate, recording mode, safety margin and RAID; it shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. Inputs and the light/dark choice are remembered on the device.
+`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://disk-calculator.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up like the partner portal below; `stock.amgsecurities.workers.dev/disk-calculator` keeps working too). Enter cameras, retention days, bitrate, recording mode, safety margin and RAID; it shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. Inputs and the light/dark choice are remembered on the device.
 
 ## Open and close
 
@@ -72,7 +72,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - Invoice numbers follow the financial year (`2026-27/01`, `2026-27/02`, …, a new series every April). To carry on from invoices made outside the app, type the next number (e.g. `10`) in **Next invoice number** and save. "My own prefix" keeps the older `INV-0001` style.
 - **Ship to a different contact or address** in the invoice form fills the Ship To column; otherwise it repeats Bill To.
 
-## Partner portal address (Cloudflare)
+## Partner portal and calculator addresses (Cloudflare)
 
 The staff site runs on the Cloudflare Worker `stock` (stock.amgsecurities.workers.dev). The partner portal runs on a second Worker, `partner`, built from the same repository:
 
@@ -82,6 +82,8 @@ The staff site runs on the Cloudflare Worker `stock` (stock.amgsecurities.worker
 4. Deploy. The portal is then at https://partner.amgsecurities.workers.dev/ and updates on every push, like the staff site.
 
 `partner-worker.js` makes the partner portal the home page there and keeps the staff app and repository files off that address.
+
+The disk space calculator has a third Worker, `disk-calculator`, set up the same way: project name `disk-calculator`, deploy command `npx wrangler deploy --config wrangler.calculator.jsonc`. `calculator-worker.js` serves only the calculator (and the logo and icon files) on that address.
 
 ## Add to home screen
 
