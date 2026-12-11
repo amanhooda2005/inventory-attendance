@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Disk Space Calculator</title>
-<meta name="description" content="CCTV storage calculator: how much NVR disk space your cameras need from the bitrate they stream, with recording mode, safety margin, RAID and a recommended set of hard disks.">
+<meta name="description" content="CCTV storage calculator: how much NVR disk space your cameras need, from the number of cameras, retention, resolution, frame rate, codec, recording mode and bitrate, with a recommended set of hard disks.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff9000">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -140,13 +140,6 @@ button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);backgr
 
         <div class="f"><label for="br"><span>Bitrate per camera<span class="req">*</span></span></label><span class="suf"><input id="br" type="number" min="1" step="any" inputmode="decimal" value="1024" required><select id="brUnit" aria-label="Bitrate unit"><option value="kbps">Kbps</option><option value="mbps">Mbps</option></select></span><small class="note" id="brHint" style="display:block;margin-top:4px;font-size:12.5px"></small></div>
 
-        <div class="row2">
-          <label class="f">Safety margin<span class="suf"><input id="margin" type="number" min="0" max="100" step="1" inputmode="numeric" value="15"><em>%</em></span><small>Extra room for busy scenes, night noise and disk formatting.</small></label>
-          <label class="f">RAID<select id="raid">
-            <option value="none">No RAID</option><option value="raid1">RAID 1 (mirror)</option><option value="raid5">RAID 5</option><option value="raid6">RAID 6</option><option value="raid10">RAID 10</option>
-          </select><small>Drives used for parity or mirroring are added on top.</small></label>
-        </div>
-
         <div class="how"><b>How it works:</b> storage = bitrate &times; seconds recorded &divide; 8, multiplied by cameras and days. The bitrate is estimated from resolution, frame rate and codec using typical recommended camera settings; type the bitrate your camera or NVR actually streams for the most accurate result.</div>
 
         <div class="acts">
@@ -164,7 +157,6 @@ button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);backgr
         <div class="r"><span class="k">Per camera, total</span><b id="rPerCam" class="num"></b></div>
         <div class="r"><span class="k">All cameras, per day</span><b id="rPerDay" class="num"></b></div>
         <div class="r"><span class="k">Bitrate per camera<small id="rBrSub"></small></span><b id="rBr" class="num"></b></div>
-        <div class="r hl"><span class="k">With safety margin<small id="rMarSub"></small></span><b id="rMar" class="num"></b></div>
         <div class="r hl"><span class="k">Recommended drives<small id="rDrvSub"></small></span><b id="rDrv" class="num"></b></div>
         <div class="alts"><span>Other drive options</span><div class="chips" id="rAlts"></div></div>
       </div>
@@ -187,7 +179,6 @@ applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 
 /* ---------- calculator ---------- */
 const DRIVES = [2,4,6,8,10,12,14,16,18,20,22,24];
-const RAID = {none:'No RAID',raid1:'RAID 1',raid5:'RAID 5',raid6:'RAID 6',raid10:'RAID 10'};
 const MODE = {continuous:'24/7 continuous',motion:'motion-triggered',scheduled:'scheduled'};
 /* Typical main-stream bitrate at 25 fps with H.264 (Kbps), from camera makers' recommended bitrate tables.
    Multi-sensor cameras count as their sensors added together. */
@@ -200,9 +191,9 @@ const RES = {
 const FPS = {'30': 1, '25': 1, '20': .75, '15': .5, '12.5': .5, '10': .375, '5': .375, '1': .375};
 /* H.265 needs about half the bitrate of H.264; smart codecs aim at about half of their base codec */
 const CODEC = {h264: ['H.264', 1], h264p: ['H.264+ / Smart Codec', .5], h265: ['H.265', .5], h265p: ['H.265+ / Smart Codec', .25]};
-const DEF = {cams:8,days:30,res:'2mp',fps:'25',codec:'h265p',br:1024,brUnit:'kbps',brAuto:true,mode:'continuous',hours:24,motion:40,margin:15,raid:'none'};
+const DEF = {cams:8,days:30,res:'2mp',fps:'25',codec:'h265p',br:1024,brUnit:'kbps',brAuto:true,mode:'continuous',hours:24,motion:40};
 const KEY = 'amg_disk_calc';
-const FIELDS = ['cams','days','res','fps','codec','br','brUnit','mode','hours','motion','margin','raid'];
+const FIELDS = ['cams','days','res','fps','codec','br','brUnit','mode','hours','motion'];
 $('res').innerHTML = Object.entries(RES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
 $('fps').innerHTML = ['30', '25', '20', '15', '12.5', '10', '5', '1'].map(k => `<option value="${k}">${k} fps</option>`).join('');
 $('codec').innerHTML = Object.entries(CODEC).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
@@ -221,17 +212,11 @@ function syncBr() {
 }
 
 // ---- maths ----
-function diskSets(need, raid) {
+function diskSets(need) {
   const out = [];
   for (const size of DRIVES) {
-    const d = Math.max(1, Math.ceil(need / size - 1e-9));
-    let n, use;
-    if (raid === 'none') { n = d; use = d * size; }
-    else if (raid === 'raid1') { if (d > 1) continue; n = 2; use = size; }
-    else if (raid === 'raid5') { n = Math.max(3, d + 1); use = (n - 1) * size; }
-    else if (raid === 'raid6') { n = Math.max(4, d + 2); use = (n - 2) * size; }
-    else { n = Math.max(4, 2 * d); use = n / 2 * size; }
-    out.push({size, n, use, par: n - (raid === 'raid10' || raid === 'raid1' ? n / 2 : raid === 'raid5' ? n - 1 : raid === 'raid6' ? n - 2 : n), spare: use / need - 1});
+    const n = Math.max(1, Math.ceil(need / size - 1e-9)), use = n * size;
+    out.push({size, n, use, spare: use / need - 1});
   }
   const order = (a, b) => a.n - b.n || a.spare - b.spare;
   const ok = out.filter(o => o.spare <= .5 && o.n <= 24).sort(order);
@@ -245,8 +230,8 @@ function calc(s) {
   const duty = s.mode === 'motion' ? Math.min(100, Math.max(0, s.motion)) / 100 : 1;
   const camDay = kbps * 1000 / 8 * 3600 * hours * duty;
   const perDay = camDay * s.cams, perCam = camDay * s.days, total = perDay * s.days;
-  const need = total * (1 + Math.max(0, s.margin) / 100) / 1e12;
-  const sets = need > 0 ? diskSets(need, s.raid) : {best: null, all: []};
+  const need = total / 1e12;
+  const sets = need > 0 ? diskSets(need) : {best: null, all: []};
   const holds = sets.best && perDay > 0 ? sets.best.use * 1e12 / perDay : 0;
   return {kbps, hours, duty, perDay, perCam, total, need, sets, holds};
 }
@@ -279,9 +264,9 @@ function render() {
   const s = read();
   const bad = !(s.cams >= 1) || !(s.days >= 1) || !RES[s.res] || !FPS[s.fps] || !CODEC[s.codec] || !(s.br > 0) || (s.mode !== 'continuous' && !(s.hours > 0)) || (s.mode === 'motion' && !(s.motion > 0));
   if (bad) {
-    for (const id of ['rTotal','rPerCam','rPerDay','rBr','rMar','rDrv']) $(id).textContent = '–';
+    for (const id of ['rTotal','rPerCam','rPerDay','rBr','rDrv']) $(id).textContent = '–';
     $('rTotalSub').textContent = 'Fill in every field marked * to see results.';
-    for (const id of ['rBrSub','rMarSub','rDrvSub','rTib']) $(id).textContent = '';
+    for (const id of ['rBrSub','rDrvSub','rTib']) $(id).textContent = '';
     $('rAlts').innerHTML = ''; last = null; return;
   }
   const r = calc(s); last = {s, r};
@@ -292,18 +277,15 @@ function render() {
   $('rPerDay').textContent = size(r.perDay);
   $('rBr').textContent = rate(r.kbps);
   $('rBrSub').textContent = brAuto ? `Estimated for ${camLine(s)}` : `Entered as ${n1(s.br, s.br % 1 ? 2 : 0)} ${s.brUnit === 'mbps' ? 'Mbps' : 'Kbps'} · ${camLine(s)}`;
-  $('rMar').textContent = size(r.need * 1e12);
-  $('rMarSub').textContent = `${n1(Math.max(0, s.margin), 0)}% extra on top of the footage.`;
   const b = r.sets.best;
   if (b) {
     $('rDrv').textContent = `${b.n} × ${b.size} TB`;
-    const par = s.raid === 'none' ? '' : s.raid === 'raid1' || s.raid === 'raid10' ? `, ${b.n / 2} for mirroring` : `, ${b.par} for parity`;
-    $('rDrvSub').textContent = `${RAID[s.raid]}${par}. ${tb(b.use)} usable, holds about ${n1(Math.floor(r.holds), 0)} days. Surveillance-grade HDD (e.g. WD Purple, Seagate SkyHawk).`;
+    $('rDrvSub').textContent = `${tb(b.use)} usable, holds about ${n1(Math.floor(r.holds), 0)} days. Surveillance-grade HDD (e.g. WD Purple, Seagate SkyHawk).`;
     const alts = r.sets.all.filter(o => o !== b && o.spare <= 1).slice(0, 5);
     $('rAlts').innerHTML = alts.length ? alts.map(o => `<span class="num">${o.n} × ${o.size} TB · ${tb(o.use)}</span>`).join('') : '<span>No other sensible sets.</span>';
   } else {
     $('rDrv').textContent = '–';
-    $('rDrvSub').textContent = s.raid === 'raid1' ? 'Too large for a single mirrored pair. Choose RAID 10 instead.' : '';
+    $('rDrvSub').textContent = '';
     $('rAlts').innerHTML = '';
   }
   $('rTib').textContent = n1(r.need * 1e12 / 2 ** 40, 2) + ' TiB';
@@ -329,8 +311,7 @@ $('copy').addEventListener('click', async () => {
     `Cameras: ${camLine(s)}`,
     `Bitrate per camera: ${rate(r.kbps)} (${$('rBrSub').textContent})`,
     `Footage: ${size(r.total)} (per camera ${size(r.perCam)}, all cameras ${size(r.perDay)} per day)`,
-    `With ${s.margin}% safety margin: ${size(r.need * 1e12)}`,
-    b ? `Recommended drives: ${b.n} × ${b.size} TB, ${RAID[s.raid]}, ${tb(b.use)} usable, holds about ${Math.floor(r.holds)} days` : ''
+    b ? `Recommended drives: ${b.n} × ${b.size} TB, ${tb(b.use)} usable, holds about ${Math.floor(r.holds)} days` : ''
   ].filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied.'; }
   catch (e) { $('copied').textContent = 'Copy was blocked by the browser.'; }
