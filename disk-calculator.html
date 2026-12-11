@@ -60,9 +60,10 @@ button.b.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 .suf select{flex:0 0 104px;width:104px}
 .req{color:var(--bad);margin-left:2px}
 button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-.how{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:2px 0 14px}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.acts .note{margin-left:auto}
+.how{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:2px 0 0}
+.inh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.inh h2{margin:0}
+.inh .b{min-height:38px;padding:6px 14px}
 .res{border-color:var(--acc)}
 .res>h2{color:var(--acc)}
 .hero{background:var(--accb);border-radius:10px;padding:14px 16px;margin-bottom:4px}
@@ -102,7 +103,7 @@ button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);backgr
   <div class="grid">
 
     <section class="card" aria-labelledby="inH">
-      <h2 id="inH">Inputs</h2>
+      <div class="inh"><h2 id="inH">Inputs</h2><button type="button" class="b alt" id="reset">Reset</button></div>
       <form id="form" novalidate>
         <p class="note" style="margin:0 0 12px">Fields marked <span class="req">*</span> are required.</p>
         <div class="row2">
@@ -130,11 +131,6 @@ button.lnk{font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);backgr
 
         <div class="how"><b>How it works:</b> storage = bitrate &times; seconds recorded &divide; 8, multiplied by cameras and days. The bitrate is estimated from resolution, frame rate and codec using typical recommended camera settings; type the bitrate your camera or NVR actually streams for the most accurate result.</div>
 
-        <div class="acts">
-          <button type="submit" class="b" id="calc">Calculate</button>
-          <button type="button" class="b alt" id="reset">Reset</button>
-          <span class="note">Results update live as you type.</span>
-        </div>
       </form>
     </section>
 
@@ -284,7 +280,7 @@ $('form').addEventListener('change', e => {
   update();
 });
 $('form').addEventListener('click', e => { if (e.target.id === 'useEst') { brAuto = true; update(); } });
-$('form').addEventListener('submit', e => { e.preventDefault(); update(); if (innerWidth <= 900) $('resH').scrollIntoView({behavior: 'smooth'}); });
+$('form').addEventListener('submit', e => { e.preventDefault(); update(); });
 $('reset').addEventListener('click', () => { write(DEF); brAuto = true; update(); });
 $('copy').addEventListener('click', async () => {
   if (!last) return;
