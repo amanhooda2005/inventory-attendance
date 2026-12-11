@@ -47,7 +47,8 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ### Requests (admin)
 
-- **Requests** in the staff app lists the requests sent to that admin, with each product's description, quantity, a **Cost per unit** box and the amount (cost × quantity), the total, and a red note that GST is not included.
+- **Requests** in the staff app groups the requests sent to that admin by partner: each partner shows their number of projects, how many are waiting and the total quoted (GST not included), and opens to their projects. **Find** searches partners, projects, customers, bid and tender numbers. **Projects** next to a partner under **Account → Partners** jumps there.
+- Each project lists the requests sent to that admin, with each product's description, quantity, a **Cost per unit** box and the amount (cost × quantity), the total, and a red note that GST is not included.
 - **Edit request** changes quantities, removes or adds products and corrects the project details; the partner sees the changes. **Send back** returns the request with a note saying what needs fixing. **Send quotation** sends the costs to the partner once every product has a cost.
 - When two different partners enter the same project name, customer name, bid number or tender number, the admins they sent to see a **Possible duplicate** note naming the other partner. Nothing is blocked.
 
@@ -55,6 +56,10 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 - An admin makes a **product manager** login under **Account → Product managers** (`products1`, `products2`, …). Signing in with it on the partner portal shows an editing view: add a product, edit its name, model no., category, type, picture, description, features and specifications, hide it from partners, or delete it. Admin logins can do the same there. Changes show to partners straight away, and the staff app's **Load product catalog** uses the same list.
 - The first time a product manager or admin signs in on the partner portal, the built-in list in `catalog.js` is copied into the database; from then on the database list is the one that counts.
+
+## Open and close
+
+- Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Everything starts open; what you close stays closed on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.
 
 ## Invoices (switched off for now)
 

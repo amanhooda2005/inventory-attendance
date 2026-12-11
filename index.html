@@ -119,6 +119,29 @@ tr.skip td{opacity:.55}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
 .creds{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.7}
 /* partner requests */
+.fold{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--mut);cursor:pointer}
+.fold:hover{color:var(--acc);border-color:var(--acc)}
+.fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.fhd{display:flex;align-items:center;gap:10px}
+.fhd>h2{flex:1 1 auto;margin:0;cursor:pointer}
+.foldable>.fhd{margin-bottom:10px}
+.foldable.closed>:not(.fhd){display:none!important}
+.foldable.closed>.fhd{margin-bottom:0!important}
+.closed>[data-fbody]{display:none!important}
+.pg{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--card);overflow:hidden}
+.pgh{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:var(--accb)}
+.pgh .pnm{font-weight:800;font-size:15px}
+.pgh .pst{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pgh .tag{background:var(--card)}
+.pgb{padding:2px 12px 4px}
+.rqh{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.rqh .rqt{font-size:15px}
+.rqh .rqs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.rq.closed{padding-top:10px;padding-bottom:10px}
+.rq>[data-fbody]{margin-top:6px}
+#reqTools{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:6px}
+#reqTools label{flex:1 1 240px}
 .rq .kvg{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:8px 0}
 .rq .kvg dt{color:var(--mut);font-weight:600}.rq .kvg dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .rq .pjf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
@@ -379,6 +402,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   <div class="card" id="reqCard" hidden>
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1 1 180px">Partner requests <span class="badge" id="reqCount" hidden></span></h2><label style="flex:0 1 220px">Show<select id="req_f"><option value="open">Open</option><option value="todo">Waiting for you</option><option value="quoted">Quotation sent</option><option value="sentback">Sent back</option><option value="invoiced">Invoiced</option><option value="closed">Closed</option><option value="">All</option></select></label></div>
     <p class="note" style="margin-top:0">Requests partners sent to you. Only you can see these. Add your cost for each product, then send the quotation, or send the request back with a note.</p>
+    <div id="reqTools"><label>Find<input id="req_q" type="search" placeholder="Partner, project, customer, bid or tender no." autocomplete="off"></label><button class="b alt" id="req_open" type="button">Open all</button><button class="b alt" id="req_close" type="button">Close all</button></div>
     <div id="dupSum"></div>
     <div id="reqList"></div>
     <p class="msg" id="m_req"></p>
@@ -673,6 +697,31 @@ function fitTables(){
 let fitReq=0;const queueFit=()=>{if(!fitReq)fitReq=requestAnimationFrame(()=>{fitReq=0;fitTables()})};
 addEventListener('resize',queueFit);
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
+
+/* ---------- open/close buttons on sections (every tab except Analytics); open by default, remembered on this device ---------- */
+let folded={};try{folded=JSON.parse(localStorage.getItem('amg_fold')||'{}')||{}}catch(e){folded={}}
+const saveFold=()=>{try{localStorage.setItem('amg_fold',JSON.stringify(folded))}catch(e){}};
+const FOLD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const foldBtn=(key,label)=>`<button class="fold" type="button" data-fold="${esc(key)}" data-lab="${esc(label)}" aria-expanded="${!folded[key]}" aria-label="${folded[key]?'Open':'Close'} ${esc(label)}" title="${folded[key]?'Open':'Close'}">${FOLD_SVG}</button>`;
+function setFold(box,key,closed){
+  if(closed)folded[key]=1;else delete folded[key];saveFold();box.classList.toggle('closed',closed);
+  const b=box.querySelector(`[data-fold="${CSS.escape(key)}"]`);if(b){b.setAttribute('aria-expanded',String(!closed));b.title=closed?'Open':'Close';b.setAttribute('aria-label',(closed?'Open ':'Close ')+(b.dataset.lab||''))}
+}
+['stock','inv','att','team'].forEach(sec=>document.querySelectorAll(`#${sec} div.card:not(.line)`).forEach(card=>{
+  const first=card.firstElementChild;if(!first)return;
+  const h=first.tagName==='H2'?first:first.classList.contains('row')?first.querySelector(':scope>h2'):null;if(!h)return;
+  const lab=(h.firstChild&&h.firstChild.nodeType===3?h.firstChild.textContent:h.textContent).trim(),key='card:'+(card.id||lab);
+  let hd=first;if(first.tagName==='H2'){hd=document.createElement('div');card.insertBefore(hd,first);hd.appendChild(first)}
+  hd.classList.add('fhd');hd.dataset.fhead=key;hd.insertAdjacentHTML('beforeend',foldBtn(key,lab));
+  card.classList.add('foldable');card.dataset.fbox=key;if(folded[key])card.classList.add('closed');
+}));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fold]');let key;
+  if(b)key=b.dataset.fold;
+  else{const hd=e.target.closest('[data-fhead]');if(!hd||e.target.closest('button,select,input,textarea,a,label,summary'))return;key=hd.dataset.fhead}
+  const box=document.querySelector(`[data-fbox="${CSS.escape(key)}"]`);if(!box)return;
+  const cl=!box.classList.contains('closed');setFold(box,key,cl);if(!cl)fitTables();
+});
 
 /* ---------- tabs ---------- */
 function selectTab(t){
@@ -1232,9 +1281,12 @@ function catOptions(){return CATALOG.map(([c,rs])=>`<optgroup label="${esc(c)}">
 function reqCardHtml(q){
   const st=REQ_ST[q.status]||[q.status,''],d=draftOf(q),ed=reqEditing.has(q.id),ls=linesOf(q),pj=projOf(q),done=['invoiced','closed'].includes(q.status),dups=dupsOf(q),pn=reqPanel[q.id]||'';
   const pjRows=[['Project',pj.name],['Customer',pj.customer],['Bid no.',pj.bid],['Tender no.',pj.tender]];
-  return `<div class="card line rq" data-rq="${esc(q.id)}">
-    <div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1 1 200px;min-width:0"><b>${esc(q.custName)}</b>${q.company?` <span class="sm">${esc(q.company)}</span>`:''}</div><span>${dups.length?'<span class="tag bad">Possible duplicate</span> ':''}<span class="tag ${st[1]}">${st[0]}${q.invoiceNo?' · '+esc(q.invoiceNo):''}</span></span></div>
-    <div class="hint" style="margin-top:2px">${when(q.at)}${q.edited?' · changed by the partner'+(q.updatedBy==='partner'&&q.updatedAt?' '+when(q.updatedAt):''):''}${q.phone?' · '+esc(q.phone):''} · login ${esc(q.custUser)}</div>
+  const fk='rq:'+q.id,sub=[pj.customer?'Customer: '+pj.customer:'',pj.bid?'Bid no. '+pj.bid:'',pj.tender?'Tender no. '+pj.tender:''].filter(Boolean);
+  return `<div class="card line rq${folded[fk]?' closed':''}" data-rq="${esc(q.id)}" data-fbox="${esc(fk)}">
+    <div class="rqh" data-fhead="${esc(fk)}"><div style="flex:1 1 200px;min-width:0"><b class="rqt">${pj.name?esc(pj.name):'<span class="sm" style="font-size:14px">No project name</span>'}</b>${sub.length?`<div class="hint" style="margin-top:2px">${sub.map(esc).join(' · ')}</div>`:''}</div>
+      <div class="rqs">${dups.length?'<span class="tag bad">Possible duplicate</span>':''}<span class="tag ${st[1]}">${st[0]}${q.invoiceNo?' · '+esc(q.invoiceNo):''}</span>${q.quote?`<span class="sm">Quoted ${inr2(q.quote.total||0)}</span>`:''}</div>${foldBtn(fk,'project '+(pj.name||''))}</div>
+    <div data-fbody>
+    <div class="hint">Sent ${when(q.at)}${q.edited?' · changed by the partner'+(q.updatedBy==='partner'&&q.updatedAt?' '+when(q.updatedAt):''):''}</div>
     ${dups.length?`<div class="dupbox"><b>Another partner entered the same details</b><ul>${dups.map(({k,fields})=>`<li>Same ${fields.map(f=>`${PJ_LAB[f]} (${esc(k.v&&k.v[f==='project'?'name':f]||'')})`).join(' and ')}: <b style="color:inherit">${esc(k.partner)}</b>${k.company?', '+esc(k.company):''} · ${when(k.at)} · sent to ${esc(k.adminName)}</li>`).join('')}</ul></div>`:''}
     ${q.status==='sentback'&&q.sendBack?`<div class="sbbox"><b>You sent this back</b> ${when(q.sendBack.at)}: <span style="white-space:pre-line">${esc(q.sendBack.note)}</span></div>`:''}
     ${q.quote?`<div class="hint">Quotation sent ${when(q.quote.at)} by ${esc(q.quote.byName||'')}: ${inr2(q.quote.total||0)}${q.status==='updated'&&(q.updatedAt||0)>(q.quote.at||0)?' · <b style="color:var(--warn)">the partner changed the request after it</b>':''}</div>`:''}
@@ -1261,16 +1313,33 @@ function reqCardHtml(q){
     ${pn==='back'?`<div class="panel"><label>What needs to be fixed? The partner sees this note.<textarea class="plain" rows="3" data-bnote placeholder="e.g. Please add the tender number and check the camera count"></textarea></label><div class="acts"><button class="b" type="button" data-bgo>Send back to partner</button><button class="b alt" type="button" data-pclose>Cancel</button></div></div>`:''}
     ${pn==='quote'?`<div class="panel"><b>Send the quotation: ${inr2(linesTotal(ls))}</b> <span class="gstnote" style="display:inline">GST not included.</span><label style="margin-top:6px">Message to the partner (optional)<textarea class="plain" rows="2" data-qnote placeholder="e.g. Prices valid for 15 days"></textarea></label><div class="acts"><button class="b" type="button" data-qgo>Send to partner</button><button class="b alt" type="button" data-pclose>Cancel</button></div></div>`:''}
     <div class="row" style="margin-top:10px"><label style="flex:0 1 220px">Status<select data-rs="${esc(q.id)}">${opts(Object.entries(REQ_ST).map(([k,v])=>[k,v[0]]),q.status)}</select></label></div>
+    </div>
+  </div>`;
+}
+/* one partner and all their projects (requests sent to this admin) */
+function partnerGroupHtml(cust,shown,all){
+  const c=customers.find(x=>x.id===cust)||{},q0=all[0]||shown[0],name=c.name||q0.custName,company=c.company||q0.company,phone=c.phone||q0.phone,user=c.username||q0.custUser;
+  const wait=all.filter(x=>x.status==='new'||x.status==='updated').length,quoted=all.filter(x=>x.quote),qsum=quoted.reduce((a,x)=>a+(+x.quote.total||0),0),fk='pg:'+cust;
+  return `<div class="pg${folded[fk]?' closed':''}" data-fbox="${esc(fk)}" data-pg="${esc(cust)}">
+    <div class="pgh" data-fhead="${esc(fk)}"><div style="flex:1 1 auto;min-width:0"><div class="pnm">${esc(name)}${company?` <span class="sm">${esc(company)}</span>`:''}</div>
+      <div class="hint" style="margin-top:2px">${[phone,user?'login '+user:''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="pst"><span class="tag">${plural(all.length,'project')}</span>${wait?`<span class="tag warn">${wait} waiting for you</span>`:''}${quoted.length?`<span class="tag ok">Quoted ${inr2(qsum)} on ${plural(quoted.length,'project')} · GST not included</span>`:''}</div></div>
+      ${foldBtn(fk,name+'’s projects')}</div>
+    <div class="pgb" data-fbody>${shown.map(reqCardHtml).join('')}${shown.length<all.length?`<p class="hint" style="margin:8px 2px">${plural(all.length-shown.length,'more project')} not shown with the current “Show” choice or search.</p>`:''}</div>
   </div>`;
 }
 function reqView(){
   if(!isAdmin){$('#invBadge').hidden=true;return}
   const mine=requests.filter(r=>r.admin===myId),todo=mine.filter(r=>r.status==='new'||r.status==='updated').length,f=$('#req_f').value;
   $('#invBadge').textContent=todo;$('#invBadge').hidden=!todo;$('#reqCount').textContent=todo+' waiting';$('#reqCount').hidden=!todo;
-  const r=mine.filter(x=>f==='open'?!['invoiced','closed'].includes(x.status):f==='todo'?(x.status==='new'||x.status==='updated'):(!f||x.status===f)).sort((a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at));
+  const qq=norm($('#req_q').value||''),hit=x=>{const pj=x.project||{};return !qq||norm([x.custName,x.company,x.custUser,x.phone,pj.name,pj.customer,pj.bid,pj.tender].join(' ')).includes(qq)};
+  const r=mine.filter(x=>f==='open'?!['invoiced','closed'].includes(x.status):f==='todo'?(x.status==='new'||x.status==='updated'):(!f||x.status===f)).filter(hit).sort((a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at));
   const nd=mine.filter(q=>!['invoiced','closed'].includes(q.status)&&dupsOf(q).length).length;
   $('#dupSum').innerHTML=nd?`<div class="dupbox" style="margin-top:0"><b>${plural(nd,'request')} ${nd===1?'shares':'share'} a project name, customer name, bid number or tender number with another partner’s request.</b> Look for “Possible duplicate” below.</div>`:'';
-  $('#reqList').innerHTML=r.length?r.map(reqCardHtml).join(''):`<p class="empty">${mine.length?'No requests with this status.':'No partner requests yet.'}</p>`;
+  const groups=[];r.forEach(x=>{let g=groups.find(y=>y.cust===x.cust);if(!g)groups.push(g={cust:x.cust,shown:[]});g.shown.push(x)});
+  const byLatest=(a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at);
+  $('#reqList').innerHTML=groups.length?groups.map(g=>partnerGroupHtml(g.cust,g.shown,mine.filter(x=>x.cust===g.cust).sort(byLatest))).join(''):`<p class="empty">${mine.length?(qq?'Nothing matches your search.':'No requests with this status.'):'No partner requests yet.'}</p>`;
+  $('#req_open').hidden=$('#req_close').hidden=!groups.length;fitTables();
 }
 const reqOf=el=>{const c=el.closest('[data-rq]');return c?requests.find(x=>x.id===c.dataset.rq):null};
 function liveTotals(card,q){const ls=linesOf(q);ls.forEach((l,i)=>{const td=card.querySelector(`[data-la="${i}"]`);if(td)td.textContent=l.cost?inr2(lineAmt(l)):'–'});const t=card.querySelector('[data-lt]');if(t)t.textContent=inr2(linesTotal(ls));const sv=card.querySelector('[data-rsave]');if(sv)sv.disabled=false;if(!card.querySelector('.dirty')){const pz=document.createElement('p');pz.className='dirty';pz.style.margin='8px 0 0';pz.textContent='Changes not saved yet.';card.querySelector('.acts')?.before(pz)}}
@@ -1282,7 +1351,7 @@ $('#reqList').addEventListener('input',e=>{
 });
 $('#reqList').addEventListener('focusout',()=>setTimeout(()=>{if(reqPending&&!reqBusy()){reqPending=false;reqView()}},0));
 let reqPending=false;
-const refreshReqs=()=>{if(reqBusy())reqPending=true;else reqView()};
+const refreshReqs=()=>{custView();if(reqBusy())reqPending=true;else reqView()};
 async function saveReq(q,extra){
   const d=draftOf(q),ls=linesOf(q).map(l=>{const o={...l};if(!(+o.cost>0))delete o.cost;return o}),pj={...projOf(q)};
   Object.keys(pj).forEach(k=>pj[k]=String(pj[k]||'').trim());
@@ -1320,7 +1389,8 @@ $('#reqList').addEventListener('click',async e=>{
 });
 $('#reqList').addEventListener('change',e=>{const sel=e.target.closest('[data-rs]');if(!sel)return;const q=requests.find(x=>x.id===sel.dataset.rs);if(q)setReq(q,{status:sel.value}).catch(err=>alertMsg(err))});
 const alertMsg=e=>fail('#m_req',e);
-$('#req_f').onchange=reqView;
+$('#req_f').onchange=reqView;$('#req_q').addEventListener('input',reqView);
+$('#req_open').onclick=$('#req_close').onclick=e=>{const cl=e.currentTarget.id==='req_close';document.querySelectorAll('#reqList [data-fbox]').forEach(b=>setFold(b,b.dataset.fbox,cl));if(!cl)fitTables()};
 function invFromReq(q){
   openInv();INV.fromReq=q.id;
   const c=customers.find(x=>x.id===q.cust)||{};
@@ -1357,13 +1427,17 @@ function showLogin(c,fresh,quiet){
 function custView(){
   if(!isAdmin)return;
   const r=customers.slice().sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}${c.active===false?' <span class="tag bad">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
+  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}${c.active===false?' <span class="tag bad">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cproj="${esc(c.id)}">Projects${(n=>n?` (${n})`:'')(requests.filter(r=>r.admin===myId&&r.cust===c.id).length)}</button> <button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
   stackify($('#custList'));
   if(shownCust&&!$('#cu_new').hidden){const c=customers.find(x=>x.id===shownCust.id);if(c&&(c.pw||'')!==shownCust.pw)showLogin(c,false,true)}
 }
 $('#custList').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;const c=customers.find(x=>x.id===(b.dataset.cv||b.dataset.cdel));if(!c)return;
+  const b=e.target.closest('button');if(!b)return;const c=customers.find(x=>x.id===(b.dataset.cv||b.dataset.cdel||b.dataset.cproj));if(!c)return;
   if(b.dataset.cv)return showLogin(c,false);
+  if(b.dataset.cproj){
+    if(!requests.some(r=>r.admin===myId&&r.cust===c.id))return msg('#m_cu',`${c.name} hasn’t sent you any requests yet.`,'');
+    selectTab('inv');$('#req_f').value='';$('#req_q').value=c.username||c.name;delete folded['pg:'+c.id];setFold($('#reqCard'),'card:reqCard',false);reqView();
+    return document.querySelector(`#reqList [data-pg="${CSS.escape(c.id)}"]`)?.scrollIntoView({behavior:'smooth',block:'start'})}
   if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Delete'}},4000);return}
   b.disabled=true;msg('#m_cu',`Deleting ${c.name}…`);
   let gone=false;
