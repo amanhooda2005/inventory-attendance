@@ -77,6 +77,8 @@ button.b.lnk{background:none;color:var(--acc);border:1px solid var(--line);paddi
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 span.chip{cursor:text;user-select:all}
 .chips.wkd{max-height:none}.wkd .chip{font-family:inherit}
+.offday{margin:12px 0 0;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;color:var(--warn);font-weight:700}
+#markCard.isoff #cin{cursor:not-allowed}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
@@ -493,6 +495,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   <div class="card" id="markCard" hidden>
     <h2>Mark attendance</h2>
     <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
+    <p class="offday" id="offNote" hidden></p>
     <div class="row" style="margin-top:12px">
       <button class="b big" id="cin" type="button">Check in</button>
       <button class="b big alt" id="cout" type="button">Check out</button>
@@ -968,7 +971,7 @@ function dash(){
     <div class="kpi"><b>${inr.format(val)}</b><span>Stock value</span></div>
     <div class="kpi"><b>${num.format(serN)}</b><span>Serial numbers in stock</span></div>
     <div class="kpi"><b>${fmtQ(wireM,true)}</b><span>Wire in stock</span></div>
-    <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span></div></div>
+    <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):isOffDay(todayStr())?'Off today':'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span></div></div>
   <div class="grid">
    <div class="card"><h2>Stock value by category</h2>${items.length?byCat.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(1,v/maxV*100)}%"></i><span>${inr.format(v)}</span></div>`).join(''):'<p class="empty">Add items to see value by category.</p>'}</div>
    <div class="card"><h2>Units in and out, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
@@ -1021,12 +1024,13 @@ async function mark(kind,force){
   if(!myId||isAdmin) return;
   const day=new Date().toLocaleDateString('sv'),id=String(myId).replace(/[^A-Za-z0-9]+/g,'-')+'_'+day,ex=att.find(a=>a.id===id);
   if(kind==='in'&&ex) return msg('#m_att','You already checked in today at '+tm(ex.inAt)+'.','err');
+  if(kind==='in'&&isOffDay(day)) {markView();return msg('#m_att','Today is an off day, so check-in is closed.','err')}
   if(kind==='out'&&!ex) return msg('#m_att','No check-in found for today. Check in first.','err');
   if(kind==='out'&&ex.outAt) return msg('#m_att','You already checked out today at '+tm(ex.outAt)+'.','err');
   $('#cin').disabled=$('#cout').disabled=true;$('#att_force').hidden=true;
   if(kind==='out'){
     try{const cur=att.find(a=>a.id===id)||ex;if(cur.outAt)return msg('#m_att','You already checked out today at '+tm(cur.outAt)+' (on another device).','err');const at=Date.now();await put('attendance',{...cur,outAt:at});msg('#m_att',`Checked out at ${tm(at)}.`,'good')}
-    catch(e){fail('#m_att',e)}finally{$('#cin').disabled=$('#cout').disabled=false}
+    catch(e){fail('#m_att',e)}finally{markView()}
     return;
   }
   try{
@@ -1053,7 +1057,7 @@ async function mark(kind,force){
     await put('attendance',{id,uid:myId,day,inAt:at,inLoc:loc});
     msg('#m_att',`Checked in at ${tm(at)}. Location: ${locText(loc)} (±${fmtAcc(loc.acc)}).`,loc.acc>ROUGH_ACC?'':'good');
   }catch(e){fail('#m_att',e)}
-  finally{$('#cin').disabled=$('#cout').disabled=false}
+  finally{markView()}
 }
 $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
 $('#att_force').onclick=()=>{if(pendingLoc)mark(pendingLoc.kind,true)};
@@ -1923,9 +1927,10 @@ function boardView(){
   const D=inp.value,isToday=D===today;
   $('#ad_next').disabled=isToday;$('#ad_today').disabled=isToday;
   const recs=att.filter(a=>a.day===D),ids=uniq([...staff.map(s=>s.id),...recs.map(a=>a.uid)]);
-  const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
+  const off=isOffDay(D);
+  const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(off?['Off day','']:isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
   const came=rows.filter(r=>r.a).length;
-  $('#ad_sum').textContent=`${dayLabel(D)}${isToday?' (today)':''}: ${came} of ${staff.length} staff checked in.`;
+  $('#ad_sum').textContent=`${dayLabel(D)}${isToday?' (today)':''}${off?' · off day':''}: ${came} of ${staff.length} staff checked in.`;
   $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th></th></tr></thead><tbody>${rows.map(({id,a,st})=>`<tr><td>${esc(nameOf(id))}</td><td><span class="tag ${st[1]}">${st[0]}</span>${a&&a.editedBy?`<div class="sm">Edited by ${esc(nameOf(a.editedBy))}</div>`:''}</td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="n">${a?hrs(a):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td><td class="nw"><button class="b lnk" type="button" data-aed="${esc(id)}">Edit</button></td></tr>`).join('')}</tbody></table>`;
   if(aeEdit&&aeEdit.day!==D)closeAttEdit();
   stackify($('#board'));
@@ -1975,6 +1980,17 @@ const dOf=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)}
 const monthDays=M=>{const [y,mo]=M.split('-').map(Number),n=new Date(y,mo,0).getDate();return Array.from({length:n},(_,i)=>`${M}-${String(i+1).padStart(2,'0')}`)};
 const isWeekend=d=>{const w=dOf(d).getDay();return w===0||w===6};
 const openDays=()=>new Set(Array.isArray(attSet.open)?attSet.open:[]);
+// Saturdays and Sundays are off unless an admin made them open days. Staff can't check in on an off day.
+const isOffDay=d=>isWeekend(d)&&!openDays().has(d);
+function markView(){
+  if(isAdmin||!myId)return;
+  const d=todayStr(),off=isOffDay(d),ex=att.find(a=>a.id===attIdOf(myId,d));
+  $('#markCard').classList.toggle('isoff',off);
+  $('#offNote').hidden=!off;
+  if(off)$('#offNote').textContent=`Today (${dOf(d).toLocaleDateString([], {weekday:'long'})}) is an off day, so check-in is closed. It opens if an admin makes today an open day.`;
+  $('#cin').disabled=off;$('#cout').disabled=off&&!(ex&&!ex.outAt); // someone already checked in can still check out
+}
+setInterval(()=>{if(myId&&!isAdmin)markView()},60e3); // a new day starts while the app is open
 const wkLabel=d=>dOf(d).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
 // Everything the screen and the downloads show for a month. Days after today are left out.
 function monthData(M){
@@ -2063,7 +2079,7 @@ $('#pw_save').onclick=async()=>{
 
 /* ---------- drawing ---------- */
 let raf=0;
-const render=()=>{tableStock();dupView();logView();dash();attView();boardView();monthView();invListView();reqView();custView()};
+const render=()=>{tableStock();dupView();logView();dash();attView();markView();boardView();monthView();invListView();reqView();custView()};
 const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(myId)render()})};
 
 /* ---------- sign in and out ---------- */
@@ -2082,7 +2098,7 @@ function startData(){
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
   watch('accounts',a=>{acctDocs=a;if(myId&&isAdmin&&db&&!selfListed&&!a.some(d=>d.id===myId)){selfListed=true;put('accounts',{id:myId,name:acct(myId).name}).catch(()=>{})}if(myId&&isAdmin)publishAdmins();if(myId){applyUser();teamView();draw()}});
-  watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};attSet=a.find(x=>x.id==='attendance')||{};sellerView();monthView()});
+  watch('settings',a=>{sellerDoc=a.find(x=>x.id==='invoice')||{};attSet=a.find(x=>x.id==='attendance')||{};sellerView();draw()});
   if(INVOICES_ON)watch('invoices',a=>{invoices=a;draw()});
   if(db)unsubs.push(db.collection('products').onSnapshot(s=>productsIn(s.docs.map(d=>d.data())),()=>productsIn([])));
   if(isAdmin){
