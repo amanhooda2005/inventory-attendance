@@ -69,7 +69,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Open and close
 
-- Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Everything starts open; what you close stays closed on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.
+- Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Sections in the Stock tab start closed (Record stock in, Add an item, Import from a file, Items, Stock log); everything else starts open. Whatever you open or close stays that way on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.
 
 ## Invoices (switched off for now)
 

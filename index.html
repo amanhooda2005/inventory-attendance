@@ -736,22 +736,26 @@ let fitReq=0;const queueFit=()=>{if(!fitReq)fitReq=requestAnimationFrame(()=>{fi
 addEventListener('resize',queueFit);
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)});
 
-/* ---------- open/close buttons on sections (every tab except Analytics); open by default, remembered on this device ---------- */
+/* ---------- open/close buttons on sections (every tab except Analytics); open by default, except the Stock tab's sections,
+   which start closed; whatever someone opens or closes is remembered on this device ---------- */
 let folded={};try{folded=JSON.parse(localStorage.getItem('amg_fold')||'{}')||{}}catch(e){folded={}}
 const saveFold=()=>{try{localStorage.setItem('amg_fold',JSON.stringify(folded))}catch(e){}};
+const FOLD_SHUT=new Set(); // sections that start closed: folded[key]===0 means someone opened it
+const isFolded=k=>FOLD_SHUT.has(k)?folded[k]!==0:!!folded[k];
 const FOLD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const foldBtn=(key,label)=>`<button class="fold" type="button" data-fold="${esc(key)}" data-lab="${esc(label)}" aria-expanded="${!folded[key]}" aria-label="${folded[key]?'Open':'Close'} ${esc(label)}" title="${folded[key]?'Open':'Close'}">${FOLD_SVG}</button>`;
+const foldBtn=(key,label)=>`<button class="fold" type="button" data-fold="${esc(key)}" data-lab="${esc(label)}" aria-expanded="${!isFolded(key)}" aria-label="${isFolded(key)?'Open':'Close'} ${esc(label)}" title="${isFolded(key)?'Open':'Close'}">${FOLD_SVG}</button>`;
 function setFold(box,key,closed){
-  if(closed)folded[key]=1;else delete folded[key];saveFold();box.classList.toggle('closed',closed);
+  if(FOLD_SHUT.has(key)){if(closed)delete folded[key];else folded[key]=0}else if(closed)folded[key]=1;else delete folded[key];saveFold();box.classList.toggle('closed',closed);
   const b=box.querySelector(`[data-fold="${CSS.escape(key)}"]`);if(b){b.setAttribute('aria-expanded',String(!closed));b.title=closed?'Open':'Close';b.setAttribute('aria-label',(closed?'Open ':'Close ')+(b.dataset.lab||''))}
 }
 ['stock','inv','att','team'].forEach(sec=>document.querySelectorAll(`#${sec} div.card:not(.line)`).forEach(card=>{
   const first=card.firstElementChild;if(!first)return;
   const h=first.tagName==='H2'?first:first.classList.contains('row')?first.querySelector(':scope>h2'):null;if(!h)return;
   const lab=(h.firstChild&&h.firstChild.nodeType===3?h.firstChild.textContent:h.textContent).trim(),key='card:'+(card.id||lab);
+  if(sec==='stock')FOLD_SHUT.add(key);
   let hd=first;if(first.tagName==='H2'){hd=document.createElement('div');card.insertBefore(hd,first);hd.appendChild(first)}
   hd.classList.add('fhd');hd.dataset.fhead=key;hd.insertAdjacentHTML('beforeend',foldBtn(key,lab));
-  card.classList.add('foldable');card.dataset.fbox=key;if(folded[key])card.classList.add('closed');
+  card.classList.add('foldable');card.dataset.fbox=key;if(isFolded(key))card.classList.add('closed');
 }));
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-fold]');let key;
