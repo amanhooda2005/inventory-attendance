@@ -228,6 +228,50 @@ body.isoff .chipbar{top:34px}
 :root[data-theme="dark"] .offbar{background:#3a3734}
 .offbar svg{width:16px;height:16px;flex:none;fill:none;stroke:#ff9000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 body.isoff{padding-top:calc(34px + env(safe-area-inset-top,0px))}
+/* request window */
+.csteps{display:flex;align-items:center;list-style:none;margin:6px 0 4px;padding:0;gap:8px}
+.csteps li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--mut);flex:none}
+.csteps li+li::before{content:"";display:block;width:clamp(16px,8vw,80px);height:3px;border-radius:2px;background:var(--line);margin-right:2px}
+.csteps li.done+li::before{background:var(--ok)}
+.csteps .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;box-sizing:border-box;flex:none}
+.csteps li:nth-child(1) .dot::after{content:"1"}.csteps li:nth-child(2) .dot::after{content:"2"}.csteps li:nth-child(3) .dot::after{content:"3"}
+.csteps li.done{color:var(--okt)}.csteps li.done .dot{background:var(--ok);border-color:var(--ok)}
+.csteps li.done .dot::after{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.csteps li.cur{color:var(--newt)}.csteps li.cur .dot{border-color:var(--acc)}
+.kept{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--okbg);color:var(--okt);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;margin:10px 0 0}
+.kept button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.ferr{color:var(--badt);font-weight:700;font-size:13px}
+input.bad,textarea.bad{border:2px solid var(--bad);background:var(--card)}
+.admcards.bad .adm{border-color:var(--bad)}
+.bidbox{flex-basis:100%;border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:2px 0 0;min-width:0}
+.bidbox legend{font-size:13px;font-weight:800;color:var(--ink);padding:0 6px}.bidbox .opt{font-weight:600;color:var(--mut)}
+.cl .cth{width:52px;height:40px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.cl .cth img{width:100%;height:100%;object-fit:contain}
+.cl .cth svg{width:30px;height:20px;fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ctotal{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin:10px 0 0}.ctotal:empty{display:none}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1f1f1f;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;font-weight:700;margin-top:10px}
+:root[data-theme="dark"] .undo{background:#2d2b29;border:1px solid #45413d}
+.undo button{min-height:38px;padding:0 14px;border-radius:8px;border:1.5px solid #ff9000;background:none;color:#ff9000;font:inherit;font-weight:800;cursor:pointer;flex:none}
+.admcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.admcards .adm{position:relative;gap:12px;padding:12px 14px;border-width:2px;border-radius:12px;font-weight:700}
+.admcards .adm input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.admcards .adm:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.admcards .av{width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.admcards .adm:has(input:checked) .av{background:var(--acc);color:var(--onacc)}
+.admcards .nm{display:flex;flex-direction:column;min-width:0}.admcards .nm small{font-size:12px;color:var(--mut);font-weight:600}
+.admcards .ck{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--acc);display:none;align-items:center;justify-content:center;flex:none}
+.admcards .ck svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.admcards .adm:has(input:checked) .ck{display:flex}
+.admlast{grid-column:1/-1;font-size:12px;color:var(--mut);font-weight:600;margin:-2px 0 0}
+.sheetbar{align-items:center}
+.csum{flex:1 1 220px;display:flex;flex-direction:column;min-width:0}.csum b{font-size:15px}.csum span{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbtns{display:flex;flex-wrap:wrap;gap:10px}
+.cdone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 6px 22px}
+.cdone .okc{width:64px;height:64px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center}
+.cdone .okc svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cdone b{font-size:20px}.cdone p{margin:0;color:var(--mut);font-size:14px;max-width:440px;line-height:1.5}
+body:has(#cartOv:not([hidden])) .toasts{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
+@media (max-width:720px){.cl .t{flex:1 1 calc(100% - 64px)}.csteps li{font-size:12.5px;gap:6px}.csteps .dot{width:24px;height:24px}.csum{flex-basis:100%}.cbtns{width:100%}.cbtns .b{flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -339,24 +383,39 @@ body.isoff{padding-top:calc(34px + env(safe-area-inset-top,0px))}
 </div></div>
 
 <div class="ov" id="cartOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="c_t">
-  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="c_t" style="margin:0;flex:1 1 auto">Your requirement</h2><button class="b alt" id="c_x" type="button">Close</button></div>
-  <div id="c_lines"></div>
-  <h2 style="margin-top:18px">Project details</h2>
-  <div class="row req">
-    <label class="req" style="flex-basis:100%"><span>Project name <span class="rs">*</span></span><input id="c_proj" maxlength="120" autocomplete="off"></label>
-    <label class="req" style="flex-basis:100%"><span>Customer name <span class="rs">*</span></span><input id="c_cust" maxlength="120" autocomplete="off" placeholder="Who the project is for"></label>
-    <label>Bid number<input id="c_bid" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
-    <label>Tender number<input id="c_tender" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
-    <p class="note" style="flex-basis:100%;margin:0">Fill in the bid number or the tender number (at least one).</p>
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><h2 id="c_t" style="margin:0;flex:1 1 auto">Send a request</h2><button class="b alt" id="c_x" type="button">Close</button></div>
+  <div id="c_form">
+    <ol class="csteps" id="c_steps" aria-label="Progress"><li data-st="p"><span class="dot"></span>Project</li><li data-st="l"><span class="dot"></span>Products</li><li data-st="a"><span class="dot"></span>Send to</li></ol>
+    <p class="kept" id="c_kept" hidden><span>We kept what you typed last time.</span><button type="button" id="c_clear">Clear it</button></p>
+    <h2 style="margin-top:14px">Project details</h2>
+    <div class="row req">
+      <label class="req" style="flex-basis:100%"><span>Project name <span class="rs">*</span></span><input id="c_proj" maxlength="120" autocomplete="off"><span class="ferr" id="e_proj" hidden>Enter the project name</span></label>
+      <label class="req" style="flex-basis:100%"><span>Customer name <span class="rs">*</span></span><input id="c_cust" maxlength="120" autocomplete="off" list="c_custs" placeholder="Who the project is for"><span class="ferr" id="e_cust" hidden>Enter the customer name</span></label>
+      <datalist id="c_custs"></datalist>
+      <fieldset class="bidbox"><legend>Bid or tender number <span class="opt">(optional)</span></legend>
+        <div class="row"><label>Bid number<input id="c_bid" maxlength="60" autocomplete="off" autocapitalize="characters"></label><label>Tender number<input id="c_tender" maxlength="60" autocomplete="off" autocapitalize="characters"></label></div>
+      </fieldset>
+    </div>
+    <h2 style="margin-top:18px" id="c_lt">Your requirement</h2>
+    <div id="c_lines"></div>
+    <div class="undo" id="c_undo" hidden><span id="c_undoT"></span><button type="button" id="c_undoB">Undo</button></div>
+    <p class="ctotal" id="c_total"></p>
+    <h2 style="margin-top:18px">Send to</h2>
+    <div id="c_admins" class="admcards"></div>
+    <span class="ferr" id="e_adm" hidden>Choose who to send your request to</span>
+    <div class="row" style="margin-top:14px">
+      <label class="full" style="flex-basis:100%">Delivery address<textarea id="c_addr" rows="2"></textarea></label>
+      <label style="flex-basis:100%">Note (optional)<textarea id="c_note" rows="2" placeholder="When you need it, site details, anything else"></textarea></label>
+    </div>
+    <p class="msg" id="m_cart"></p>
   </div>
-  <h2 style="margin-top:18px">Send to</h2>
-  <div id="c_admins" style="display:grid;gap:8px"></div>
-  <div class="row" style="margin-top:14px">
-    <label class="full" style="flex-basis:100%">Delivery address<textarea id="c_addr" rows="2"></textarea></label>
-    <label style="flex-basis:100%">Note (optional)<textarea id="c_note" rows="2" placeholder="When you need it, site details, anything else"></textarea></label>
+  <div class="cdone" id="c_done" hidden>
+    <span class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
+    <b id="cd_t"></b>
+    <p id="cd_s"></p>
+    <div class="row" style="justify-content:center"><button class="b" id="cd_view" type="button">View my request</button><button class="b alt" id="cd_new" type="button">Start a new request</button></div>
   </div>
-  <p class="msg" id="m_cart"></p>
-  <div class="sheetbar"><button class="b" id="c_send" type="button">Send request</button><button class="b alt" id="c_more" type="button">Add more products</button></div>
+  <div class="sheetbar" id="c_bar"><div class="csum" id="c_sum"></div><div class="cbtns"><button class="b" id="c_send" type="button">Send request</button><button class="b alt" id="c_more" type="button">Add more products</button></div></div>
 </div></div>
 
 <script src="catalog.js"></script>
@@ -555,7 +614,7 @@ function cartBar(){
   $('#cartSub').textContent=editing?'Then save the changes to your request.':'Review, add your project details, then send.';
   cmpBar();
 }
-function cartChanged(){saveCart();listView();cartBar();if(!$('#cartOv').hidden)cartLines()}
+function cartChanged(){saveCart();listView();cartBar();if(!$('#cartOv').hidden&&!$('#c_form').hidden)cartLines()}
 
 /* ---------- compare (products of one category, up to 4) ---------- */
 function cmpToggle(id,on){
@@ -672,35 +731,86 @@ async function manageClick(t){
   }catch(e){t.disabled=false;msg('#m_main',pErr(e),'err')}
 }
 
-/* ---------- cart and sending ---------- */
+/* ---------- cart and sending (the request window) ---------- */
+const CAM_SVG='<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="6" y="8" width="40" height="18" rx="5"/><path d="M46 13l12-4v18l-12-4"/><path d="M20 26v8h14"/></svg>';
+const formKey=()=>'cust_form_'+(me?me.uid:'');
+let keptShow=false,undoT=0,undoItem=null,admWhy=''; // admWhy: why an admin is picked (user, only, saved, last)
 function openCart(){
   if(!Object.keys(cart).length&&!editing)return;
-  cartLines();adminsView();
+  $('#c_form').hidden=false;$('#c_bar').hidden=false;$('#c_done').hidden=true;
+  cartLines();adminsView();custList();
   if(!$('#c_addr').value&&profile)$('#c_addr').value=profile.address||'';
-  $('#c_t').textContent=editing?'Change your request':'Your requirement';
+  $('#c_kept').hidden=!(keptShow&&!editing);
+  $('#c_t').textContent=editing?'Change your request':'Send a request';
   $('#c_send').textContent=editing?'Save changes':'Send request';
   $('#c_more').textContent=editing?'Add or change products':'Add more products';
-  msg('#m_cart','');$('#cartOv').hidden=false;
+  clearErrs();msg('#m_cart','');cartSum();$('#cartOv').hidden=false;
 }
-const closeCart=()=>{$('#cartOv').hidden=true};
+const closeCart=()=>{$('#cartOv').hidden=true;hideUndo()};
 $('#cartOpen').onclick=openCart;$('#c_x').onclick=$('#c_more').onclick=closeCart;$('#cartOv').onclick=e=>{if(e.target.id==='cartOv')closeCart()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cartOv').hidden)closeCart()});
+const prodOf=k=>PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k};
 function cartLines(){
   const ks=Object.keys(cart);
-  $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=PRODUCTS.find(x=>x.sku===k)||(editing&&editing.q.lines||[]).find(l=>l.sku===k)||{name:k,sku:k};
-    return `<div class="cl"><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">No products. Add some from the list.</p>';
+  $('#c_lines').innerHTML=ks.length?ks.map(k=>{const p=prodOf(k),src=p.id?picOf(p):'';
+    return `<div class="cl"><span class="cth">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:CAM_SVG}</span><div class="t"><b>${esc(p.name)}</b><div class="pm">${esc(p.sku)}</div></div><div class="qty"><button type="button" data-cd="${esc(k)}" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" value="${cart[k]}" data-cq="${esc(k)}" aria-label="Quantity for ${esc(p.name)}"><button type="button" data-ci="${esc(k)}" aria-label="More">+</button></div><button class="rm" type="button" data-cr="${esc(k)}">Remove</button></div>`}).join(''):'<p class="empty">No products. Add some from the list.</p>';
+  const units=ks.reduce((a,k)=>a+cart[k],0);
+  $('#c_total').innerHTML=ks.length?`<span>Total</span><span>${plural(ks.length,'product')} · ${num.format(units)} in total</span>`:'';
+  cartSum();
 }
+/* removing a product can be undone for a few seconds */
+function hideUndo(){clearTimeout(undoT);undoItem=null;$('#c_undo').hidden=true}
+$('#c_undoB').onclick=()=>{
+  if(!undoItem)return;const {k,q,i}=undoItem,ks=Object.keys(cart);ks.splice(Math.min(i,ks.length),0,k);
+  const n={};ks.forEach(x=>{n[x]=x===k?q:cart[x]});cart=n;hideUndo();cartChanged();
+};
 $('#c_lines').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.cr){delete cart[d.cr];cartChanged();if(!Object.keys(cart).length&&!editing)closeCart();return}
+  if(d.cr){const k=d.cr,i=Object.keys(cart).indexOf(k),p=prodOf(k);undoItem={k,q:cart[k],i};delete cart[k];cartChanged();
+    $('#c_undoT').textContent='Removed '+p.name;$('#c_undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(hideUndo,6000);return}
   const k=d.cd||d.ci;if(!k)return;cart[k]=Math.max(1,(cart[k]||1)+(d.ci?1:-1));cartChanged();
 });
-$('#c_admins').addEventListener('change',()=>msg('#m_cart',''));
+$('#c_admins').addEventListener('change',()=>{admWhy='user';const n=$('#c_admins .admlast');if(n)n.remove();msg('#m_cart','');$('#c_admins').classList.remove('bad');$('#e_adm').hidden=true;saveForm();cartSum()});
 $('#c_lines').addEventListener('change',e=>{const k=e.target.dataset.cq;if(!k)return;const q=Math.floor(+e.target.value);cart[k]=q>0?q:1;cartChanged()});
+const lastAdmin=()=>{const r=myReqs.slice().sort((a,b)=>b.at-a.at)[0];return r?r.admin:''};
 function adminsView(){
   if(editing)return void($('#c_admins').innerHTML=`<p class="note" style="margin:0">Sent to <b>${esc(editing.q.adminName)}</b>. Your changes go to them.</p>`);
-  const cur=(document.querySelector('input[name="adm"]:checked')||{}).value;
-  $('#c_admins').innerHTML=admins.length?admins.map((a,i)=>`<label class="adm"><input type="radio" name="adm" value="${esc(a.id)}"${(cur?cur===a.id:admins.length===1)?' checked':''}> ${esc(a.name)}</label>`).join(''):'<p class="note">No one is available to receive requests yet. Please try again later.</p>';
+  let saved='';try{saved=(JSON.parse(localStorage.getItem(formKey())||'{}')||{}).admin||''}catch(e){}
+  const cur=(document.querySelector('input[name="adm"]:checked')||{}).value,last=lastAdmin();let pick=cur;
+  if(!cur){if(admins.length===1){pick=admins[0].id;admWhy='only'}else if(admins.some(a=>a.id===saved)){pick=saved;admWhy='saved'}else if(admins.some(a=>a.id===last)){pick=last;admWhy='last'}else{pick='';admWhy=''}}
+  const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase();
+  $('#c_admins').innerHTML=admins.length?admins.map(a=>`<label class="adm"><input type="radio" name="adm" value="${esc(a.id)}"${pick===a.id?' checked':''}><span class="av" aria-hidden="true">${esc(ini(a.name))}</span><span class="nm">${esc(a.name)}<small>Admin</small></span><span class="ck" aria-hidden="true">${SV_OK}</span></label>`).join('')+(pick&&admWhy==='last'&&admins.length>1?'<p class="admlast">Picked because you sent your last request to them.</p>':''):'<p class="note">No one is available to receive requests yet. Please try again later.</p>';
+}
+/* customer names from earlier requests, offered while typing */
+function custList(){const seen=new Set(),o=[];myReqs.slice().sort((a,b)=>b.at-a.at).forEach(r=>{const c=(r.project&&r.project.customer||'').trim();if(c&&!seen.has(c.toLowerCase())){seen.add(c.toLowerCase());o.push(c)}});$('#c_custs').innerHTML=o.slice(0,30).map(c=>`<option value="${esc(c)}"></option>`).join('')}
+/* the steps at the top and the summary next to the button */
+function cartSum(){
+  const pj=projFields(),ks=Object.keys(cart),units=ks.reduce((a,k)=>a+cart[k],0);
+  const adm=editing?{name:editing.q.adminName}:admins.find(a=>a.id===(document.querySelector('input[name="adm"]:checked')||{}).value);
+  const done={p:!!(pj.name&&pj.customer),l:ks.length>0,a:!!adm};let cur=false;
+  document.querySelectorAll('#c_steps li').forEach(li=>{const d=done[li.dataset.st];li.className=d?'done':!cur?(cur=true,'cur'):'';if(li.className==='cur')li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
+  $('#c_sum').innerHTML=`<b>${plural(ks.length,'product')} · ${num.format(units)} in total</b><span>${[adm?'To '+esc(adm.name):'Choose who to send it to',pj.name?esc(pj.name):''].filter(Boolean).join(' · ')}</span>`;
+}
+/* what the partner typed stays on this device until the request is sent */
+function saveForm(){if(editing||!me)return;const f={...projFields(),addr:$('#c_addr').value,note:$('#c_note').value,admin:(document.querySelector('input[name="adm"]:checked')||{}).value||''};try{localStorage.setItem(formKey(),JSON.stringify(f))}catch(e){}}
+function loadForm(){
+  let f=null;try{f=JSON.parse(localStorage.getItem(formKey())||'null')}catch(e){}
+  keptShow=false;if(!f)return;
+  const any=[f.name,f.customer,f.bid,f.tender,f.note].some(v=>String(v||'').trim())||(f.addr&&f.addr!==(profile&&profile.address||''));
+  setProjFields(f,f.addr||(profile&&profile.address)||'',f.note||'');keptShow=!!any;
+}
+const dropForm=()=>{try{localStorage.removeItem(formKey())}catch(e){}keptShow=false};
+$('#c_clear').onclick=()=>{setProjFields({},profile&&profile.address||'','');dropForm();$('#c_kept').hidden=true;clearErrs();cartSum();$('#c_proj').focus()};
+['#c_proj','#c_cust','#c_bid','#c_tender','#c_addr','#c_note'].forEach(sel=>$(sel).addEventListener('input',()=>{const el=$(sel);if(el.classList.contains('bad')&&el.value.trim()){el.classList.remove('bad');const er=$(sel.replace('#c_','#e_'));if(er)er.hidden=true}saveForm();cartSum()}));
+/* missing fields are marked where they are */
+function clearErrs(){['#c_proj','#c_cust'].forEach(x=>$(x).classList.remove('bad'));['#e_proj','#e_cust','#e_adm'].forEach(x=>$(x).hidden=true);$('#c_admins').classList.remove('bad')}
+function checkForm(){
+  clearErrs();const pj=projFields(),bad=[];
+  if(!pj.name){$('#c_proj').classList.add('bad');$('#e_proj').hidden=false;bad.push($('#c_proj'))}
+  if(!pj.customer){$('#c_cust').classList.add('bad');$('#e_cust').hidden=false;bad.push($('#c_cust'))}
+  if(!editing&&!document.querySelector('input[name="adm"]:checked')&&admins.length){$('#c_admins').classList.add('bad');$('#e_adm').hidden=false;bad.push($('#c_admins'))}
+  if(bad.length){bad[0].scrollIntoView({behavior:'smooth',block:'center'});if(bad[0].focus&&bad[0].tagName==='INPUT')bad[0].focus({preventScroll:true});msg('#m_cart',bad.length===1?'1 thing to fill in above.':bad.length+' things to fill in above.','err')}
+  return !bad.length;
 }
 const projFields=()=>({name:$('#c_proj').value.trim(),customer:$('#c_cust').value.trim(),bid:$('#c_bid').value.trim(),tender:$('#c_tender').value.trim()});
 function setProjFields(pj,addr,note){pj=pj||{};$('#c_proj').value=pj.name||'';$('#c_cust').value=pj.customer||'';$('#c_bid').value=pj.bid||'';$('#c_tender').value=pj.tender||'';$('#c_addr').value=addr||'';$('#c_note').value=note||''}
@@ -710,11 +820,9 @@ const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const keyDoc=r=>({id:r.id,cust:r.cust,partner:r.custName,company:r.company,admin:r.admin,adminName:r.adminName,at:r.at,updatedAt:Date.now(),k:{project:nk(r.project.name),customer:nk(r.project.customer),bid:nk(r.project.bid),tender:nk(r.project.tender)},v:{...r.project}});
 $('#c_send').onclick=async()=>{
   const ks=Object.keys(cart);if(!ks.length)return msg('#m_cart',editing?'Add at least one product.':'Your cart is empty.','err');
-  const pj=projFields();
-  if(!pj.name)return msg('#m_cart','Enter the project name.','err');
-  if(!pj.customer)return msg('#m_cart','Enter the customer name.','err');
-  if(!pj.bid&&!pj.tender)return msg('#m_cart','Enter the bid number or the tender number.','err');
-  const address=$('#c_addr').value.trim(),note=$('#c_note').value.trim(),lines=linesFromCart();
+  if(!checkForm())return;
+  if(!editing&&!admins.length)return msg('#m_cart','No one is available to receive requests yet. Please try again later.','err');
+  const pj=projFields(),address=$('#c_addr').value.trim(),note=$('#c_note').value.trim(),lines=linesFromCart();
   if(editing){
     const q=editing.q,upd={lines,project:pj,address,note,status:q.status==='new'?'new':'updated',updatedAt:Date.now(),updatedBy:'partner',edited:true};
     $('#c_send').disabled=true;msg('#m_cart','Saving…');
@@ -725,16 +833,22 @@ $('#c_send').onclick=async()=>{
     return;
   }
   const a=(document.querySelector('input[name="adm"]:checked')||{}).value,adm=admins.find(x=>x.id===a);
-  if(!adm)return msg('#m_cart','Choose who to send your request to.','err');
+  if(!adm)return checkForm();
   const doc={id:uid(),cust:me.uid,custUser:profile.username||'',custName:profile.name||'',company:profile.company||'',phone:profile.phone||'',admin:adm.id,adminName:adm.name,lines,project:pj,address,note,status:'new',at:Date.now()};
   $('#c_send').disabled=true;msg('#m_cart','Sending…');
   try{
     await db.collection('requests').doc(doc.id).set(doc);db.collection('reqkeys').doc(doc.id).set(keyDoc(doc)).catch(()=>{});
-    cart={};saveCart();setProjFields({},profile.address||'','');closeCart();listView();cartBar();view('req');
-    msg('#m_main',`Request sent to ${adm.name}. They will contact you soon.`,'good');
+    const units=lines.reduce((x,l)=>x+(+l.qty||0),0);
+    cart={};saveCart();dropForm();setProjFields({},profile.address||'','');document.querySelectorAll('input[name="adm"]').forEach(r=>{r.checked=false});admWhy='';listView();cartBar();msg('#m_cart','');hideUndo();
+    // the window turns into a "Request sent" screen
+    $('#cd_t').textContent=`Request sent to ${adm.name}`;
+    $('#cd_s').textContent=`${pj.name} · ${plural(lines.length,'product')}, ${num.format(units)} in total. You'll see the quotation under My requests.`;
+    $('#c_form').hidden=true;$('#c_bar').hidden=true;$('#c_done').hidden=false;$('#c_t').textContent='Request sent';$('#cd_view').focus();
   }catch(e){msg('#m_cart',/permission[-_]denied/.test(e&&e.code||'')?'Your request could not be sent. Please contact us.':'Could not send: '+((e&&e.message)||e),'err')}
   finally{$('#c_send').disabled=false}
 };
+$('#cd_view').onclick=()=>{closeCart();view('req')};
+$('#cd_new').onclick=()=>{closeCart();view('cat')};
 /* changing a request already sent: its products go into the cart until the changes are saved or cancelled */
 function startEdit(q){
   if(editing)stopEdit();
@@ -746,7 +860,7 @@ function startEdit(q){
 }
 function stopEdit(){
   if(!editing)return;cart=mainCart||{};editing=null;mainCart=null;
-  $('#editBar').hidden=true;setProjFields({},profile&&profile.address||'','');listView();cartBar();
+  $('#editBar').hidden=true;setProjFields({},profile&&profile.address||'','');loadForm();listView();cartBar();
 }
 $('#eb_review').onclick=openCart;
 $('#eb_cancel').onclick=()=>{stopEdit();closeCart();view('req');msg('#m_main','Changes cancelled. Your request is as it was.','')};
@@ -816,7 +930,7 @@ function enter(){
   const nm=profile.name||profile.username||'';$('#whoName').textContent=nm;$('#whoRole').textContent=mg?'Product manager':'Partner';
   $('#acctIni').textContent=nm.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase()||'?';$('#acctBtn').setAttribute('aria-label','Account menu for '+nm);$('#acctBtn').title=nm;$('#pwBtn').hidden=mg;
   $('.seg').hidden=mg;$('#mgrBar').hidden=!mg;
-  if(mg){cart={}}else loadCart();setProjFields({},profile.address||'','');
+  if(mg){cart={}}else loadCart();setProjFields({},profile.address||'','');if(!mg)loadForm();
   cat='';sub='';mp='';setProducts(BUILTIN,false);view('cat');
   let seeding=false;
   unsubs.push(db.collection('products').onSnapshot(async s=>{
