@@ -455,6 +455,17 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     </div>
     <p class="note" id="ad_sum" style="margin:0 0 10px;font-weight:600"></p>
     <div class="tw" id="board"></div>
+    <div class="card line" id="ad_edit" hidden>
+      <b id="ae_t"></b>
+      <div class="row" style="margin-top:8px">
+        <label style="flex:1 1 150px">Check-in time<input type="time" id="ae_in"></label>
+        <label style="flex:1 1 150px">Check-out time<input type="time" id="ae_out"></label>
+      </div>
+      <p class="note" style="margin:4px 0 0">Leave check-out empty if they haven’t checked out yet.</p>
+      <div class="row" style="margin-top:10px"><button class="b" id="ae_save" type="button">Save</button><button class="b alt" id="ae_absent" type="button">Mark absent</button><button class="b alt" id="ae_cancel" type="button">Cancel</button></div>
+      <p class="msg" id="m_ae"></p>
+    </div>
+    <p class="msg" id="m_ad"></p>
     <div class="row" style="margin-top:12px"><button class="b alt" id="expAtt2" type="button">Export all dates (CSV)</button></div>
   </div>
   <div class="card" id="monthCard" hidden>
@@ -1040,7 +1051,7 @@ $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
 $('#att_force').onclick=()=>{if(pendingLoc)mark(pendingLoc.kind,true)};
 const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
-  const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200);
+  const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200).map(a=>a.editedBy?{...a,day:a.day+' · edited by '+nameOf(a.editedBy)}:a);
   $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td class="nw">${tm(a.inAt)}</td><td class="nw">${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
   stackify($('#attTbl'));
 }
@@ -1429,8 +1440,8 @@ function invFromReq(q){
 /* ---------- partner logins (admins) ---------- */
 const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(12);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]);return c.slice(0,4).join('')+'-'+c.slice(4,8).join('')+'-'+c.slice(8).join('')};
 // partner portal address: its own Cloudflare Worker ("partner"); elsewhere (GitHub Pages, testing) the page next to this one
-const PARTNER_URL='https://partner.amgsecurities.workers.dev/';
-const custPage=()=>/\.workers\.dev$/.test(location.hostname)?PARTNER_URL:new URL('customer.html',location.href).href;
+const PARTNER_URL='https://partner.amgsecurities.com/';
+const custPage=()=>/(\.workers\.dev|amgsecurities\.com)$/.test(location.hostname)?PARTNER_URL:new URL('customer.html',location.href).href;
 const makerAuth=()=>(firebase.apps.find(a=>a.name==='customer-maker')||firebase.initializeApp(FIREBASE_CONFIG,'customer-maker')).auth();
 /* shows a partner's login with copy and WhatsApp buttons */
 let shownCust=null; // partner whose login is open, so a password the partner changes shows straight away
@@ -1907,10 +1918,46 @@ function boardView(){
   const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
   const came=rows.filter(r=>r.a).length;
   $('#ad_sum').textContent=`${dayLabel(D)}${isToday?' (today)':''}: ${came} of ${staff.length} staff checked in.`;
-  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${rows.map(({id,a,st})=>`<tr><td>${esc(nameOf(id))}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="n">${a?hrs(a):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td></tr>`).join('')}</tbody></table>`;
+  $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th></th></tr></thead><tbody>${rows.map(({id,a,st})=>`<tr><td>${esc(nameOf(id))}</td><td><span class="tag ${st[1]}">${st[0]}</span>${a&&a.editedBy?`<div class="sm">Edited by ${esc(nameOf(a.editedBy))}</div>`:''}</td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="n">${a?hrs(a):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td><td class="nw"><button class="b lnk" type="button" data-aed="${esc(id)}">Edit</button></td></tr>`).join('')}</tbody></table>`;
+  if(aeEdit&&aeEdit.day!==D)closeAttEdit();
   stackify($('#board'));
 }
 $('#ad_date').addEventListener('change',boardView);
+
+/* ---------- admins correct attendance: add a missed check-in, fix times, add a check-out, or mark absent ---------- */
+let aeEdit=null,aeArm=false; // {uid,day,id} being edited
+const attIdOf=(uid,day)=>String(uid).replace(/[^A-Za-z0-9]+/g,'-')+'_'+day;
+const hhmm=ms=>{if(!ms)return '';const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const atTime=(day,t)=>{const [y,m,d]=day.split('-').map(Number),[h,mi]=t.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+function openAttEdit(uid,day){
+  const a=att.find(x=>x.uid===uid&&x.day===day);aeEdit={uid,day,id:a?a.id:attIdOf(uid,day)};aeArm=false;
+  $('#ae_t').textContent=`Edit attendance: ${nameOf(uid)}, ${dayLabel(day)}`;
+  $('#ae_in').value=a?hhmm(a.inAt):'';$('#ae_out').value=a?hhmm(a.outAt):'';
+  $('#ae_absent').hidden=!a;$('#ae_absent').textContent='Mark absent';msg('#m_ae','');msg('#m_ad','');
+  $('#ad_edit').hidden=false;$('#ad_edit').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeAttEdit(){aeEdit=null;aeArm=false;$('#ad_edit').hidden=true}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('[data-aed]');if(b)openAttEdit(b.dataset.aed,$('#ad_date').value)});
+$('#ae_cancel').onclick=closeAttEdit;
+$('#ae_save').onclick=async()=>{
+  if(!aeEdit)return;const {uid,day,id}=aeEdit,vin=$('#ae_in').value,vout=$('#ae_out').value;
+  if(!vin)return msg('#m_ae','Enter the check-in time. To remove the day, use Mark absent.','err');
+  const inAt=atTime(day,vin),outAt=vout?atTime(day,vout):null;
+  if(outAt!=null&&outAt<=inAt)return msg('#m_ae','Check-out must be after check-in.','err');
+  if(inAt>Date.now()||(outAt!=null&&outAt>Date.now()))return msg('#m_ae','That time is still in the future.','err');
+  const cur=att.find(x=>x.id===id)||{},rec={...cur,id,uid,day,inAt,editedBy:myId,editedAt:Date.now()};
+  if(outAt!=null)rec.outAt=outAt;else delete rec.outAt;
+  $('#ae_save').disabled=true;
+  try{await put('attendance',rec);closeAttEdit();msg('#m_ad',`Saved: ${nameOf(uid)}, in ${tm(inAt)}${outAt!=null?', out '+tm(outAt):''}.`,'good')}
+  catch(e){fail('#m_ae',e)}finally{$('#ae_save').disabled=false}
+};
+$('#ae_absent').onclick=async()=>{
+  if(!aeEdit)return;
+  if(!aeArm){aeArm=true;$('#ae_absent').textContent='Tap again to remove this day';return}
+  const {uid,day,id}=aeEdit;$('#ae_absent').disabled=true;
+  try{await del('attendance',id);closeAttEdit();msg('#m_ad',`${nameOf(uid)} is now marked absent on ${dayLabel(day)}.`,'good')}
+  catch(e){fail('#m_ae',e)}finally{$('#ae_absent').disabled=false}
+};
 
 /* ---------- monthly attendance report (admins): days present, late arrivals and hours worked per person ---------- */
 let attSet={}; // settings/attendance: {start:'HH:MM'} office start time, shared by all admins
