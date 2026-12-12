@@ -76,6 +76,7 @@ button.b.lnk{background:none;color:var(--acc);border:1px solid var(--line);paddi
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:34px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 span.chip{cursor:text;user-select:all}
+.chips.wkd{max-height:none}.wkd .chip{font-family:inherit}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
@@ -472,7 +473,6 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     <h2>Monthly attendance report</h2>
     <div class="row" style="margin-bottom:10px">
       <label style="flex:1 1 170px">Month<input type="month" id="mr_month"></label>
-      <label style="flex:1 1 150px">Office start time<input type="time" id="mr_start" step="60"></label>
       <div style="display:flex;gap:8px;flex:0 0 auto">
         <button class="b alt" id="mr_prev" type="button" aria-label="Previous month">‹ Prev</button>
         <button class="b alt" id="mr_next" type="button" aria-label="Next month">Next ›</button>
@@ -480,7 +480,14 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     </div>
     <p class="note" id="mr_sum" style="margin:0 0 10px;font-weight:600"></p>
     <div class="tw" id="mreport"></div>
-    <p class="note" style="margin:10px 0 0">Late means checked in after the office start time. Hours worked count only days with a check-out. The start time is shared by all admins.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="b alt" type="button" data-mdl="pdf" data-uid="">Download all (PDF)</button>
+      <button class="b alt" type="button" data-mdl="xlsx" data-uid="">Download all (Excel)</button>
+    </div>
+    <p class="note" style="margin:18px 0 4px;font-weight:600;color:var(--ink)">Saturdays and Sundays</p>
+    <p class="note" style="margin:0 0 6px">They are off days. Tap one to make it an open (working) day; tap it again to make it off.</p>
+    <div class="chips wkd" id="mr_wk"></div>
+    <p class="note" style="margin:10px 0 0">Absent means a working day with no check-in. Hours worked count only days with a check-out. Open days are shared by all admins.</p>
     <p class="msg" id="m_mr"></p>
   </div>
   <div class="card" id="markCard" hidden>
@@ -655,6 +662,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
 
 <script src="catalog.js"></script>
 <script src="quote-pdf.js"></script>
+<script src="att-report.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1959,36 +1967,66 @@ $('#ae_absent').onclick=async()=>{
   catch(e){fail('#m_ae',e)}finally{$('#ae_absent').disabled=false}
 };
 
-/* ---------- monthly attendance report (admins): days present, late arrivals and hours worked per person ---------- */
-let attSet={}; // settings/attendance: {start:'HH:MM'} office start time, shared by all admins
-const ATT_START_DEFAULT='10:00';
+/* ---------- monthly attendance report (admins): working days, present, absent and hours worked per person ---------- */
+let attSet={}; // settings/attendance: {open:['YYYY-MM-DD',…]} Saturdays and Sundays made open (working) days, shared by all admins
 const monthShift=(m,d)=>{const [y,mo]=m.split('-').map(Number),t=new Date(y,mo-1+d,1);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`};
 const monthLabel=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString([], {month:'long',year:'numeric'})};
-const startLabel=t=>{const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+const dOf=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const monthDays=M=>{const [y,mo]=M.split('-').map(Number),n=new Date(y,mo,0).getDate();return Array.from({length:n},(_,i)=>`${M}-${String(i+1).padStart(2,'0')}`)};
+const isWeekend=d=>{const w=dOf(d).getDay();return w===0||w===6};
+const openDays=()=>new Set(Array.isArray(attSet.open)?attSet.open:[]);
+const wkLabel=d=>dOf(d).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+// Everything the screen and the downloads show for a month. Days after today are left out.
+function monthData(M){
+  const today=todayStr(),open=openDays(),isWork=d=>!isWeekend(d)||open.has(d);
+  const days=monthDays(M).filter(d=>d<=today),work=days.filter(isWork);
+  const recs=att.filter(a=>(a.day||'').slice(0,7)===M),ids=uniq([...staff.map(x=>x.id),...recs.map(a=>a.uid)]);
+  const people=ids.map(id=>{
+    const by={};recs.filter(a=>a.uid===id).forEach(a=>{by[a.day]=a});
+    const rs=Object.values(by),out=rs.filter(a=>a.outAt);
+    const list=days.map(d=>{
+      const a=by[d],w=isWork(d),D=dOf(d);
+      const status=a?(w?'Present':'Worked on off day'):(w?(d===today?'Not checked in yet':'Absent'):'Off');
+      return{day:d,date:D.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),dow:D.toLocaleDateString('en-GB',{weekday:'short'}),open:isWeekend(d)&&w,status,
+        in:a?tm(a.inAt):'',out:a&&a.outAt?tm(a.outAt):'',hrs:a&&a.outAt?(a.outAt-a.inAt)/36e5:null};
+    });
+    return{id,name:nameOf(id),working:work.length,present:work.filter(d=>by[d]).length,absent:work.filter(d=>!by[d]&&d<today).length,
+      offWorked:days.filter(d=>by[d]&&!isWork(d)).length,hrs:out.reduce((t,a)=>t+(a.outAt-a.inAt)/36e5,0),noOut:rs.length-out.length,days:list};
+  });
+  return{M,label:monthLabel(M),so:M===today.slice(0,7),working:work.length,people};
+}
 function monthView(){
   $('#monthCard').hidden=!isAdmin;if(!isAdmin)return;
   const cur=todayStr().slice(0,7),inp=$('#mr_month');inp.max=cur;if(!/^\d{4}-\d{2}$/.test(inp.value)||inp.value>cur)inp.value=cur;
   const M=inp.value;$('#mr_next').disabled=M===cur;
-  const sEl=$('#mr_start');if(document.activeElement!==sEl)sEl.value=attSet.start||ATT_START_DEFAULT;
-  const start=/^\d{2}:\d{2}$/.test(sEl.value)?sEl.value:(attSet.start||ATT_START_DEFAULT),[sh,sm]=start.split(':').map(Number),startMin=sh*60+sm;
-  const recs=att.filter(a=>(a.day||'').slice(0,7)===M),ids=uniq([...staff.map(x=>x.id),...recs.map(a=>a.uid)]);
-  const rows=ids.map(id=>{
-    const rs=recs.filter(a=>a.uid===id),days=new Set(rs.map(a=>a.day)).size;
-    const late=rs.filter(a=>{const d=new Date(a.inAt);return d.getHours()*60+d.getMinutes()>startMin}).length;
-    const out=rs.filter(a=>a.outAt),hrs=out.reduce((t,a)=>t+(a.outAt-a.inAt)/36e5,0);
-    return{id,days,late,hrs,noOut:rs.length-out.length};
-  });
-  $('#mr_sum').textContent=`${monthLabel(M)}${M===cur?' (so far)':''} · office start time ${startLabel(start)}`;
-  $('#mreport').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th class="n">Days present</th><th class="n">Late arrivals</th><th class="n">Hours worked</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nameOf(r.id))}</td><td class="n">${r.days}</td><td class="n">${r.late?`<span class="tag warn">${r.late}</span>`:'0'}</td><td class="n">${r.hrs.toFixed(1)} h${r.noOut?`<div class="sm">${plural(r.noOut,'day')} without check-out not counted</div>`:''}</td></tr>`).join('')}</tbody></table>`;
+  const R=monthData(M),open=openDays();
+  $('#mr_sum').textContent=`${R.label}${R.so?' (so far)':''} · ${plural(R.working,'working day')}${R.so?' · today isn\'t counted as absent until it\'s over':''}`;
+  $('#mreport').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th class="n">Working days</th><th class="n">Present</th><th class="n">Absent</th><th class="n">Hours worked</th><th>Download</th></tr></thead><tbody>${R.people.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.working}</td><td class="n">${r.present}${r.offWorked?`<div class="sm">+${plural(r.offWorked,'off day')} worked</div>`:''}</td><td class="n">${r.absent?`<span class="tag warn">${r.absent}</span>`:'0'}</td><td class="n">${r.hrs.toFixed(1)} h${r.noOut?`<div class="sm">${plural(r.noOut,'day')} without check-out not counted</div>`:''}</td><td class="nw"><button class="b lnk" type="button" data-mdl="pdf" data-uid="${esc(r.id)}">PDF</button> <button class="b lnk" type="button" data-mdl="xlsx" data-uid="${esc(r.id)}">Excel</button></td></tr>`).join('')}</tbody></table>`;
   stackify($('#mreport'));
+  $('#mr_wk').innerHTML=monthDays(M).filter(isWeekend).map(d=>{const on=open.has(d);return `<button type="button" class="chip${on?' on':''}" data-wk="${d}" aria-pressed="${on}">${esc(wkLabel(d))} · ${on?'Open':'Off'}</button>`}).join('');
 }
 $('#mr_month').addEventListener('change',monthView);
 $('#mr_prev').onclick=()=>{$('#mr_month').value=monthShift($('#mr_month').value||todayStr().slice(0,7),-1);monthView()};
 $('#mr_next').onclick=()=>{const n=monthShift($('#mr_month').value||todayStr().slice(0,7),1),cur=todayStr().slice(0,7);$('#mr_month').value=n>cur?cur:n;monthView()};
-$('#mr_start').addEventListener('input',monthView);
-$('#mr_start').addEventListener('change',async()=>{
-  const v=$('#mr_start').value;if(!/^\d{2}:\d{2}$/.test(v)||v===(attSet.start||ATT_START_DEFAULT))return;
-  try{await put('settings',{id:'attendance',start:v});attSet={...attSet,start:v};msg('#m_mr',`Office start time saved: ${startLabel(v)}.`,'good')}catch(e){fail('#m_mr',e)}
+// make a Saturday or Sunday an open day, or an off day again
+$('#mr_wk').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-wk]');if(!b)return;
+  const d=b.dataset.wk,open=openDays(),was=open.has(d);was?open.delete(d):open.add(d);
+  const list=[...open].sort();b.disabled=true;
+  try{await put('settings',{id:'attendance',open:list});attSet={id:'attendance',open:list};monthView();msg('#m_mr',`${dayLabel(d)} is now ${was?'an off day':'an open day'}.`,'good')}
+  catch(er){b.disabled=false;fail('#m_mr',er)}
+});
+// download one person's month, or everyone's, as PDF or Excel
+$('#monthCard').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-mdl]');if(!b)return;
+  const R=monthData($('#mr_month').value||todayStr().slice(0,7)),uid=b.dataset.uid,fmt=b.dataset.mdl;
+  const people=uid?R.people.filter(p=>p.id===uid):R.people;if(!people.length)return msg('#m_mr','There is nobody to put in the report.','err');
+  const rep={...R,people,all:!uid};b.disabled=true;
+  try{
+    if(fmt==='xlsx'){try{await need('xlsx')}catch(_){throw new Error('Could not load the Excel maker. Check the internet connection and try again.')}downloadAttendanceXlsx(rep)}
+    else await downloadAttendancePdf(rep);
+    msg('#m_mr',`Downloaded: ${attendanceFileName(rep,fmt)}`,'good');
+  }catch(er){msg('#m_mr',(er&&er.message)||'Could not make the file.','err')}finally{b.disabled=false}
 });
 $('#ad_prev').onclick=()=>{$('#ad_date').value=dayShift($('#ad_date').value||todayStr(),-1);boardView()};
 $('#ad_next').onclick=()=>{const n=dayShift($('#ad_date').value||todayStr(),1);$('#ad_date').value=n>todayStr()?todayStr():n;boardView()};

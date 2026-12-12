@@ -18,6 +18,8 @@
     .then(() => loadScript(LIB + FILES[1][0], FILES[1][1]))
     .catch(e => { loading = null; throw e; }));
 
+  window.pdfMakerReady = ready; // also used by the attendance report (att-report.js)
+
   const ACC = '#e4581a', MUT = '#6b6762', LINE = '#e3dfda', BAD = '#c0392b';
   const money = v => '₹' + (+v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const qty = v => (+v || 0).toLocaleString('en-IN');

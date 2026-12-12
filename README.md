@@ -64,7 +64,8 @@ A mobile-friendly web app for tracking stock and staff attendance.
 ## Monthly attendance report
 
 - **Correcting attendance** (admins): in the Attendance log, pick the date and press **Edit** next to a person to add a missed check-in, change the check-in or check-out time, add a missing check-out, or **Mark absent** (tap twice) to remove the day. Edited days show "Edited by" the admin, in the log and in the staff member's own log.
-- **Monthly attendance report** (admins, Attendance tab): pick a month to see each staff member's days present, late arrivals and hours worked. Late means checked in after the **office start time** (10:00 AM until an admin changes it; saved once for all admins). Hours count only days with a check-out.
+- **Monthly attendance report** (admins, Attendance tab): pick a month to see each staff member's working days, days present, days absent and hours worked. Saturdays and Sundays are off days; an admin can tap one under **Saturdays and Sundays** to make it an open (working) day, and tap it again to make it off (saved once for all admins). Absent means a working day with no check-in; today isn't counted as absent until it's over. Check-ins on an off day show as "off days worked". Hours count only days with a check-out.
+- **Downloads**: **PDF** and **Excel** next to each person give that person's month, day by day (date, day, status, check-in, check-out, hours). **Download all (PDF)** and **Download all (Excel)** give a summary of everyone, then each person's days (in Excel, a Summary sheet and one sheet per person). The PDF and Excel makers load only when a button is pressed.
 
 ## Open and close
 
