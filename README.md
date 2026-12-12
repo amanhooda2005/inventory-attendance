@@ -68,6 +68,17 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - **Monthly attendance report** (admins, Attendance tab): pick a month to see each staff member's working days, days present, days absent and hours worked. Saturdays and Sundays are off days; an admin can tap one under **Saturdays and Sundays** to make it an open (working) day, and tap it again to make it off (saved once for all admins). Absent means a working day with no check-in; today isn't counted as absent until it's over. Staff can't check in on an off day: their Mark attendance card says today is an off day, and check-in opens as soon as an admin makes the day an open day (someone already checked in can still check out). The admin's attendance log shows "Off day" for that date. Check-ins made before a day was turned off show as "off days worked". Hours count only days with a check-out.
 - **Downloads**: **PDF** and **Excel** next to each person give that person's month, day by day (date, day, status, check-in, check-out, hours). **Download all (PDF)** and **Download all (Excel)** give a summary of everyone, then each person's days (in Excel, a Summary sheet and one sheet per person). The PDF and Excel makers load only when a button is pressed.
 
+## Look and feel
+
+- **Header**: stays on top and shrinks to a thin bar (logo, tabs, search, account) once you scroll down. Install app, Dark mode and Sign out are in the menu behind the round button with your initials.
+- **Search** (top of every tab; **Ctrl K** or **⌘ K**; the magnifier on phones): finds items, serial numbers, the stock log, and for admins partners and requests. Pick a result to jump straight to it.
+- **Messages**: confirmations such as "Checked in" or "Saved" slide in at the bottom for a few seconds; problems still show next to the form.
+- **Attendance** (staff): a live clock, today's status and one big button (Check in, then Check out), with today's times and location beside it.
+- **Analytics**: stock in and out for the last 4 weeks, and for admins the number of staff present each day this month.
+- **Colours** mean the same everywhere: green done or fine, red a problem, amber waiting, orange new or open, grey off or closed.
+- Closed Stock sections show a one-line summary; tables show grey placeholders while loading, and say what goes there when empty.
+- **Partner portal**: each request shows Sent → Seen → Quoted; products can also be filtered by resolution (2 MP, 4 MP …); the cart bar stays at the bottom.
+
 ## Open and close
 
 - Every section in the Stock, Requests, Attendance and Accounts tabs, each partner and each project has an open/close button (or tap its heading). Sections in the Stock tab start closed (Record stock in, Add an item, Import from a file, Items, Stock log); everything else starts open. Whatever you open or close stays that way on that device. **Open all** and **Close all** in Requests work on partners and projects. The Analytics tab has none.

@@ -293,6 +293,132 @@ table.stack.cards td.full{grid-column:1/-1}
 table.stack.cards td.full>input,table.stack.cards td.full>button.b:not(.lnk){width:100%}
 table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1}
 @media (min-width:721px){table.stack.s3.cards tr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ===== UI refresh (Dec 2026) ===== */
+/* status colours: one meaning everywhere (green good, red problem, amber waiting, orange new or open, grey off) */
+:root{--okbg:#e3f2ea;--okt:#1f6b42;--badbg:#fbe4e1;--badt:#a1271b;--warnbg:#fdf1df;--warnt:#8a5300;--offbg:#f1efec;--offt:#5c5853;--newt:#b8430f}
+:root[data-theme="dark"]{--okbg:rgba(92,195,138,.16);--okt:#7fd6a3;--badbg:rgba(239,122,108,.16);--badt:#f4998d;--warnbg:rgba(224,160,58,.16);--warnt:#f0bd68;--offbg:rgba(255,255,255,.08);--offt:#c4bdb4;--newt:#ff9a62}
+.tag{background:var(--accb);color:var(--newt);border:0}
+.tag.ok{background:var(--okbg);color:var(--okt);border:0}.tag.bad{background:var(--badbg);color:var(--badt);border:0}.tag.warn{background:var(--warnbg);color:var(--warnt);border:0}.tag.off{background:var(--offbg);color:var(--offt);border:0}
+.offday{border-color:var(--line);background:var(--offbg);color:var(--offt)}
+/* narrower content on big screens */
+main{max-width:1120px}
+/* header stays on top; after scrolling down it shrinks to a thin bar */
+header{position:sticky;top:0;z-index:40}
+@media (min-width:721px){
+  header.slim{flex-wrap:nowrap;padding:6px 24px;gap:10px 18px}
+  header.slim .brandtxt{display:none}
+  header.slim .lm{width:46px;height:29px}
+  header.slim nav{order:2;flex:1 1 auto;margin:0;flex-wrap:nowrap;min-width:0}
+  header.slim nav button{font-size:12px;min-height:36px;padding:6px 10px;gap:6px}
+  header.slim nav button svg{width:16px;height:16px}
+  header.slim .hdr-r{order:3;margin-left:0}
+  header.slim .hdr-r:has(.gsearch){flex:0 1 auto}
+  header.slim .gsearch{flex:0 1 240px;min-width:150px}
+}
+@media (max-width:720px){header.slim{padding:6px 14px}header.slim .lm{width:52px;height:33px}}
+/* account menu */
+.acct{position:relative;flex:none}
+.avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--hdr-ink);background:var(--hdr-on);color:var(--hdr-ink);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.avatar:hover{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+:root[data-theme="dark"] .avatar{color:#ff9000}
+header.slim .avatar{width:38px;height:38px;font-size:13px}
+.menu{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.menu .mhead{padding:10px 12px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:1px;margin-bottom:4px;min-width:0}
+.menu .mhead b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .menu .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;width:100%}
+header .menu .mi:hover{background:var(--bg)}
+header .menu :focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mi svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mi .sw{margin-left:auto;width:36px;height:20px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.mi .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.mi[aria-checked="true"] .sw{background:var(--acc)}.mi[aria-checked="true"] .sw::after{left:18px}
+header .menu .mi.bad,header .menu #logout.mi{color:var(--bad);border:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px;background:none}
+header .menu #logout.mi:hover{background:var(--bg)}
+body.authed header .hdr-r>.iconbtn{display:none}
+/* one search box */
+.gsearch{position:relative;display:flex;align-items:center;gap:8px;flex:0 1 340px;min-width:170px;height:42px;padding:0 10px;background:var(--card);border:2px solid var(--hdr-ink);border-radius:10px;color:var(--ink)}
+.gsearch>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round}
+.gsearch input{border:0;background:none;padding:0;min-height:0;height:100%;font-size:14px;font-weight:600;flex:1;border-radius:0}
+.gsearch input:focus-visible{outline:0}
+.gsearch:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.6)}
+.gsearch kbd{font:600 11px Manrope,system-ui,sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap}
+header.slim .gsearch{height:36px}
+.hdr-r:has(.gsearch:not([hidden])){flex:1 1 auto;justify-content:flex-end}
+.gslist{position:absolute;top:calc(100% + 8px);right:-2px;width:min(480px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;z-index:50;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px}
+.gsg{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;text-transform:uppercase;padding:10px 10px 4px}
+.gsi{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.gsi[aria-selected="true"],.gsi:hover{background:var(--accb)}
+.gsi>span:first-child{min-width:0}.gsi b{font-size:14px;display:block;overflow-wrap:anywhere}.gsi .sm{display:block}
+.gsnone{padding:14px 10px;color:var(--mut);font-size:14px}
+.hbtn{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--hdr-ink);border-radius:10px;background:none;color:var(--hdr-ink);cursor:pointer;flex:none;padding:0}
+.hbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+@media (max-width:720px){
+  body.authed #gsBtn{display:inline-flex}
+  .gsearch{display:none}
+  header.gsopen{flex-wrap:wrap}
+  header.gsopen .hdr-r{display:contents}
+  header.gsopen #gsBtn{margin-left:auto}
+  header.gsopen .gsearch{display:flex;order:5;flex:1 1 100%;margin-top:2px}
+  .gslist{left:-2px;right:-2px;width:auto}
+}
+/* pop-up messages */
+.toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(440px,calc(100vw - 24px));pointer-events:none}
+@media (max-width:720px){body.authed .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.toast{pointer-events:auto;width:100%;background:#1f1f1f;color:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28);overflow:hidden;cursor:pointer;animation:tin .18s ease-out}
+:root[data-theme="dark"] .toast{background:#2d2b29;border:1px solid #45413d}
+.toast .tb{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4}
+.toast .ti{width:26px;height:26px;border-radius:50%;background:#2a7d4f;display:flex;align-items:center;justify-content:center;flex:none}
+.toast .ti svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.toast>i{display:block;height:3px;background:#ff9000;transform-origin:left;animation:tbar 4.5s linear forwards}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+@keyframes tbar{to{transform:scaleX(0)}}
+/* attendance: check-in panel beside today's details */
+.attgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;margin-bottom:16px}
+.attgrid>.card{margin-bottom:0}
+.attgrid:not(:has(>.card:not([hidden]))){display:none}
+@media (max-width:860px){.attgrid{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}}
+.clock{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px}
+.clock b{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock span{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--offbg);color:var(--offt)}
+.pill.ok{background:var(--okbg);color:var(--okt)}
+#markCard .row>.big{flex:1 1 100%;min-height:64px;font-size:19px;border-radius:14px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+/* summaries on closed sections */
+.fsum{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px}
+.fsum:empty,.foldable:not(.closed) .fsum,details[open] .fsum{display:none}
+details.card>summary>span{display:flex;flex-direction:column}
+.fsum .tag{margin-left:6px}
+/* Analytics charts */
+.ksub{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:2px}.ksub.ok{color:var(--okt)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:-4px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.wk{display:flex;align-items:flex-end;justify-content:space-around;height:180px;border-bottom:1px solid var(--line);padding:0 4px}
+.wk .g{display:flex;align-items:flex-end;gap:4px}
+.wk .c{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut)}
+.wk .c i{display:block;width:22px;border-radius:4px 4px 0 0;min-height:2px}
+.wkl{display:flex;justify-content:space-around;font-size:11px;color:var(--mut);margin-top:4px;text-align:center}.wkl span{flex:1}
+.pd{display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:1px solid var(--line)}
+.pd .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;font-size:11px;font-weight:700;color:var(--mut);min-width:0}
+.pd .c i{display:block;width:100%;max-width:22px;border-radius:4px 4px 0 0}
+.pdl{display:flex;gap:4px;font-size:11px;color:var(--mut);margin-top:4px}.pdl span{flex:1;text-align:center;min-width:0}
+.cin{background:var(--acc)}.cout{background:#3d3a37}:root[data-theme="dark"] .cout{background:#b9b2a9}.cpr{background:var(--ok)}.coff{background:var(--line)}
+/* loading placeholders and empty screens */
+.sk{display:block;border-radius:6px;background:var(--line);animation:skp 1.1s ease-in-out infinite alternate}
+@keyframes skp{from{opacity:.75}to{opacity:.3}}
+.skrow{display:grid;grid-template-columns:40px minmax(0,1fr) 110px 80px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.est{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 12px 14px}
+.est .ei{width:60px;height:60px;border-radius:50%;background:var(--accb);display:flex;align-items:center;justify-content:center}
+.est .ei svg{width:28px;height:28px;fill:none;stroke:var(--newt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.est b{font-size:17px}.est p{margin:0;color:var(--mut);font-size:14px;max-width:440px;line-height:1.5}
+.est .row{justify-content:center;margin-top:6px}
+tr.flash>td{animation:flashbg 2s ease-out}
+@keyframes flashbg{from{background:var(--accb)}to{background:transparent}}
+.card.flash{animation:flashcard 1.6s ease-out}
+main .card{scroll-margin-top:72px}
+@media (max-width:720px){.pd,.pdl{gap:2px}.pd .c,.pdl{font-size:9px}.wk .c i{width:16px}.clock b{font-size:38px}}
+@keyframes flashcard{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 3px transparent}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -310,9 +436,20 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   <div class="hdr-r">
     <button class="iconbtn" id="installBtn" type="button" title="Put the app on your home screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg><span>Install<span class="tl2"> app</span></span></button>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tl2">Light</span></button>
-    <div class="who" id="whoBox" hidden><span><span class="sia">Signed in as </span><b id="hdrName"></b></span><button class="b alt" id="logout" type="button">Sign out</button></div>
+    <div class="gsearch" id="gsWrap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gs" type="search" placeholder="Search items, serials, partners, requests" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search everything" aria-controls="gsList" aria-expanded="false" enterkeyhint="search"><kbd id="gsKbd">Ctrl K</kbd><div class="gslist" id="gsList" role="listbox" aria-label="Search results" hidden></div></div>
+    <button class="hbtn" id="gsBtn" type="button" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <div class="acct" id="whoBox" hidden>
+      <button class="avatar" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span id="acctIni" aria-hidden="true"></span></button>
+      <div class="menu" id="acctMenu" role="menu" aria-label="Account" hidden>
+        <div class="mhead"><span class="sm">Signed in as</span><b id="hdrName"></b><span class="sm" id="hdrRole"></span></div>
+        <button class="mi" id="mInstall" role="menuitem" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg>Install app</button>
+        <button class="mi" id="mTheme" role="menuitemcheckbox" aria-checked="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>Dark mode<span class="sw" aria-hidden="true"></span></button>
+        <button class="mi bad" id="logout" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+      </div>
+    </div>
   </div>
 </header>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <p class="banner" id="demo" hidden>Demo mode: records are saved on this device only until the shared database is connected.</p>
 <p class="banner err" id="netMsg" hidden></p>
 
@@ -335,7 +472,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
 
 <section id="stock" hidden>
   <div class="card">
-    <h2>Record stock in</h2>
+    <h2>Record stock in<span class="fsum" id="sum_mv"></span></h2>
     <p class="note" id="stockOutNote" style="margin-top:0" hidden>Stock goes out automatically when an invoice is made in the Requests tab.</p>
     <div class="row">
       <label class="full-w">Find item<input id="mv_find" type="search" placeholder="Type a name, model no. or serial number" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="hint" id="mv_findh"></span></label>
@@ -350,7 +487,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </div>
 
   <details class="card" id="addCard">
-    <summary>Add an item</summary>
+    <summary><span>Add an item<span class="fsum">Add a new product with its serial numbers</span></span></summary>
     <div class="row">
       <label style="flex-basis:220px">Name<input id="n_name" placeholder="e.g. 4MP dome camera"></label>
       <label>Model no.<input id="n_sku" placeholder="Model or SKU" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
@@ -364,7 +501,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </details>
 
   <details class="card" id="impCard">
-    <summary>Import from a file</summary>
+    <summary><span>Import from a file<span class="fsum">Excel, CSV, PDF or Word</span></span></summary>
     <p class="note" style="margin-top:0">Upload the stock list as Excel (.xlsx, .xls), CSV, PDF, Word (.docx) or JSON. Each row needs a product name or model number. Serial number, quantity, category and unit cost columns are used when the file has them. A preview opens first, so you can check every row before anything is added.</p>
     <label>File<input type="file" id="imp_file"></label>
     <p class="msg" id="m_imp"></p>
@@ -372,7 +509,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </details>
 
   <div class="card">
-    <h2>Items</h2>
+    <h2>Items<span class="fsum" id="sum_it"></span></h2>
     <div class="row" style="margin-bottom:10px">
       <label style="flex-basis:200px">Search<input id="q" type="search" placeholder="Name, model or serial no."></label>
       <label>Category<select id="f_cat"></select></label>
@@ -389,7 +526,7 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
   </div>
 
   <div class="card" id="logCard">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Stock log</h2><button class="b alt" id="expLog" type="button">Export CSV</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">Stock log<span class="fsum" id="sum_lg"></span></h2><button class="b alt" id="expLog" type="button">Export CSV</button></div>
     <p class="note" style="margin-top:0">Every stock in and stock out, with who recorded it.</p>
     <div class="row" style="margin-bottom:10px">
       <label>Done by<select id="lg_by"></select></label>
@@ -492,9 +629,12 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
     <p class="note" style="margin:10px 0 0">Absent means a working day with no check-in. Hours worked count only days with a check-out. Open days are shared by all admins.</p>
     <p class="msg" id="m_mr"></p>
   </div>
+  <div class="attgrid">
   <div class="card" id="markCard" hidden>
     <h2>Mark attendance</h2>
-    <p class="note" style="margin:0 0 4px">Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
+    <div class="clock"><b id="ck_time"></b><span id="ck_date"></span></div>
+    <span class="pill" id="ck_state"></span>
+    <p class="note" hidden>Signed in as <b id="meName">…</b></p><input id="who" type="hidden">
     <p class="offday" id="offNote" hidden></p>
     <div class="row" style="margin-top:12px">
       <button class="b big" id="cin" type="button">Check in</button>
@@ -512,6 +652,11 @@ table.stack.cards td:has(>.b+.b){flex-direction:row;flex-wrap:wrap;align-items:c
         <li>Check in from your phone, not a laptop (laptops have no GPS). Near a window or outdoors is fastest.</li>
       </ul>
     </details>
+  </div>
+  <div class="card" id="todayCard" hidden>
+    <h2>Today</h2>
+    <dl class="kv" id="todayKv"></dl>
+  </div>
   </div>
   <div class="card" id="myLogCard">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;flex:1 1 140px">My attendance log</h2><button class="b alt" id="expAtt" type="button">Export CSV</button></div>
@@ -704,10 +849,11 @@ let auth=null,unsubs=[];
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem('ls_'+k))||[]}catch(e){return[]}};
 const lsSet=(k,v)=>{try{localStorage.setItem('ls_'+k,JSON.stringify(v))}catch(e){}};
 const net=t=>{$('#netMsg').textContent=t||'';$('#netMsg').hidden=!t};
+const loaded=new Set(); // collections whose first answer has arrived (until then: grey placeholders)
 function watch(name,cb,q){
   if(db){let ref=db.collection(name);if(q)ref=q(ref);
-    unsubs.push(ref.onSnapshot(s=>{cb(s.docs.map(d=>d.data()))},e=>{console.warn(name,e);net('Could not load '+name+': '+(e&&e.code==='permission-denied'?'the database rules are blocking it. Check the Firestore rules.':(e&&e.message||e)))}));return}
-  L[name]=lsGet(name);subs[name]=cb;cb(L[name]);
+    unsubs.push(ref.onSnapshot(s=>{loaded.add(name);cb(s.docs.map(d=>d.data()))},e=>{loaded.add(name);if(myId)draw();console.warn(name,e);net('Could not load '+name+': '+(e&&e.code==='permission-denied'?'the database rules are blocking it. Check the Firestore rules.':(e&&e.message||e)))}));return}
+  L[name]=lsGet(name);subs[name]=cb;loaded.add(name);cb(L[name]);
 }
 const stopWatches=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 async function put(name,o){
@@ -719,7 +865,15 @@ async function del(name,id){
   L[name]=(L[name]||[]).filter(x=>x.id!==id);lsSet(name,L[name]);if(subs[name])subs[name](L[name]);
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const msg=(id,t,k)=>{const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
+/* success messages slide in at the bottom for a few seconds (pop-up messages); other messages stay next to what they are about */
+const SV_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+function toast(t){
+  const box=document.getElementById('toasts');if(!box||!t)return;
+  const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
+  el.innerHTML=`<div class="tb"><span class="ti">${SV_OK}</span><span></span></div><i></i>`;el.querySelector('.tb>span:last-child').textContent=t;
+  const go=()=>{if(el.isConnected)el.remove()};el.onclick=go;box.appendChild(el);while(box.children.length>3)box.firstElementChild.remove();setTimeout(go,4600);
+}
+const msg=(id,t,k)=>{const e=$(id);if(k==='good'&&t){toast(t);if(e){e.textContent='';e.className='msg'}return}if(!e)return;e.textContent=t;e.className='msg '+(k||'')};
 const fail=(id,e)=>msg(id,(e&&/permission[-_]denied/.test(e.code||''))?'You do not have permission to change this.':'Could not save: '+(e&&e.message||e),'err');
 const stackify=el=>{el.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.dataset.label||x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});queueFit()};
 /* Tables show as tables when they fit their box, and as cards when they don't (always cards on phones), so nothing needs sideways scrolling. */
@@ -772,6 +926,18 @@ function selectTab(t){
   window.scrollTo(0,0);fitTables();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
+
+/* ---------- loading placeholders and empty screens ---------- */
+const skRows=n=>Array.from({length:n},(_,i)=>`<div class="skrow" aria-hidden="true"><span class="sk" style="width:40px;height:40px;border-radius:8px"></span><span style="display:flex;flex-direction:column;gap:7px"><span class="sk" style="width:${[55,40,62,48][i%4]}%;height:12px"></span><span class="sk" style="width:30%;height:9px"></span></span><span class="sk" style="height:12px"></span><span class="sk" style="height:24px;border-radius:99px"></span></div>`).join('')+'<span class="sr-only" style="position:absolute;left:-9999px">Loading…</span>';
+const EI={box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',log:'<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',doc:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'};
+const emptyHtml=(ic,title,text,btns)=>`<div class="est"><span class="ei" aria-hidden="true">${EI[ic]}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btns?`<div class="row">${btns}</div>`:''}</div>`;
+// buttons on empty screens open the section that fills them
+const openCard=sel=>{const c=$(sel);if(!c)return null;if(c.tagName==='DETAILS')c.open=true;else if(c.classList.contains('closed'))setFold(c,c.dataset.fbox,false);fitTables();c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');return c};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+  if(g==='add'){openCard('#addCard');setTimeout(()=>$('#n_name').focus({preventScroll:true}),350)}
+  else if(g==='imp')openCard('#impCard');
+  else if(g==='mv'){selectTab('stock');openCard('[data-fbox="card:Record stock in"]');setTimeout(()=>$('#mv_find').focus({preventScroll:true}),350)}
+  else if(g==='att'){selectTab('att');openCard('#markCard')}});
 
 /* ---------- stock: items carry a qty and the serial numbers currently in stock ---------- */
 const opts=(a,sel)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]===sel?' selected':''}>${esc(x[1])}</option>`).join('');
@@ -883,16 +1049,17 @@ $('#addItem').onclick=async()=>{
 };
 
 function tableStock(){
+  if(!loaded.has('items')){$('#tbl').innerHTML=skRows(4);stockSums();return}
   const q=norm($('#q').value),c=$('#f_cat').value,st=$('#f_stk').value;
   const hitOf=i=>q?serOf(i).find(s=>norm(s).includes(q)):null;
   const withHist=new Set(moves.filter(m=>m.serials&&m.serials.length).map(m=>m.item));
   const r=items.filter(i=>(!c||i.cat===c)&&(!st||(st==='in'?i.qty>0:!(i.qty>0)))&&(!q||norm(i.name+' '+(i.sku||'')).includes(q)||hitOf(i))).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
-  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${fmtQ(i.qty,isWire(i))}</td><td>${!isWire(i)&&(n||withHist.has(i.id))?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td class="nw">${isAdmin?`<button class="b lnk" type="button" data-edit="${esc(i.id)}">Edit</button> `:''}<button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':'<p class="empty">No items yet. Tap Load product catalog to add every model with zero stock, open Add an item, or import a file.</p>');
+  $('#tbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>Model no.</th><th>Category</th><th class="n">Qty</th><th>Serial nos.</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>${r.slice(0,400).map(i=>{const n=serOf(i).length,h=hitOf(i);return `<tr><td>${esc(i.name)}${h?` <span class="tag">serial ${esc(h)}</span>`:''}</td><td class="full">${esc(i.sku)||'–'}</td><td>${esc(i.cat)}</td><td class="n">${fmtQ(i.qty,isWire(i))}</td><td>${!isWire(i)&&(n||withHist.has(i.id))?`<button class="b lnk" type="button" data-ser="${esc(i.id)}">${n?'View '+num.format(n):'History'}</button>`:'–'}</td><td class="n">${inr.format((i.qty||0)*(i.cost||0))}</td><td>${i.qty>0?'<span class="tag ok">In stock</span>':'<span class="tag bad">Out</span>'}</td><td class="nw">${isAdmin?`<button class="b lnk" type="button" data-edit="${esc(i.id)}">Edit</button> `:''}<button class="b del" type="button" data-del="${esc(i.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>${r.length>400?`<p class="note">Showing 400 of ${num.format(r.length)}. Search or filter to narrow the list.</p>`:''}`:(items.length?'<p class="empty">No items match.</p>':items.length?'<p class="empty">No items match. Try another word or clear the filters.</p>':emptyHtml('box','No items yet','Add your products one by one or import a stock list. Admins can also load the product catalog with zero stock.','<button class="b" type="button" data-go="add">Add an item</button><button class="b alt" type="button" data-go="imp">Import from a file</button>'));
   stackify($('#tbl'));
   $('#tbl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{b.dataset.s?del('items',b.dataset.del).catch(e=>fail('#m_list',e)):(b.dataset.s=1,b.textContent='Tap again to remove')});
   $('#tbl').querySelectorAll('[data-ser]').forEach(b=>b.onclick=()=>showSerials(b.dataset.ser));
   $('#tbl').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
-  mvPickView();
+  mvPickView();stockSums();
 }
 ['#q','#f_cat','#f_stk'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',tableStock));
 
@@ -902,7 +1069,7 @@ function showSerials(id){
   $('#ov_t').textContent=it.name+(it.sku?' · '+it.sku:'');
   $('#ov_b').innerHTML=`<p class="note" style="margin-top:0">${plural(have.length,'serial number')} in stock${loose>0?`, plus ${plural(loose,'unit')} without a serial number`:''}.</p>
     ${have.length?`<div class="row" style="margin-bottom:6px"><button class="b alt" id="ov_copy" type="button">Copy all</button></div><div class="chips" style="max-height:none">${have.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
-    ${hist.length?`<h2 style="margin-top:18px">History</h2><div class="tw"><table class="stack"><thead><tr><th>Serial numbers</th><th>In / out</th><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>${hist.slice(0,100).map(m=>`<tr><td class="wrap">${esc(m.serials.join(', '))}</td><td><span class="tag ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'In':'Out'} ${m.serials.length}</span></td><td class="nw">${when(m.at)}</td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td class="wrap">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+    ${hist.length?`<h2 style="margin-top:18px">History</h2><div class="tw"><table class="stack"><thead><tr><th>Serial numbers</th><th>In / out</th><th>When</th><th>By</th><th>Note</th></tr></thead><tbody>${hist.slice(0,100).map(m=>`<tr><td class="wrap">${esc(m.serials.join(', '))}</td><td><span class="tag ${m.type==='in'?'ok':'off'}">${m.type==='in'?'In':'Out'} ${m.serials.length}</span></td><td class="nw">${when(m.at)}</td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td class="wrap">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
   stackify($('#ov_b'));
   const cp=$('#ov_copy');if(cp)cp.onclick=()=>{navigator.clipboard.writeText(have.join('\n')).then(()=>cp.textContent='Copied',()=>cp.textContent='Could not copy')};
   $('#ov').hidden=false;$('#ov_x').focus();
@@ -910,6 +1077,17 @@ function showSerials(id){
 const closeOv=()=>{$('#ov').hidden=true};
 $('#ov_x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pvOv').hidden){closePreview();closeInv()}else if(!$('#ivOv').hidden)closeIv();else if(!$('#invOv').hidden)closeInv();else if(!$('#editOv').hidden)closeEdit();else if(!$('#impOv').hidden)impHide();else if(!$('#ov').hidden)closeOv()});
+
+/* ---------- summaries shown on closed Stock sections ---------- */
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';const d=Math.round(m/1440);return d+(d===1?' day ago':' days ago')};
+function stockSums(){
+  const lastIn=moves.filter(m=>m.type==='in').sort((a,b)=>b.at-a.at)[0];
+  $('#sum_mv').textContent=lastIn?`Last entry: ${fmtQ(lastIn.qty,lastIn.unit==='m')} × ${lastIn.name}, ${when(lastIn.at)}${lastIn.by?' by '+nameOf(lastIn.by):''}`:loaded.has('moves')?'No stock in recorded yet':'';
+  const units=items.filter(i=>!isWire(i)).reduce((a,i)=>a+(i.qty||0),0),out=items.filter(i=>!(i.qty>0)).length;
+  $('#sum_it').innerHTML=items.length?`${plural(items.length,'item')} · ${num.format(units)} units in stock${out?` <span class="tag bad">${num.format(out)} out of stock</span>`:''}`:loaded.has('items')?'No items yet':'';
+  const wk=Date.now()-7*864e5,nw=moves.filter(m=>m.at>=wk).length,last=moves.reduce((a,m)=>Math.max(a,m.at||0),0);
+  $('#sum_lg').textContent=moves.length?`${num.format(nw)} ${nw===1?'entry':'entries'} this week · last one ${ago(last)}`:loaded.has('moves')?'No entries yet':'';
+}
 
 /* ---------- duplicates: the same model (or same name, without a model) listed more than once ---------- */
 const dupGroups=()=>{const g={};items.forEach(i=>{const k=itemKey(i);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)};
@@ -939,12 +1117,13 @@ $('#dupGo').onclick=async()=>{
 /* ---------- stock log: every movement with who recorded it ---------- */
 let logLimit=100;
 const mvLabel=m=>m.type==='in'?'Stock in':m.type==='adj'?'Correction':m.inv?'Invoice':'Stock out';
-const mvTag=m=>m.type==='in'?'ok':m.type==='adj'?'':'warn';
+const mvTag=m=>m.type==='in'?'ok':m.type==='adj'?'warn':'off';
 const logRows=()=>{const by=$('#lg_by').value,t=$('#lg_type').value,q=norm($('#lg_q').value);return moves.filter(m=>(!by||(m.by||'')===by)&&(!t||m.type===t)&&(!q||norm([m.name,m.sku,m.note,(m.serials||[]).join(' ')].join(' ')).includes(q))).sort((a,b)=>b.at-a.at)};
 function logView(){
+  if(!loaded.has('moves')){$('#logTbl').innerHTML=skRows(3);$('#lg_more_w').hidden=true;return}
   $('#lg_by').innerHTML=opts([['','Everyone'],...allAccounts().map(a=>[a.id,a.name])],$('#lg_by').value);
   const all=logRows(),r=all.slice(0,logLimit);
-  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td class="nw">${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${moves.length?'No movements match.':'No stock movements yet.'}</p>`;
+  $('#logTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Item</th><th>When</th><th>Type</th><th class="n">Qty</th><th>Done by</th><th>Serial numbers</th><th>Note</th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}${m.sku?` <span class="sm">${esc(m.sku)}</span>`:''}</td><td class="nw">${when(m.at)}</td><td><span class="tag ${mvTag(m)}">${mvLabel(m)}</span></td><td class="n">${(m.type==='adj'&&m.qty>0?'+':'')+fmtQ(m.qty,m.unit==='m')}</td><td><b>${m.by?esc(nameOf(m.by)):'–'}</b></td><td class="wrap full">${m.serials&&m.serials.length?esc(m.serials.join(', ')):'–'}</td><td class="wrap full">${esc(m.note)||'–'}</td></tr>`).join('')}</tbody></table>`:moves.length?'<p class="empty">No movements match.</p>':emptyHtml('log','No stock log yet','Every time stock comes in or goes out, it is listed here with the date, the quantity and who did it.','<button class="b" type="button" data-go="mv">Record your first stock in</button>');
   stackify($('#logTbl'));
   $('#lg_more_w').hidden=all.length<=r.length;$('#lg_more').textContent=`Show ${num.format(Math.min(100,all.length-r.length))} more (${num.format(all.length-r.length)} older)`;
 }
@@ -955,6 +1134,7 @@ $('#expLog').onclick=()=>exportCsv('stock-log.csv',csv([['Date','Time','Item','M
 
 /* ---------- analytics ---------- */
 function dash(){
+  if(!loaded.has('items')){$('#dash').innerHTML=`<div class="kpis" aria-hidden="true">${'<div class="kpi"><span class="sk" style="width:55%;height:26px;margin-bottom:8px"></span><span class="sk" style="width:75%;height:10px"></span></div>'.repeat(6)}</div><div class="grid"><div class="card">${skRows(3)}</div><div class="card">${skRows(3)}</div></div>`;return}
   const inStock=items.filter(i=>i.qty>0),units=items.filter(i=>!isWire(i)).reduce((a,i)=>a+(i.qty||0),0),wireM=items.filter(isWire).reduce((a,i)=>a+(i.qty||0),0),val=items.reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0),serN=items.reduce((a,i)=>a+serOf(i).length,0);
   const byCat=CATS.map(c=>[c,items.filter(i=>i.cat===c).reduce((a,i)=>a+(i.qty||0)*(i.cost||0),0)]);
   const maxV=Math.max(1,...byCat.map(x=>x[1]));
@@ -969,17 +1149,31 @@ function dash(){
   const cover=i=>{const r=(out30[i.id]||0)/30;return r?Math.floor((i.qty||0)/r)+' days':'–'};
   const recent=moves.slice().sort((a,b)=>b.at-a.at).slice(0,8);
   const today=new Date().toLocaleDateString('sv'),mine=att.find(a=>a.uid===myId&&a.day===today),inToday=staff.filter(s=>att.some(a=>a.uid===s.id&&a.day===today)).length;
+  // small lines under the numbers
+  const net=moves.reduce((a,m)=>m.unit!=='m'&&now-m.at<=7*day?(m.type==='in'?a+m.qty:m.type==='out'?a-m.qty:a):a,0);
+  const netSub=moves.length?`<span class="ksub${net>0?' ok':''}">${net>0?'+':''}${num.format(net)} this week</span>`:'';
+  const notIn=staff.filter(s=>!att.some(a=>a.uid===s.id&&a.day===today));
+  const staffSub=isAdmin?(isOffDay(today)?'Off day':!staff.length?'':!notIn.length?'Everyone is in':notIn.length<=2?notIn.map(s=>nameOf(s.id)).join(', ')+' not in yet':plural(notIn.length,'person')+' not in yet'):(mine&&mine.outAt?'Checked out at '+tm(mine.outAt):mine?'Checked in':'');
+  // stock in and out, week by week for the last 4 weeks (the last one ends today)
+  const wk0=start-27*day,weeks=[0,1,2,3].map(k=>({s:wk0+k*7*day,in:0,out:0}));
+  moves.forEach(m=>{if((m.type!=='in'&&m.type!=='out')||m.unit==='m')return;const k=Math.floor((m.at-wk0)/(7*day));if(k>=0&&k<4)weeks[k][m.type]+=m.qty});
+  const maxW=Math.max(1,...weeks.flatMap(w=>[w.in,w.out]));
+  const dm=d=>d.getDate()+' '+d.toLocaleDateString([], {month:'short'});
+  const wkLab=w=>{const a=new Date(w.s),b=new Date(w.s+6*day);return a.getMonth()===b.getMonth()?a.getDate()+'–'+dm(b):dm(a)+'–'+dm(b)};
+  // staff present each day this month (admins)
+  const curM=today.slice(0,7),pres=isAdmin?monthDays(curM).filter(d=>d<=today).map(d=>{const n=staff.filter(s=>att.some(a=>a.uid===s.id&&a.day===d)).length;return{d,n,off:isOffDay(d)&&!n}}):[];
   $('#dash').innerHTML=`<div class="kpis">
     <div class="kpi"><b>${num.format(inStock.length)}</b><span>Products in stock</span></div>
-    <div class="kpi"><b>${num.format(units)}</b><span>Units in stock</span></div>
+    <div class="kpi"><b>${num.format(units)}</b><span>Units in stock</span>${netSub}</div>
     <div class="kpi"><b>${inr.format(val)}</b><span>Stock value</span></div>
     <div class="kpi"><b>${num.format(serN)}</b><span>Serial numbers in stock</span></div>
     <div class="kpi"><b>${fmtQ(wireM,true)}</b><span>Wire in stock</span></div>
-    <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):isOffDay(todayStr())?'Off today':'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span></div></div>
+    <div class="kpi"><b>${isAdmin?`${inToday} / ${staff.length}`:(mine?tm(mine.inAt):isOffDay(todayStr())?'Off today':'Not yet')}</b><span>${isAdmin?'Staff in today':'Your check-in today'}</span>${staffSub?`<span class="ksub${staffSub==='Everyone is in'?' ok':''}">${esc(staffSub)}</span>`:''}</div></div>
   <div class="grid">
    <div class="card"><h2>Stock value by category</h2>${items.length?byCat.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(1,v/maxV*100)}%"></i><span>${inr.format(v)}</span></div>`).join(''):'<p class="empty">Add items to see value by category.</p>'}</div>
-   <div class="card"><h2>Units in and out, last 14 days</h2><div class="cols">${days.map(d=>`<div><span><i class="in" style="height:${d.in/maxD*100}%" title="In ${d.in}"></i><i class="out" style="height:${d.out/maxD*100}%" title="Out ${d.out}"></i></span>${new Date(d.s).getDate()}</div>`).join('')}</div><p class="note"><span class="tag ok">In</span> received &nbsp;<span class="tag warn">Out</span> issued</p></div>
+   <div class="card"><h2>Stock in and out, last 4 weeks</h2><div class="legend"><span><i class="cin"></i>In</span><span><i class="cout"></i>Out</span></div><div class="wk">${weeks.map(w=>`<div class="g"><div class="c" title="In ${num.format(w.in)}">${num.format(w.in)}<i class="cin" style="height:${Math.round(w.in/maxW*140)}px"></i></div><div class="c" title="Out ${num.format(w.out)}">${num.format(w.out)}<i class="cout" style="height:${Math.round(w.out/maxW*140)}px"></i></div></div>`).join('')}</div><div class="wkl">${weeks.map(w=>`<span>${wkLab(w)}</span>`).join('')}</div></div>
   </div>
+  ${isAdmin&&staff.length?`<div class="card"><h2>Staff present each day, ${esc(monthLabel(curM))}</h2><div class="legend"><span><i class="cpr"></i>Present (of ${staff.length})</span><span><i class="coff"></i>Off day</span></div><div class="pd">${pres.map(p=>`<div class="c" title="${esc(dayLabel(p.d))}: ${p.off?'off day':p.n+' present'}">${p.off?'off':p.n}<i class="${p.off?'coff':'cpr'}" style="height:${p.off?14:Math.max(2,Math.round(p.n/staff.length*130))}px"></i></div>`).join('')}</div><div class="pdl">${pres.map(p=>`<span>${+p.d.slice(8)}</span>`).join('')}</div></div>`:''}
   <div class="grid">
    <div class="card"><h2>Recent stock movements</h2><p class="note" style="margin:-6px 0 8px">Full history with names is in Stock › Stock log.</p>${recent.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>By</th><th>When</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.name)}${m.serials&&m.serials.length?` <span class="sm">${m.serials.length} serial${m.serials.length===1?'':'s'}</span>`:''}</td><td class="n"><span class="tag ${mvTag(m)}">${m.type==='in'||m.type==='adj'&&m.qty>0?'+':'−'}${fmtQ(Math.abs(m.qty),m.unit==='m')}</span></td><td>${m.by?esc(nameOf(m.by)):'–'}</td><td>${when(m.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No stock movements yet.</p>'}</div>
    <div class="card"><h2>Most issued, last 30 days</h2>${top.length?`<div class="tw"><table><thead><tr><th>Item</th><th class="n">Issued</th><th class="n">Cover left</th></tr></thead><tbody>${top.map(([i,q])=>`<tr><td>${esc(i.name)}</td><td class="n">${q}</td><td class="n">${cover(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Items sold on invoices show here.</p>'}</div>
@@ -1067,8 +1261,9 @@ $('#cin').onclick=()=>mark('in');$('#cout').onclick=()=>mark('out');
 $('#att_force').onclick=()=>{if(pendingLoc)mark(pendingLoc.kind,true)};
 const hrs=a=>a.outAt?((a.outAt-a.inAt)/36e5).toFixed(1):'–';
 function attView(){
+  if(!loaded.has('attendance')){$('#attTbl').innerHTML=skRows(3);return}
   const r=visibleAtt().slice().sort((a,b)=>b.inAt-a.inAt).slice(0,200).map(a=>a.editedBy?{...a,day:a.day+' · edited by '+nameOf(a.editedBy)}:a);
-  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td class="nw">${tm(a.inAt)}</td><td class="nw">${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No attendance recorded yet.</p>';
+  $('#attTbl').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Date</th><th>Name</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th></tr></thead><tbody>${r.map(a=>`<tr><td>${esc(a.day)}</td><td>${esc(nameOf(a.uid))}</td><td class="nw">${tm(a.inAt)}</td><td class="nw">${tm(a.outAt)}</td><td class="n">${hrs(a)}</td><td class="wrap full">${locCell(a.inLoc)}</td></tr>`).join('')}</tbody></table>`:isAdmin?'<p class="empty">No attendance recorded yet.</p>':emptyHtml('pin','No attendance yet','Check in when you start work, and each day will be listed here with your times and location.');
   stackify($('#attTbl'));
 }
 
@@ -1290,7 +1485,7 @@ $('#imp_go').onclick=async()=>{
 
 /* ---------- partner requests: each admin sees only the requests sent to them ---------- */
 let requests=[],customers=[],dirSent='',reqKeys=[];
-const REQ_ST={new:['New','warn'],seen:['Seen',''],updated:['Updated by partner','warn'],sentback:['Sent back','bad'],quoted:['Quotation sent','ok'],invoiced:['Invoiced','ok'],closed:['Closed','']};
+const REQ_ST={new:['New',''],seen:['Seen','warn'],updated:['Updated by partner',''],sentback:['Sent back','off'],quoted:['Quotation sent','ok'],invoiced:['Invoiced','ok'],closed:['Closed','off']};
 function publishAdmins(){
   if(!db||!isAdmin)return;
   // only admins who have signed in at least once; if two logins carry the same name, the first one (admin, admin1, admin2, ...) is used
@@ -1381,7 +1576,7 @@ function reqView(){
   $('#dupSum').innerHTML=nd?`<div class="dupbox" style="margin-top:0"><b>${plural(nd,'request')} ${nd===1?'shares':'share'} a project name, customer name, bid number or tender number with another partner’s request.</b> Look for “Possible duplicate” below.</div>`:'';
   const groups=[];r.forEach(x=>{let g=groups.find(y=>y.cust===x.cust);if(!g)groups.push(g={cust:x.cust,shown:[]});g.shown.push(x)});
   const byLatest=(a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at);
-  $('#reqList').innerHTML=groups.length?groups.map(g=>partnerGroupHtml(g.cust,g.shown,mine.filter(x=>x.cust===g.cust).sort(byLatest))).join(''):`<p class="empty">${mine.length?(qq?'Nothing matches your search.':'No requests with this status.'):'No partner requests yet.'}</p>`;
+  $('#reqList').innerHTML=groups.length?groups.map(g=>partnerGroupHtml(g.cust,g.shown,mine.filter(x=>x.cust===g.cust).sort(byLatest))).join(''):(mine.length?`<p class="empty">${qq?'Nothing matches your search.':'No requests with this status.'}</p>`:emptyHtml('doc','No partner requests yet','When a partner sends a request to you from the partner portal, it shows here with their project details.'));
   $('#req_open').hidden=$('#req_close').hidden=!groups.length;fitTables();
 }
 const reqOf=el=>{const c=el.closest('[data-rq]');return c?requests.find(x=>x.id===c.dataset.rq):null};
@@ -1473,7 +1668,7 @@ function showLogin(c,fresh,quiet){
 function custView(){
   if(!isAdmin)return;
   const r=customers.slice().sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr><td>${esc(c.name)}${c.active===false?' <span class="tag bad">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cproj="${esc(c.id)}">Projects${(n=>n?` (${n})`:'')(requests.filter(r=>r.admin===myId&&r.cust===c.id).length)}</button> <button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
+  $('#custList').innerHTML=r.length?`<table class="stack s3"><thead><tr><th>Partner</th><th>Login</th><th>Company</th><th>Phone</th><th></th></tr></thead><tbody>${r.map(c=>`<tr data-cid="${esc(c.id)}"><td>${esc(c.name)}${c.active===false?' <span class="tag off">Off</span>':''}</td><td>${esc(c.username)}</td><td>${esc(c.company)||'–'}</td><td>${esc(c.phone)||'–'}</td><td class="nw"><button class="b lnk" type="button" data-cproj="${esc(c.id)}">Projects${(n=>n?` (${n})`:'')(requests.filter(r=>r.admin===myId&&r.cust===c.id).length)}</button> <button class="b lnk" type="button" data-cv="${esc(c.id)}">View login</button> <button class="b del" type="button" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No partners yet.</p>';
   stackify($('#custList'));
   if(shownCust&&!$('#cu_new').hidden){const c=customers.find(x=>x.id===shownCust.id);if(c&&(c.pw||'')!==shownCust.pw)showLogin(c,false,true)}
 }
@@ -1541,7 +1736,7 @@ function mgrView(){
   if(!isAdmin)return;
   if(!db){$('#mgrList').innerHTML='<p class="empty" style="margin:0">Product manager logins need the shared database.</p>';return}
   const r=managers.slice().sort((a,b)=>(a.at||0)-(b.at||0));
-  $('#mgrList').innerHTML=mgrErr?`<p class="msg err" style="margin:0">${esc(mgrErr)}</p>`:r.length?`<table class="stack"><thead><tr><th>Name</th><th>Login</th><th>Access</th><th></th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${m.active?'<span class="tag ok">On</span>':'<span class="tag bad">Off</span>'}</td><td class="nw"><button class="b ${m.active?'del':'lnk'}" type="button" data-ma="${esc(m.id)}">${m.active?'Switch off':'Switch on'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty" style="margin:0">No product manager logins yet.</p>';
+  $('#mgrList').innerHTML=mgrErr?`<p class="msg err" style="margin:0">${esc(mgrErr)}</p>`:r.length?`<table class="stack"><thead><tr><th>Name</th><th>Login</th><th>Access</th><th></th></tr></thead><tbody>${r.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${m.active?'<span class="tag ok">On</span>':'<span class="tag off">Off</span>'}</td><td class="nw"><button class="b ${m.active?'del':'lnk'}" type="button" data-ma="${esc(m.id)}">${m.active?'Switch off':'Switch on'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty" style="margin:0">No product manager logins yet.</p>';
   stackify($('#mgrList'));
   $('#mgrList').querySelectorAll('[data-ma]').forEach(b=>b.onclick=async()=>{const m=managers.find(x=>x.id===b.dataset.ma);if(!m)return;
     if(m.active&&!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to switch off';return}
@@ -1932,7 +2127,7 @@ function boardView(){
   $('#ad_next').disabled=isToday;$('#ad_today').disabled=isToday;
   const recs=att.filter(a=>a.day===D),ids=uniq([...staff.map(s=>s.id),...recs.map(a=>a.uid)]);
   const off=isOffDay(D);
-  const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(off?['Off day','']:isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
+  const rows=ids.map(id=>{const a=recs.find(x=>x.uid===id),st=!a?(off?['Off day','off']:isToday?['Not in yet','warn']:['Absent','bad']):a.outAt?(isToday?['Left','ok']:['Present','ok']):(isToday?['In','ok']:['No check-out','warn']);return{id,a,st}});
   const came=rows.filter(r=>r.a).length;
   $('#ad_sum').textContent=`${dayLabel(D)}${isToday?' (today)':''}${off?' · off day':''}: ${came} of ${staff.length} staff checked in.`;
   $('#board').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Check-in location</th><th></th></tr></thead><tbody>${rows.map(({id,a,st})=>`<tr><td>${esc(nameOf(id))}</td><td><span class="tag ${st[1]}">${st[0]}</span>${a&&a.editedBy?`<div class="sm">Edited by ${esc(nameOf(a.editedBy))}</div>`:''}</td><td>${a?tm(a.inAt):'–'}</td><td>${a?tm(a.outAt):'–'}</td><td class="n">${a?hrs(a):'–'}</td><td class="wrap full">${a?locCell(a.inLoc):'–'}</td><td class="nw"><button class="b lnk" type="button" data-aed="${esc(id)}">Edit</button></td></tr>`).join('')}</tbody></table>`;
@@ -1992,9 +2187,25 @@ function markView(){
   $('#markCard').classList.toggle('isoff',off);
   $('#offNote').hidden=!off;
   if(off)$('#offNote').textContent=`Today (${dOf(d).toLocaleDateString([], {weekday:'long'})}) is an off day, so check-in is closed. It opens if an admin makes today an open day.`;
-  $('#cin').disabled=off;$('#cout').disabled=off&&!(ex&&!ex.outAt); // someone already checked in can still check out
+  // one big button: Check in until you have, then Check out; nothing once you have checked out
+  const inNow=!!(ex&&!ex.outAt);
+  $('#cin').hidden=!!ex;$('#cout').hidden=!inNow;
+  $('#cin').disabled=off;$('#cout').disabled=false; // someone already checked in can still check out on a day turned off
+  const st=$('#ck_state');
+  if(ex&&ex.outAt){st.className='pill ok';st.textContent=`Checked out at ${tm(ex.outAt)} · ${dur(ex.outAt-ex.inAt)} today`}
+  else if(inNow){st.className='pill ok';st.textContent=`Checked in at ${tm(ex.inAt)} · ${dur(Date.now()-ex.inAt)} so far`}
+  else{st.className='pill';st.textContent=off?'Off day':'Not checked in yet'}
+  clockTick();todayView(ex);
 }
-setInterval(()=>{if(myId&&!isAdmin)markView()},60e3); // a new day starts while the app is open
+const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' m':Math.floor(m/60)+' h '+(m%60)+' m'};
+function clockTick(){const n=new Date();$('#ck_time').textContent=n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#ck_date').textContent=n.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})}
+function todayView(ex){
+  const show=!!myId&&!isAdmin;$('#todayCard').hidden=!show;if(!show)return;
+  const L=ex&&ex.inLoc;
+  const rows=[['Checked in',ex?tm(ex.inAt):'–'],['Location',L&&L.lat!=null?locText(L)+(L.acc?' · ±'+fmtAcc(L.acc):''):'–'],['Checked out',ex&&ex.outAt?tm(ex.outAt):'–'],[ex&&ex.outAt?'Hours today':'Hours so far',ex?dur((ex.outAt||Date.now())-ex.inAt):'–']];
+  $('#todayKv').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+}
+setInterval(()=>{if(myId&&!isAdmin)markView()},15e3); // the clock, the time so far, and a new day starting while the app is open
 const wkLabel=d=>dOf(d).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
 // Everything the screen and the downloads show for a month. Days after today are left out.
 function monthData(M){
@@ -2021,7 +2232,7 @@ function monthView(){
   const M=inp.value;$('#mr_next').disabled=M===cur;
   const R=monthData(M),open=openDays();
   $('#mr_sum').textContent=`${R.label}${R.so?' (so far)':''} · ${plural(R.working,'working day')}${R.so?' · today isn\'t counted as absent until it\'s over':''}`;
-  $('#mreport').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th class="n">Working days</th><th class="n">Present</th><th class="n">Absent</th><th class="n">Hours worked</th><th>Download</th></tr></thead><tbody>${R.people.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.working}</td><td class="n">${r.present}${r.offWorked?`<div class="sm">+${plural(r.offWorked,'off day')} worked</div>`:''}</td><td class="n">${r.absent?`<span class="tag warn">${r.absent}</span>`:'0'}</td><td class="n">${r.hrs.toFixed(1)} h${r.noOut?`<div class="sm">${plural(r.noOut,'day')} without check-out not counted</div>`:''}</td><td class="nw"><button class="b lnk" type="button" data-mdl="pdf" data-uid="${esc(r.id)}">PDF</button> <button class="b lnk" type="button" data-mdl="xlsx" data-uid="${esc(r.id)}">Excel</button></td></tr>`).join('')}</tbody></table>`;
+  $('#mreport').innerHTML=`<table class="stack s3"><thead><tr><th>Person</th><th class="n">Working days</th><th class="n">Present</th><th class="n">Absent</th><th class="n">Hours worked</th><th>Download</th></tr></thead><tbody>${R.people.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.working}</td><td class="n">${r.present}${r.offWorked?`<div class="sm">+${plural(r.offWorked,'off day')} worked</div>`:''}</td><td class="n">${r.absent?`<span class="tag bad">${r.absent}</span>`:'0'}</td><td class="n">${r.hrs.toFixed(1)} h${r.noOut?`<div class="sm">${plural(r.noOut,'day')} without check-out not counted</div>`:''}</td><td class="nw"><button class="b lnk" type="button" data-mdl="pdf" data-uid="${esc(r.id)}">PDF</button> <button class="b lnk" type="button" data-mdl="xlsx" data-uid="${esc(r.id)}">Excel</button></td></tr>`).join('')}</tbody></table>`;
   stackify($('#mreport'));
   $('#mr_wk').innerHTML=monthDays(M).filter(isWeekend).map(d=>{const on=open.has(d);return `<button type="button" class="chip${on?' on':''}" data-wk="${d}" aria-pressed="${on}">${esc(wkLabel(d))} · ${on?'Open':'Off'}</button>`}).join('');
 }
@@ -2094,10 +2305,12 @@ function applyUser(){
   myName=acct(myId).name;
   $('#who').value=myName;
   $('#meName').textContent=myName;
-  $('#hdrName').innerHTML=esc(myName)+(isAdmin?'<span class="sia"> (admin)</span>':'');
+  $('#hdrName').textContent=myName;$('#hdrRole').textContent=isAdmin?'Admin':'Staff';
+  $('#acctIni').textContent=myName.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase()||'?';
+  $('#acctBtn').setAttribute('aria-label','Account menu for '+myName);$('#acctBtn').title=myName;
 }
 function startData(){
-  stopWatches();
+  stopWatches();loaded.clear();
   watch('items',a=>{items=a;draw()});
   watch('moves',a=>{moves=a;draw()});
   watch('attendance',a=>{att=a;draw()},(db&&!isAdmin)?r=>r.where('uid','==',myId):null);
@@ -2119,16 +2332,16 @@ function enter(u){
   ['#m_add','#m_mv','#m_list','#m_att','#m_imp','#m_team','#m_pw','#m_login'].forEach(id=>msg(id,''));
   $('#ad_date').value=todayStr();
   startData();selectTab('dash');render();teamView();addSync();$('#sellerCard').hidden=!isAdmin||!INVOICES_ON;$('#invCard').hidden=!INVOICES_ON;$('#stockOutNote').hidden=!INVOICES_ON;$('#tabInv').hidden=!isAdmin&&!INVOICES_ON;$('#reqCard').hidden=!isAdmin;$('#custCard').hidden=!isAdmin;$('#mgrCard').hidden=!isAdmin;mgrView();sellerView();
-  $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('main').hidden=false;
+  $('#login').hidden=true;$('nav').hidden=false;$('#whoBox').hidden=false;$('#gsWrap').hidden=false;$('main').hidden=false;
   document.body.classList.add('authed');
 }
 function leave(note){
   stopWatches();closeOv();impClear();$('#mv_find').value='';closePreview();closeInv();closeIv();closeEdit();invoices=[];sellerDoc={};sellerDirty=false;selfListed=false;requests=[];customers=[];reqKeys=[];Object.keys(reqDraft).forEach(k=>delete reqDraft[k]);reqEditing.clear();Object.keys(reqPanel).forEach(k=>delete reqPanel[k]);managers=[];mgrErr='';dirSent='';$('#cu_new').hidden=true;$('#cu_creds').textContent='';$('#pm_new').hidden=true;$('#pm_creds').textContent='';setCatalog(window.PORTFOLIO||[]);
   if(db){items=[];moves=[];att=[];acctDocs=[]}
   sess=null;storeSess();isAdmin=false;myId=null;myName='';
-  $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#login').hidden=false;
+  $('main').hidden=true;$('nav').hidden=true;$('#whoBox').hidden=true;$('#gsWrap').hidden=true;menuOpen(false);gsClose();$('#gs').value='';$('header').classList.remove('gsopen');loaded.clear();$('#login').hidden=false;
   document.body.classList.remove('authed');
-  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#q','#n_name','#n_sku','#inv_q'].forEach(s=>$(s).value='');['#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#ad_date').value='';
+  ['#attTbl','#board','#roster','#dash','#tbl','#logTbl'].forEach(s=>$(s).innerHTML='');['#lg_q','#mv_note','#q','#n_name','#n_sku','#inv_q','#req_q'].forEach(s=>$(s).value='');['#lg_by','#lg_type','#f_cat','#f_stk'].forEach(s=>$(s).selectedIndex=0);$('#mv_qty').value=1;logLimit=100;$('#ad_date').value='';
   ['#pw_cur','#pw_new','#pw_new2','#l_pass','#mv_ser','#n_ser'].forEach(s=>$(s).value='');
   msg('#m_login',note||'',note?'err':'');
 }
@@ -2167,6 +2380,7 @@ function applyTheme(t,pick){
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#ff9000':'#ff9000';
   const b=$('#themeBtn');b.innerHTML=(t==='dark'?ICON_SUN:ICON_MOON)+`<span class="tl2">${t==='dark'?'Light':'Dark'}</span>`;
   b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');b.title=b.getAttribute('aria-label');
+  const mt=document.getElementById('mTheme');if(mt)mt.setAttribute('aria-checked',String(t==='dark'));
 }
 $('#themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
 applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
@@ -2176,9 +2390,9 @@ let instEvt=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const UA=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAndroid=/android/i.test(UA);
 const ICON_SHARE='<span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span>',ICON_DOTS='<b>⋮</b>';
-function installView(){$('#installBtn').hidden=isStandalone()}
+function installView(){$('#installBtn').hidden=$('#mInstall').hidden=isStandalone()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;installView()});
-addEventListener('appinstalled',()=>{instEvt=null;$('#installBtn').hidden=true;closeOv()});
+addEventListener('appinstalled',()=>{instEvt=null;$('#installBtn').hidden=$('#mInstall').hidden=true;closeOv()});
 function installHelp(){
   let h;
   if(isIOS){
@@ -2201,11 +2415,90 @@ function installHelp(){
   $('#ov_b').innerHTML=h+'<p class="note" style="margin-bottom:0">Open it from the new icon and sign in once. It opens full screen, like any other app.</p>';
   $('#ov').hidden=false;$('#ov_x').focus();
 }
-$('#installBtn').onclick=async()=>{
+async function doInstall(){
   if(!instEvt)return installHelp();
   const e=instEvt;instEvt=null;
-  try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')$('#installBtn').hidden=true}catch(x){installHelp()}
-};
+  try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')$('#installBtn').hidden=$('#mInstall').hidden=true}catch(x){installHelp()}
+}
+$('#installBtn').onclick=doInstall;
+
+/* ---------- account menu: name, install, dark mode and sign out behind the initials ---------- */
+function menuOpen(o){
+  const m=$('#acctMenu');m.hidden=!o;$('#acctBtn').setAttribute('aria-expanded',String(o));
+  if(o){const f=m.querySelector('.mi:not([hidden])');if(f)f.focus()}
+}
+$('#acctBtn').onclick=()=>menuOpen($('#acctMenu').hidden);
+$('#mInstall').onclick=()=>{menuOpen(false);doInstall()};
+$('#mTheme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
+$('#acctMenu').addEventListener('keydown',e=>{
+  const it=[...$('#acctMenu').querySelectorAll('.mi:not([hidden])')],i=it.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.stopPropagation();menuOpen(false);$('#acctBtn').focus()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=it[(i+(e.key==='ArrowDown'?1:it.length-1)+it.length)%it.length];if(n)n.focus()}
+  else if(e.key==='Tab'){menuOpen(false)}
+});
+document.addEventListener('click',e=>{
+  if(!$('#acctMenu').hidden&&!e.target.closest('#whoBox'))menuOpen(false);
+  if(!$('#gsList').hidden&&!e.target.closest('#gsWrap'))gsClose();
+});
+
+/* ---------- the header shrinks to a thin bar once you scroll down ---------- */
+let slimOn=false;
+const slimCheck=()=>{const y=window.scrollY,on=slimOn?y>20:y>140;if(on!==slimOn){slimOn=on;$('header').classList.toggle('slim',on)}};
+addEventListener('scroll',slimCheck,{passive:true});
+
+/* ---------- one search box: items, serial numbers, partners, requests and the stock log ---------- */
+const GS_MAX=4;let gsHits=[],gsSel=-1;
+function gsResults(q){
+  const n=norm(q),out=[];if(n.length<2)return out;
+  const add=(group,list)=>{if(list.length)out.push({group,list})};
+  add('Items',items.filter(i=>norm(i.name+' '+(i.sku||'')).includes(n)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,GS_MAX).map(i=>({t:i.name,s:[i.sku,(isWire(i)?fmtQ(i.qty||0,true):plural(i.qty||0,'unit'))+' in stock'].filter(Boolean).join(' · '),tag:i.qty>0?['In stock','ok']:['Out of stock','bad'],go:()=>gsGoItem(i.sku||i.name)})));
+  const sers=[];
+  for(const i of items){for(const x of serOf(i)){if(norm(x).includes(n)){sers.push({t:x,s:i.name+(i.sku?' · '+i.sku:''),tag:['In stock','ok'],go:()=>gsGoItem(x)});if(sers.length>=GS_MAX)break}}if(sers.length>=GS_MAX)break}
+  add('Serial numbers',sers);
+  if(isAdmin){
+    add('Partners',customers.filter(c=>norm([c.name,c.company,c.username,c.phone].join(' ')).includes(n)).slice(0,GS_MAX).map(c=>({t:c.name,s:[c.company,c.phone].filter(Boolean).join(' · ')||c.username,tag:c.active===false?['Off','off']:null,go:()=>gsGoPartner(c.id)})));
+    add('Requests',requests.filter(r=>r.admin===myId&&(()=>{const pj=r.project||{};return norm([r.custName,r.company,r.custUser,pj.name,pj.customer,pj.bid,pj.tender].join(' ')).includes(n)})()).sort((a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at)).slice(0,GS_MAX).map(r=>({t:(r.project&&r.project.name)||'Request',s:`From ${r.custName||r.custUser||'a partner'} · ${when(r.at)}`,tag:REQ_ST[r.status]||null,go:()=>gsGoReq(r)})));
+  }
+  add('Stock log',moves.filter(m=>norm([m.name,m.sku,m.note,(m.serials||[]).join(' ')].join(' ')).includes(n)).sort((a,b)=>b.at-a.at).slice(0,GS_MAX).map(m=>({t:`${mvLabel(m)}: ${m.unit==='m'?fmtQ(m.qty,true):num.format(m.qty)} × ${m.name}`,s:[when(m.at),m.by?nameOf(m.by):'',m.note].filter(Boolean).join(' · '),tag:null,go:()=>gsGoLog(q)})));
+  return out;
+}
+function gsView(){
+  const q=$('#gs').value,L=$('#gsList');
+  if(norm(q).length<2){gsHits=[];return gsClose()}
+  const groups=gsResults(q);gsHits=groups.flatMap(g=>g.list);gsSel=gsHits.length?0:-1;let k=0;
+  L.innerHTML=groups.length?groups.map(g=>`<div class="gsg">${esc(g.group)}</div>`+g.list.map(h=>{const i=k++;return `<button type="button" class="gsi" role="option" id="gs_${i}" data-gi="${i}" aria-selected="${i===gsSel}" tabindex="-1"><span><b>${esc(h.t)}</b>${h.s?`<span class="sm">${esc(h.s)}</span>`:''}</span>${h.tag?`<span class="tag ${h.tag[1]}">${esc(h.tag[0])}</span>`:''}</button>`}).join('')).join(''):`<div class="gsnone">Nothing found for “${esc(q.trim())}”.</div>`;
+  L.hidden=false;$('#gs').setAttribute('aria-expanded','true');
+  if(gsSel>=0)$('#gs').setAttribute('aria-activedescendant','gs_'+gsSel);else $('#gs').removeAttribute('aria-activedescendant');
+}
+function gsClose(){$('#gsList').hidden=true;$('#gs').setAttribute('aria-expanded','false');$('#gs').removeAttribute('aria-activedescendant')}
+function gsPick(i){const h=gsHits[i];if(!h)return;gsClose();$('#gs').value='';$('#gs').blur();$('header').classList.remove('gsopen');$('#gsBtn').setAttribute('aria-expanded','false');h.go()}
+$('#gs').addEventListener('input',gsView);
+$('#gs').addEventListener('focus',()=>{if(norm($('#gs').value).length>=2)gsView()});
+$('#gs').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!gsHits.length)return;e.preventDefault();gsSel=(gsSel+(e.key==='ArrowDown'?1:gsHits.length-1))%gsHits.length;
+    $('#gsList').querySelectorAll('.gsi').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.gi===gsSel)));
+    const b=$('#gs_'+gsSel);if(b){b.scrollIntoView({block:'nearest'});$('#gs').setAttribute('aria-activedescendant',b.id)}
+  }else if(e.key==='Enter'){e.preventDefault();if(gsSel>=0)gsPick(gsSel)}
+  else if(e.key==='Escape'){e.stopPropagation();if(!$('#gsList').hidden)gsClose();else{$('#gs').value='';$('#gs').blur();$('header').classList.remove('gsopen')}}
+});
+$('#gsList').addEventListener('mousedown',e=>e.preventDefault()); // keep the typing in the box
+$('#gsList').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(b)gsPick(+b.dataset.gi)});
+$('#gsBtn').onclick=()=>{const o=!$('header').classList.contains('gsopen');$('header').classList.toggle('gsopen',o);$('#gsBtn').setAttribute('aria-expanded',String(o));if(o)$('#gs').focus();else gsClose()};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')&&myId){e.preventDefault();if(PHONE.matches){$('header').classList.add('gsopen');$('#gsBtn').setAttribute('aria-expanded','true')}$('#gs').focus();$('#gs').select()}});
+$('#gsKbd').textContent=/Mac|iPhone|iPad/i.test(navigator.platform||navigator.userAgent||'')?'⌘ K':'Ctrl K';
+function gsGoItem(q){selectTab('stock');$('#q').value=q;$('#f_cat').value='';$('#f_stk').value='';tableStock();openCard('[data-fbox="card:Items"]')}
+function gsGoLog(q){selectTab('stock');$('#lg_q').value=q.trim();$('#lg_by').value='';$('#lg_type').value='';logLimit=100;logView();openCard('#logCard')}
+function gsGoPartner(id){
+  selectTab('team');custView();const c=$('#custCard');if(c.classList.contains('closed'))setFold(c,c.dataset.fbox,false);fitTables();
+  const tr=$(`#custList [data-cid="${CSS.escape(id)}"]`);(tr||c).scrollIntoView({behavior:'smooth',block:'center'});
+  if(tr){tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
+}
+function gsGoReq(r){
+  selectTab('inv');$('#req_f').value='';$('#req_q').value=(r.project&&r.project.name)||r.custName||'';
+  delete folded['pg:'+r.cust];delete folded['rq:'+r.id];saveFold();setFold($('#reqCard'),'card:reqCard',false);reqView();
+  const box=$(`#reqList [data-rq="${CSS.escape(r.id)}"]`);if(box){box.scrollIntoView({behavior:'smooth',block:'start'});box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash')}
+}
 installView();matchMedia('(display-mode: standalone)').addEventListener('change',installView);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
