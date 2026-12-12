@@ -419,9 +419,16 @@ tr.flash>td{animation:flashbg 2s ease-out}
 main .card{scroll-margin-top:72px}
 @media (max-width:720px){.pd,.pdl{gap:2px}.pd .c,.pdl{font-size:9px}.wk .c i{width:16px}.clock b{font-size:38px}}
 @keyframes flashcard{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 3px transparent}}
+/* offline notice: a thin bar on top while the connection is down */
+.offbar{position:fixed;top:0;left:0;right:0;z-index:95;min-height:34px;display:flex;align-items:center;justify-content:center;gap:8px;padding:env(safe-area-inset-top,0px) 12px 0;background:#1f1f1f;color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.2}
+:root[data-theme="dark"] .offbar{background:#3a3734}
+.offbar svg{width:16px;height:16px;flex:none;fill:none;stroke:#ff9000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.isoff{padding-top:calc(34px + env(safe-area-inset-top,0px))}
+body.isoff header{top:34px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
+<div class="offbar" id="offBar" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 4-2.3M15.3 10.4A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><span>No internet · showing the last loaded data</span></div>
 <header>
   <div class="brand">
     <div class="brandrow"><h1 class="brandline"><img class="lm" src="logo-mark.png" alt="" width="80" height="50"></h1><span class="brandtxt">Centralised Inventory</span></div>
@@ -2501,6 +2508,12 @@ function gsGoReq(r){
 }
 installView();matchMedia('(display-mode: standalone)').addEventListener('change',installView);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- offline notice ---------- */
+function netView(){const off=navigator.onLine===false;$('#offBar').hidden=!off;document.body.classList.toggle('isoff',off)}
+addEventListener('offline',netView);
+addEventListener('online',()=>{const was=document.body.classList.contains('isoff');netView();if(was)toast('Back online')});
+netView();
 
 /* ---------- boot ---------- */
 async function bootFirebase(){

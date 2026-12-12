@@ -77,7 +77,8 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - **Analytics**: stock in and out for the last 4 weeks, and for admins the number of staff present each day this month.
 - **Colours** mean the same everywhere: green done or fine, red a problem, amber waiting, orange new or open, grey off or closed.
 - Closed Stock sections show a one-line summary; tables show grey placeholders while loading, and say what goes there when empty.
-- **Partner portal**: each request shows Sent → Seen → Quoted; products can also be filtered by resolution (2 MP, 4 MP …); the cart bar stays at the bottom.
+- **Partner portal**: each request shows Sent → Seen → Quoted; products can also be filtered by resolution (2 MP, 4 MP …), and the category, type and resolution chips stay at the top while scrolling; the cart bar stays at the bottom. Change password, Dark mode and Sign out are in the menu behind the partner's initials.
+- **Offline**: when the internet drops, a thin bar on top of both sites says so (the screen keeps showing the last loaded data); a pop-up says when it's back.
 
 ## Open and close
 
