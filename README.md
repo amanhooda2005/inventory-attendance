@@ -19,6 +19,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 2. **Authentication** → Get started → Sign-in method → enable **Email/Password**. Under **Users**, add:
    `admin@example.com`, `user1@example.com`, `user2@example.com`, `user3@example.com`, `user4@example.com`, each with its password.
    People sign in to the app with just the part before `@` (for example `user1`).
+   Staff, admins and partners stay signed in only until they close the tab or window (or the installed app). Opening the page again, or in a new tab, asks for the username and password again; reloading the page doesn't.
 3. **Firestore Database** → Create database → production mode → region `asia-south1` (Mumbai). Open **Rules**, replace them with the contents of `firestore.rules`, edit the two email lists at the top so they match the users under **Authentication → Users** exactly, and publish.
 4. **Project settings** → Your apps → add a **Web** app → copy the `firebaseConfig` object into `FIREBASE_CONFIG` near the top of the script in `index.html`.
 
