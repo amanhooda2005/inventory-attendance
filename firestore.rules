@@ -32,11 +32,11 @@ service cloud.firestore {
       allow read, create: if isStaff();
       allow update, delete: if isAdmin();
     }
-    // Attendance: staff see and write only their own records; admins see all.
+    // Attendance: staff see and write only their own records; admins see all and can add, correct or remove any.
     match /attendance/{id} {
       allow read: if isAdmin() || (isStaff() && resource.data.uid == me());
-      allow create: if isStaff() && request.resource.data.uid == me();
-      allow update: if isStaff() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow create: if isAdmin() || (isStaff() && request.resource.data.uid == me());
+      allow update: if isAdmin() || (isStaff() && resource.data.uid == me() && request.resource.data.uid == me());
       allow delete: if isAdmin();
     }
     // Seller details and staff names: all staff read, only admins change them.
