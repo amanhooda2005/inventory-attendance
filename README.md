@@ -34,7 +34,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 - **View login** shows a partner's username and password again at any time (only admins can see them). Logins made before this change show the username only; delete and remake those if the password is needed.
 - **Delete** (tap twice) removes the partner and their login. Their past requests stay.
 - Partners can change their own password with **Password** at the top of the partner portal. The new password is saved to their login record, so their admin sees it under **View login** (marked "Changed by the partner").
-- Partners sign in at **https://partner.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up below). `customer.html` on the staff site keeps working too. The login messages admins copy or send on WhatsApp use the partner address. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
+- Partners sign in at **https://partner.amgsecurities.com/** (its own Cloudflare Worker, set up below; partner.amgsecurities.workers.dev keeps working too). `customer.html` on the staff site keeps working too. The login messages admins copy or send on WhatsApp use the partner address. They can't open the staff app, and staff logins (other than admins) can't open the partner portal.
 - The admins a partner can choose from are the ones who have signed in to the staff app at least once.
 
 ### Partner portal
@@ -59,7 +59,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Disk space calculator
 
-`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://disk-calculator.amgsecurities.workers.dev/** (its own Cloudflare Worker, set up like the partner portal below; `stock.amgsecurities.workers.dev/disk-calculator` keeps working too). Required: cameras, retention days, resolution, frame rate, codec, recording mode and hours per day. These fill in an estimated bitrate per camera (typical recommended camera bitrates: H.264 at 25 fps, H.265 about half of that, smart codecs about half again); type the camera's real bitrate there to use it instead, or press **Use estimate** to go back. It shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. It always uses the light look (no dark theme). Inputs are remembered on the device.
+`disk-calculator.html` is a CCTV storage calculator in the same look as the other pages, at **https://calculator.amgsecurities.com/** (its own Cloudflare Worker, set up like the partner portal below; disk-calculator.amgsecurities.workers.dev and `staff.amgsecurities.com/disk-calculator` keep working too). Required: cameras, retention days, resolution, frame rate, codec, recording mode and hours per day. These fill in an estimated bitrate per camera (typical recommended camera bitrates: H.264 at 25 fps, H.265 about half of that, smart codecs about half again); type the camera's real bitrate there to use it instead, or press **Use estimate** to go back. It shows the total storage, per-camera and per-day usage and a recommended set of hard disks, and updates as you type. It needs no sign-in. It always uses the light look (no dark theme). Inputs are remembered on the device.
 
 ## Monthly attendance report
 
@@ -79,7 +79,7 @@ A mobile-friendly web app for tracking stock and staff attendance.
 
 ## Partner portal and calculator addresses (Cloudflare)
 
-The staff site runs on the Cloudflare Worker `stock` (stock.amgsecurities.workers.dev). The partner portal runs on a second Worker, `partner`, built from the same repository:
+The staff site runs on the Cloudflare Worker `stock` at **https://staff.amgsecurities.com/** (stock.amgsecurities.workers.dev keeps working too). The partner portal runs on a second Worker, `partner`, built from the same repository:
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `amanhooda2005/inventory-attendance`.
 2. **Project name**: `partner` (it must match the name in `wrangler.partner.jsonc`).
